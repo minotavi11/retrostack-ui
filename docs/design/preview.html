@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroStack design system (win98): Phase 1 and 2 preview</title>
+<style>
+/* ===== THEME TOKENS (identical copy of win98.css) ===== */
+/* RetroStack theme: win98 (the only shipped theme). Grey bevelled desktop, Teal page. Tokens only, no component CSS.
+   Edges are four layered 1px lines. Windows, cards, modals, menus, tooltips and toasts also get a hard 2px Ink offset shadow, no blur. */
+[data-theme="win98"] {
+  /* Colour */
+  --rs-bg: #1e93ab;
+  --rs-on-bg: #111111;
+  --rs-surface: #dcdcdc;
+  --rs-surface-alt: #ffffff;
+  --rs-surface-hover: #dcdcdc;
+  --rs-surface-active: #dcdcdc;
+  --rs-on-surface-active: #111111;
+  --rs-fg: #111111;
+  --rs-fg-muted: #4a4a4a;
+  --rs-fg-disabled: #8a8a8a;
+  --rs-accent: #e42424;
+  --rs-accent-fg: #ffffff;
+  --rs-select-bg: #177489;
+  --rs-select-fg: #ffffff;
+  --rs-title-bg: linear-gradient(90deg, #177489, #0e4150);
+  --rs-title-bg-inactive: linear-gradient(90deg, #4a4a4a, #707070);
+  --rs-title-fg: #ffffff;
+  --rs-danger: #b71c1c;
+  --rs-success: #1f6b3f;
+  --rs-warning: #7a5200;
+  --rs-info: #0f6478;
+  --rs-on-status: #ffffff;
+  --rs-line: #8e8e8e;
+  --rs-grid: #8e8e8e;
+  --rs-series-1: #e42424;
+  --rs-series-2: #177489;
+  --rs-series-3: #111111;
+  --rs-series-4: #2f7d4f;
+  --rs-series-5: #a86a00;
+  --rs-series-6: #6b6b66;
+
+  /* Frames: four layered 1px lines (dark, light, shadow, highlight) */
+  --rs-frame-raised: inset -1px -1px #111111, inset 1px 1px #ffffff, inset -2px -2px #8e8e8e, inset 2px 2px #ededed;
+  --rs-frame-pressed: inset -1px -1px #ffffff, inset 1px 1px #111111, inset -2px -2px #ededed, inset 2px 2px #8e8e8e;
+  --rs-frame-inset: inset -1px -1px #ffffff, inset 1px 1px #8e8e8e, inset -2px -2px #ededed, inset 2px 2px #111111;
+  --rs-frame-flat: inset 0 0 0 1px #8e8e8e;
+  --rs-frame-window: inset -1px -1px #111111, inset 1px 1px #ededed, inset -2px -2px #8e8e8e, inset 2px 2px #ffffff, 2px 2px 0 0 #111111;
+  --rs-frame-outset: 0px;
+  --rs-border-width: 2px;
+  --rs-radius: 0;
+  --rs-shadow-float: 2px 2px 0 0 #111111;
+
+  /* Focus and text */
+  --rs-focus-outline: 1px dotted #111111;
+  --rs-focus-offset: -4px;
+  --rs-font: Tahoma, "MS Sans Serif", Verdana, "DejaVu Sans", Arial, sans-serif;
+  --rs-font-heading: var(--rs-font);
+  --rs-font-mono: "Courier New", Courier, monospace;
+  --rs-text-sm: 11px;
+  --rs-text-md: 12px;
+  --rs-text-lg: 14px;
+  --rs-text-xl: 18px;
+  --rs-text-2xl: 24px;
+  --rs-leading: 1.3;
+  --rs-letter-spacing: 0;
+  --rs-heading-weight: 700;
+  --rs-heading-transform: none;
+  --rs-text-shadow-disabled: 1px 1px 0 #ffffff;
+
+  /* Size and motion */
+  --rs-control-h: 28px;
+  --rs-duration-fast: 80ms;
+  --rs-duration-normal: 160ms;
+  --rs-duration-slow: 320ms;
+  --rs-ease: ease-out;
+}
+
+</style>
+<style>
+/* ===== BATCH 1: global tokens, page chrome, palette, type ===== */
+:root {
+  --rs-space-1: 4px; --rs-space-2: 8px; --rs-space-3: 12px; --rs-space-4: 16px; --rs-space-5: 24px; --rs-space-6: 32px;
+  --rs-z-sticky: 10; --rs-z-window: 100; --rs-z-menu: 500; --rs-z-modal: 1000; --rs-z-toast: 1100; --rs-z-tooltip: 1200;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-width: 1000px;
+  background: var(--rs-bg); color: var(--rs-on-bg);
+  font: var(--rs-text-md) / var(--rs-leading) var(--rs-font);
+}
+.page { max-width: 1760px; margin: 0 auto; padding: var(--rs-space-5); }
+.top { border-bottom: 2px solid var(--rs-fg); padding-bottom: var(--rs-space-4); margin-bottom: var(--rs-space-5); }
+.top h1 { margin: 0 0 var(--rs-space-2); font: var(--rs-text-2xl) / 1.1 var(--rs-font-heading); font-weight: var(--rs-heading-weight); text-transform: var(--rs-heading-transform); }
+.top p { margin: 0 0 var(--rs-space-2); max-width: 110ch; }
+.top nav { display: flex; flex-wrap: wrap; gap: var(--rs-space-1) var(--rs-space-4); margin-top: var(--rs-space-3); }
+.top nav a { color: var(--rs-on-bg); text-decoration: underline; }
+.top nav a:focus-visible { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.sect { margin-bottom: var(--rs-space-6); }
+.sect__h { margin: 0 0 var(--rs-space-1); font: var(--rs-text-xl) / 1.2 var(--rs-font-heading); font-weight: var(--rs-heading-weight); text-transform: var(--rs-heading-transform); }
+.sect__n { margin: 0 0 var(--rs-space-3); max-width: 120ch; }
+
+/* The panel holds the cards of one section; cards flow into as many columns as fit. */
+.panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: var(--rs-space-5); align-items: start; min-width: 0; color: var(--rs-on-bg); font: var(--rs-text-md) / var(--rs-leading) var(--rs-font); letter-spacing: var(--rs-letter-spacing); }
+.panel > .card--wide { grid-column: 1 / -1; }
+.card { /* a content card that sits on the page: surface + window frame */
+  background: var(--rs-surface); color: var(--rs-fg);
+  box-shadow: var(--rs-frame-window); margin: 0 var(--rs-border-width) var(--rs-border-width) 0;
+  padding: var(--rs-space-4); min-width: 0;
+}
+.card > h3, .cap { margin: 0 0 var(--rs-space-2); font: var(--rs-text-md) / var(--rs-leading) var(--rs-font-heading); font-weight: var(--rs-heading-weight); text-transform: var(--rs-heading-transform); }
+.cap { color: var(--rs-fg-muted); font-size: var(--rs-text-sm); font-weight: 400; text-transform: none; margin: var(--rs-space-3) 0 var(--rs-space-1); }
+.cap:first-child { margin-top: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rs-space-2) var(--rs-space-4); }
+.col { display: flex; flex-direction: column; gap: var(--rs-space-2); }
+.fld { background: var(--rs-surface-alt); color: var(--rs-fg); }
+.ic { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: middle; fill: currentColor; shape-rendering: crispEdges; }
+.ic--24 { width: 24px; height: 24px; } .ic--32 { width: 32px; height: 32px; }
+
+/* palette */
+.pal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rs-space-1) var(--rs-space-4); }
+.pal__g { grid-column: 1 / -1; margin: var(--rs-space-2) 0 0; font-size: var(--rs-text-sm); color: var(--rs-fg-muted); }
+.pal__i { display: flex; align-items: center; gap: var(--rs-space-2); min-width: 0; font-size: var(--rs-text-sm); }
+.pal__sw { width: 32px; height: 20px; flex: none; outline: 1px solid var(--rs-fg-muted); outline-offset: -1px; }
+.pal__t { min-width: 0; display: flex; flex-direction: column; }
+.pal__t b { font-weight: 400; overflow-wrap: anywhere; }
+.pal__t span { color: var(--rs-fg-muted); overflow-wrap: anywhere; }
+.pairs { display: flex; flex-wrap: wrap; gap: var(--rs-space-2); margin-top: var(--rs-space-3); }
+.pairs span { padding: var(--rs-space-1) var(--rs-space-2); outline: 1px solid var(--rs-fg-muted); outline-offset: -1px; font-size: var(--rs-text-sm); }
+
+/* type and space */
+.ts { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; gap: var(--rs-space-1) var(--rs-space-3); }
+.ts > code { font: var(--rs-text-sm) / 1.2 var(--rs-font-mono); color: var(--rs-fg-muted); }
+.ts > div { overflow-wrap: anywhere; }
+.bar { height: 8px; background: var(--rs-fg); margin: var(--rs-space-1) 0; }
+.mo { width: 24px; height: 24px; background: var(--rs-accent); animation: mo 1.6s var(--rs-ease) infinite alternate; }
+@keyframes mo { to { transform: translateX(160px); } }
+@media (prefers-reduced-motion: reduce) { .mo { animation: none; } }
+</style>
+</head>
+<body data-theme="win98">
+
+<!-- Icon sprite: 28 icons on a 16x16 grid, one colour (currentColor). Used by every batch. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+<defs>
+<symbol id="i-close" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-minimize" viewBox="0 0 16 16"><path d="M3 11h10v2H3z"/></symbol>
+<symbol id="i-maximize" viewBox="0 0 16 16"><path d="M2 2h12v12H2zM4 6v6h8V6z" fill-rule="evenodd"/></symbol>
+<symbol id="i-restore" viewBox="0 0 16 16"><path d="M6 2h8v8h-2V4H6zM2 6h8v8H2zM4 8v4h4V8z" fill-rule="evenodd"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2h2v12H4zM6 3h2v10H6zM8 5h2v6H8zM10 6h2v4h-2z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 16 16"><path d="M4 4h8v8H4z"/></symbol>
+<symbol id="i-volume" viewBox="0 0 16 16"><path d="M2 6h3l3-3v10l-3-3H2zM10 6h2v4h-2zM13 4h2v8h-2z"/></symbol>
+<symbol id="i-mute" viewBox="0 0 16 16"><path d="M2 6h3l3-3v10l-3-3H2z"/><path d="M10 6l4 4M14 6l-4 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 7h10v2H3z"/></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M10 3l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.5l2 4.5h4.5l-3.6 3 1.3 4.8L8 11.2l-4.2 2.6 1.3-4.8L1.5 6H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+<symbol id="i-star-fill" viewBox="0 0 16 16"><path d="M8 1l2.2 4.8H15l-3.8 3.2 1.4 5L8 11.4 3.4 14l1.4-5L1 5.8h4.8z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 16 16"><path d="M6 1h4v1h2v2h1v4h-1v2h-2v2H9v3H7v-3H6v-2H4V8H3V4h1V2h2zM7 4v3h2V4z" fill-rule="evenodd"/></symbol>
+<symbol id="i-clock" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4v4h3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-folder" viewBox="0 0 16 16"><path d="M1 3h5l2 2h7v9H1zM3 7v5h10V7z" fill-rule="evenodd"/></symbol>
+<symbol id="i-file" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3zM5 3v10h6V6H8V3z" fill-rule="evenodd"/></symbol>
+<symbol id="i-warning" viewBox="0 0 16 16"><path d="M8 2l7 12H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M7 6h2v4H7zM7 11h2v2H7z"/></symbol>
+<symbol id="i-info" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 4h2v2H7zM7 7h2v5H7z"/></symbol>
+<symbol id="i-error" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-success" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><path d="M4.5 1.5h4l3 3v4l-3 3h-4l-3-3v-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 16 16"><path d="M2 3h12v11H2zM4 7v5h8V7z" fill-rule="evenodd"/><path d="M4 1h2v3H4zM10 1h2v3h-2z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 1l5 5h-3v5H6V6H3zM2 12h12v3H2z"/></symbol>
+<symbol id="i-grip" viewBox="0 0 16 16"><path d="M4 3h3v3H4zM9 3h3v3H9zM4 7h3v3H4zM9 7h3v3H9zM4 11h3v3H4zM9 11h3v3H9z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 16 16"><path d="M6 4.5h4L11.5 6v4L10 11.5H6L4.5 10V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 1h2v3H7zM7 12h2v3H7zM1 7h3v2H1zM12 7h3v2h-3zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2z"/></symbol>
+</defs>
+</svg>
+
+<div class="page">
+<header class="top">
+  <h1>RetroStack: design system preview</h1>
+  <p>Phase 1 and 2: tokens, the 18 core components and the 23 remaining components in the one shipped style, win98: square corners, four-line bevels, and a hard 2px Ink shadow under everything that floats. Every colour, frame, size and font in this page comes from the <code>--rs-*</code> tokens; the theme block above is a copy of <code>win98.css</code>. Hex values you see in the palette are read from the live tokens by the script.</p>
+  <nav aria-label="Sections">
+    <a href="#palette">Palette</a><a href="#type">Type, space, motion</a><a href="#frames">Frames</a><a href="#buttons">Buttons</a><a href="#inputs">Switch, input, slider</a><a href="#layout">Window, navbar</a><a href="#gauges">Ring, gauge</a><a href="#charts">Charts</a><a href="#feed">Live feed, sortable, editable</a><a href="#media">Media, location, theme switch</a><a href="#p2-forms">Forms</a><a href="#p2-nav">Navigation</a><a href="#p2-overlays">Overlays, card</a><a href="#p2-feedback">Spinner, progress, chart, table</a><a href="#p2-tools">Clock, dropzone, drag, terminal</a><a href="#icons">Icons</a><a href="#report">Contrast report</a><a href="#changes">Changes</a>
+  </nav>
+</header>
+<main id="main">
+
+<script>
+/* ===== Core helpers shared by every batch ===== */
+const THEMES = ["win98"];
+const main = document.getElementById("main");
+/* section(): one titled block; render(theme) returns the HTML of its cards. Only win98 ships, the argument stays so a custom theme could be added. */
+function section(id, title, note, render) {
+  const s = document.createElement("section");
+  s.className = "sect"; s.id = id;
+  s.innerHTML = '<h2 class="sect__h">' + title + "</h2>" + (note ? '<p class="sect__n">' + note + "</p>" : "") + '<div class="panel" data-theme="win98">' + render("win98") + "</div>";
+  main.append(s);
+  return s;
+}
+const ic = (name, size) => '<svg class="ic' + (size ? " ic--" + size : "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+const tokenValue = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+</script>
+
+<!-- ===== BATCH 1a: palette ===== -->
+<script>
+(() => {
+  const groups = [
+    ["Page and surfaces", ["bg", "on-bg", "surface", "surface-alt", "surface-hover", "surface-active", "on-surface-active"]],
+    ["Text", ["fg", "fg-muted", "fg-disabled"]],
+    ["Accent and selection", ["accent", "accent-fg", "select-bg", "select-fg"]],
+    ["Title bar", ["title-bg", "title-bg-inactive", "title-fg"]],
+    ["Status", ["danger", "success", "warning", "info", "on-status"]],
+    ["Lines and charts", ["line", "grid", "series-1", "series-2", "series-3", "series-4", "series-5", "series-6"]]
+  ];
+  const s = section("palette", "Palette", "Brand palette Red, Cream, Grey, Teal plus Ink and White, with derived shades. Each swatch shows the token name and the value read from the live token.", () => {
+    let h = '<div class="card card--wide"><div class="pal">';
+    groups.forEach(([g, names]) => {
+      h += '<p class="pal__g">' + g + "</p>";
+      names.forEach(n => {
+        h += '<div class="pal__i"><i class="pal__sw" style="background:var(--rs-' + n + ')"></i><span class="pal__t"><b>--rs-' + n + '</b><span data-token="' + n + '"></span></span></div>';
+      });
+    });
+    h += "</div>";
+    h += '<div class="pairs" aria-label="Text and background pairs">' +
+      '<span style="background:var(--rs-surface);color:var(--rs-fg)">fg / surface</span>' +
+      '<span style="background:var(--rs-surface-alt);color:var(--rs-fg-muted)">muted / alt</span>' +
+      '<span style="background:var(--rs-accent);color:var(--rs-accent-fg)">accent-fg / accent</span>' +
+      '<span style="background:var(--rs-select-bg);color:var(--rs-select-fg)">select</span>' +
+      '<span style="background:var(--rs-title-bg);color:var(--rs-title-fg)">title</span>' +
+      '<span style="background:var(--rs-danger);color:var(--rs-on-status)">danger</span>' +
+      '<span style="background:var(--rs-success);color:var(--rs-on-status)">success</span>' +
+      '<span style="background:var(--rs-warning);color:var(--rs-on-status)">warning</span>' +
+      '<span style="background:var(--rs-info);color:var(--rs-on-status)">info</span></div></div>';
+    return h;
+  });
+  s.querySelectorAll("[data-token]").forEach(el => {
+    el.textContent = tokenValue(el, "--rs-" + el.dataset.token).replace(/\s+/g, " ");
+  });
+})();
+</script>
+
+<!-- ===== BATCH 1b: type scale, spacing, size, motion ===== -->
+<script>
+(() => {
+  section("type", "Type, spacing, size and motion", "Real sizes of the Tahoma stack. Headings are bold; body text is regular.", () => {
+    const sizes = ["sm", "md", "lg", "xl", "2xl"];
+    let h = '<div class="card"><h3>Type scale</h3><div class="ts">';
+    sizes.forEach(s => {
+      h += '<code>text-' + s + '</code><div style="font-size:var(--rs-text-' + s + ');line-height:var(--rs-leading)">Retro Stack 0123</div>';
+    });
+    h += '<code>heading</code><div style="font:var(--rs-text-lg)/var(--rs-leading) var(--rs-font-heading);font-weight:var(--rs-heading-weight);text-transform:var(--rs-heading-transform)">Heading sample</div>';
+    h += '<code>mono</code><div style="font:var(--rs-text-md)/var(--rs-leading) var(--rs-font-mono)">C:\\&gt; echo ready_</div>';
+    h += '<code>body</code><div>The quick brown fox jumps over the lazy dog, then reads the log. Line height comes from the leading token.</div>';
+    h += '</div></div>';
+    h += '<div class="card"><h3>Spacing (4px unit)</h3>';
+    [1, 2, 3, 4, 5, 6].forEach(n => {
+      h += '<div class="row" style="gap:var(--rs-space-3)"><code style="width:64px;font:var(--rs-text-sm) var(--rs-font-mono)">space-' + n + '</code><div class="bar" style="width:var(--rs-space-' + n + ')"></div></div>';
+    });
+    h += '<p class="cap">Control height</p><div style="height:var(--rs-control-h);background:var(--rs-surface-alt);box-shadow:var(--rs-frame-inset);margin:var(--rs-frame-outset);display:flex;align-items:center;padding:0 var(--rs-space-3)">--rs-control-h</div>';
+    h += '<p class="cap">Motion: duration-slow, ease token (loops, stops under reduced motion)</p><div style="height:24px"><div class="mo"></div></div></div>';
+    return h;
+  });
+})();
+</script>
+
+<!-- ===== BATCH 2: frames and the hard shadow ===== -->
+<style>
+.fr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rs-space-4) var(--rs-space-5); }
+.fr__b { min-height: 72px; margin: var(--rs-frame-outset) var(--rs-border-width) var(--rs-border-width) 0; padding: var(--rs-space-2) var(--rs-space-3); display: flex; flex-direction: column; justify-content: center; gap: var(--rs-space-1); font-size: var(--rs-text-sm); line-height: var(--rs-leading); background: var(--rs-surface); color: var(--rs-fg); }
+.fr__b b { font-weight: 700; font-size: var(--rs-text-md); }
+.fr__b--raised { box-shadow: var(--rs-frame-raised); }
+.fr__b--pressed { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); }
+.fr__b--inset { box-shadow: var(--rs-frame-inset); background: var(--rs-surface-alt); }
+.fr__b--flat { box-shadow: var(--rs-frame-flat); }
+.fr__b--window { box-shadow: var(--rs-frame-window); }
+.fr__b--float { background: var(--rs-surface); box-shadow: var(--rs-frame-flat), var(--rs-shadow-float); }
+.sep { display: flex; align-items: stretch; height: 40px; margin: var(--rs-frame-outset); }
+.sep > i { flex: 1; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: var(--rs-text-sm); }
+</style>
+<script>
+(() => {
+  section("frames", "Frames and the hard shadow", "Every edge is one complete box-shadow token, built from four layered 1px lines (dark, light, shadow, highlight). Components set border 0 and use these values only. Windows, cards and modals use frame-window, which includes the hard 2px Ink offset shadow; menus, tooltips and toasts add shadow-float to a flat or raised frame. The shadow paints 2px right and below, so floating things keep a border-width margin there.", () => {
+    const box = (cls, name, how) => '<div class="fr__b fr__b--' + cls + '"><b>' + name + "</b><span>" + how + "</span></div>";
+    return '<div class="card"><h3>Frame tokens</h3><div class="fr">' +
+      box("raised", "frame-raised", "buttons, anything that sticks out") +
+      box("pressed", "frame-pressed", "pressed or on") +
+      box("inset", "frame-inset", "fields, sunken") +
+      box("flat", "frame-flat", "plain 1px outline, disabled") +
+      box("window", "frame-window", "windows, cards, modals, with the 2px shadow") +
+      box("float", "frame-flat + shadow-float", "menus, tooltips, toasts") +
+      "</div></div>" +
+      '<div class="card"><h3>Rules checked here</h3>' +
+      '<p class="cap">Red and Teal never touch edge to edge; Ink, Cream or Grey sits between</p>' +
+      '<div class="sep"><i style="background:var(--rs-accent);color:var(--rs-accent-fg)">accent</i><i style="background:var(--rs-surface-alt);color:var(--rs-fg);flex:0 0 16px"></i><i style="background:var(--rs-select-bg);color:var(--rs-select-fg)">select</i></div>' +
+      '<p class="cap">Token values in use</p>' +
+      '<div class="row"><span>border-width <span data-v="--rs-border-width"></span></span><span>frame-outset <span data-v="--rs-frame-outset"></span></span><span>radius <span data-v="--rs-radius"></span></span></div>' +
+      '<p class="cap">Square corners everywhere: radius is 0, and every shape in this page (buttons, fields, thumbs, ring segments, icons) is drawn with straight edges. Only the dial of the gauge and the ring are round by definition.</p></div>';
+  }).querySelectorAll("[data-v]").forEach(el => { el.textContent = tokenValue(el, el.dataset.v); });
+})();
+</script>
+
+<!-- ===== BATCH 3: button, icon button, switch, input, slider ===== -->
+<style>
+/* shared state helpers: a real pseudo-class and a forced class draw the same thing */
+.sts { display: flex; flex-wrap: wrap; gap: var(--rs-space-4) var(--rs-space-5); align-items: flex-start; }
+.st { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rs-space-1); }
+.st > small { font-size: var(--rs-text-sm); color: var(--rs-fg-muted); line-height: 1.2; }
+.st--wide { width: 100%; }
+
+.rs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--rs-space-2);
+  height: var(--rs-control-h); min-width: 24px; padding: 0 var(--rs-space-4); margin: var(--rs-frame-outset);
+  border: 0; border-radius: var(--rs-radius);
+  background: var(--rs-surface); color: var(--rs-fg); font: inherit; letter-spacing: inherit;
+  box-shadow: var(--rs-frame-raised); cursor: pointer;
+  transition: background var(--rs-duration-fast) var(--rs-ease);
+}
+.rs-btn--primary { background: var(--rs-accent); color: var(--rs-accent-fg); }
+.rs-btn--danger { background: var(--rs-danger); color: var(--rs-on-status); }
+.rs-btn:hover, .rs-btn.is-hover { background: var(--rs-surface-hover); }
+.rs-btn--primary:hover, .rs-btn--primary.is-hover { background: var(--rs-accent); text-decoration: underline; }
+.rs-btn--danger:hover, .rs-btn--danger.is-hover { background: var(--rs-danger); text-decoration: underline; }
+.rs-btn:active, .rs-btn.is-pressed { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); text-decoration: none; }
+.rs-btn:focus-visible, .rs-btn.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-btn:disabled, .rs-btn.is-disabled { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); cursor: not-allowed; text-decoration: none; }
+
+/* icon button */
+.rs-ib { width: var(--rs-control-h); padding: 0; }
+.rs-ib[aria-pressed="true"] { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); }
+
+/* switch */
+.rs-sw { display: inline-flex; align-items: center; gap: var(--rs-space-3); cursor: pointer; }
+.rs-sw__t { position: relative; flex: none; width: calc(var(--rs-control-h) * 2.2); height: var(--rs-control-h); margin: var(--rs-frame-outset); background: var(--rs-surface-alt); color: var(--rs-fg-muted); box-shadow: var(--rs-frame-inset); display: flex; align-items: center; font-size: var(--rs-text-sm); }
+.rs-sw__t > span { flex: 1; text-align: center; }
+.rs-sw__t > span:first-child { visibility: hidden; }
+.rs-sw__k { position: absolute; top: var(--rs-border-width); bottom: var(--rs-border-width); left: var(--rs-border-width); width: calc(50% - var(--rs-border-width)); display: flex; align-items: center; justify-content: center; background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised); transition: transform var(--rs-duration-fast) var(--rs-ease); }
+.rs-sw__k .ic { visibility: hidden; }
+.rs-sw.is-on .rs-sw__t { background: var(--rs-accent); color: var(--rs-accent-fg); }
+.rs-sw.is-on .rs-sw__t > span:first-child { visibility: visible; }
+.rs-sw.is-on .rs-sw__t > span:nth-child(2) { visibility: hidden; }
+.rs-sw.is-on .rs-sw__k { transform: translateX(100%); }
+.rs-sw.is-on .rs-sw__k .ic { visibility: visible; }
+.rs-sw:hover .rs-sw__k, .rs-sw.is-hover .rs-sw__k { background: var(--rs-surface-hover); }
+.rs-sw.is-focus .rs-sw__t { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-sw.is-disabled { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; }
+.rs-sw.is-disabled .rs-sw__t { background: var(--rs-surface); color: var(--rs-fg-disabled); box-shadow: var(--rs-frame-flat); }
+.rs-sw.is-disabled .rs-sw__k { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); color: var(--rs-fg-disabled); }
+
+/* input */
+.rs-in { display: flex; flex-direction: column; gap: var(--rs-space-1); width: 100%; }
+.rs-in > label { font-size: var(--rs-text-md); }
+.rs-in__f { display: flex; align-items: center; width: calc(100% - 2 * var(--rs-frame-outset)); height: var(--rs-control-h); margin: var(--rs-frame-outset); padding: 0 var(--rs-space-3); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); font: inherit; border: 0; border-radius: var(--rs-radius); transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-in__f.ph { color: var(--rs-fg-muted); }
+.rs-in__f:hover, .rs-in__f.is-hover { background: var(--rs-surface-hover); }
+.rs-in__f.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-in__f.is-disabled { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); cursor: not-allowed; }
+.rs-in__f.is-invalid { outline: var(--rs-border-width) solid var(--rs-danger); outline-offset: var(--rs-frame-outset); }
+.rs-in__h { font-size: var(--rs-text-sm); color: var(--rs-fg-muted); }
+.rs-in__e { display: flex; align-items: center; gap: var(--rs-space-1); font-size: var(--rs-text-sm); color: var(--rs-danger); }
+
+/* slider: static drawing, same parts as the native range plus a readout */
+.rs-sl { width: 100%; }
+.rs-sl__top { display: flex; justify-content: space-between; align-items: baseline; }
+.rs-sl__top output { font-family: var(--rs-font-mono); }
+.rs-sl__w { position: relative; padding: var(--rs-space-4) var(--rs-space-2); }
+.rs-sl__t { height: calc(var(--rs-space-2) + var(--rs-border-width)); margin: var(--rs-frame-outset) 0; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.rs-sl__t > i { display: block; height: 100%; background: var(--rs-accent); }
+.rs-sl__th { position: absolute; top: 50%; transform: translateY(-50%); left: calc(var(--rs-space-2) + var(--v) * (100% - 2 * var(--rs-space-2)) / 100 - var(--rs-space-2)); width: var(--rs-space-4); height: var(--rs-control-h); background: var(--rs-surface); box-shadow: var(--rs-frame-raised); transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-sl.is-hover .rs-sl__th { background: var(--rs-surface-hover); }
+.rs-sl.is-pressed .rs-sl__th { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); }
+.rs-sl.is-focus .rs-sl__th { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-sl.is-disabled { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); }
+.rs-sl.is-disabled .rs-sl__t { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); }
+.rs-sl.is-disabled .rs-sl__t > i { background: var(--rs-fg-disabled); }
+.rs-sl.is-disabled .rs-sl__th { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); }
+.rs-sl__ticks { display: flex; justify-content: space-between; padding: 0 var(--rs-space-2); margin-top: calc(-1 * var(--rs-space-2)); }
+.rs-sl__ticks i { width: 2px; height: var(--rs-space-2); background: var(--rs-fg-muted); }
+</style>
+<script>
+const stateCell = (label, html, wide) => '<div class="st' + (wide ? " st--wide" : "") + '">' + html + "<small>" + label + "</small></div>";
+const STATES = [["default", ""], ["hover", " is-hover"], ["pressed", " is-pressed"], ["focus-visible", " is-focus"], ["disabled", " is-disabled"]];
+
+(() => {
+  /* ---- Button ---- */
+  section("buttons", "Button and icon button", "Variants default, primary, danger. Buttons do not change on hover; pressed inverts the bevel. Disabled uses the flat frame and embossed grey text. Danger carries an icon so it never relies on its fill.", () => {
+    const btn = (variant, state, label, icon) => '<button class="rs-btn' + (variant ? " rs-btn--" + variant : "") + state + '"' + (state.includes("disabled") ? " disabled" : "") + ">" + (icon ? ic(icon) : "") + label + "</button>";
+    let h = '<div class="card"><h3>Button, label only</h3>';
+    [["", "Default", "Open"], ["primary", "Primary", "Save"], ["danger", "Danger", "Delete"]].forEach(([v, name, label]) => {
+      h += '<p class="cap">' + name + '</p><div class="sts">' + STATES.map(([s, c]) => stateCell(s, btn(v, c, label, v === "danger" ? "warning" : ""))).join("") + "</div>";
+    });
+    h += '<p class="cap">With icon</p><div class="sts">' +
+      stateCell("default", btn("", "", "Open", "folder")) + stateCell("primary", btn("primary", "", "Save", "check")) + stateCell("danger", btn("danger", "", "Delete", "error")) + stateCell("disabled", btn("", " is-disabled", "Search", "search")) + "</div></div>";
+
+    /* ---- Icon button ---- */
+    const ib = (icon, state, size, pressedAttr) => '<button class="rs-btn rs-ib' + state + '" aria-label="' + icon + '"' + (pressedAttr ? ' aria-pressed="true"' : "") + (state.includes("disabled") ? " disabled" : "") + ">" + ic(icon, size) + "</button>";
+    h += '<div class="card"><h3>Icon button</h3><p class="cap">States, 16px icon</p><div class="sts">' + STATES.map(([s, c]) => stateCell(s, ib("menu", c))).join("") + "</div>" +
+      '<p class="cap">States, 24px icon</p><div class="sts">' + STATES.map(([s, c]) => stateCell(s, ib("menu", c, 24))).join("") + "</div>" +
+      '<p class="cap">Morph end states (off, then on with aria-pressed)</p><div class="sts">' +
+      stateCell("menu", ib("menu", "")) + stateCell("close", ib("close", "", 16, true)) +
+      stateCell("play", ib("play", "")) + stateCell("pause", ib("pause", "", 16, true)) +
+      stateCell("plus", ib("plus", "")) + stateCell("minus", ib("minus", "", 16, true)) + "</div></div>";
+    return h;
+  });
+
+  /* ---- Switch, input, slider ---- */
+  section("inputs", "Switch, input and slider", "Switch shows ON or OFF text plus a check mark in the knob, and the knob side differs. Input errors carry an icon and text. All fields share one height, one inset frame and one label style.", () => {
+    const sw = (on, state, label) => '<span class="rs-sw' + (on ? " is-on" : "") + state + '" role="switch" aria-checked="' + on + '"><span class="rs-sw__t"><span>ON</span><span>OFF</span><span class="rs-sw__k">' + ic("check") + "</span></span><span>" + label + "</span></span>";
+    let h = '<div class="card"><h3>Switch</h3><div class="sts">' +
+      stateCell("off", sw(false, "", "Sound")) + stateCell("on", sw(true, "", "Sound")) +
+      stateCell("hover", sw(false, " is-hover", "Sound")) + stateCell("focus-visible", sw(true, " is-focus", "Sound")) +
+      stateCell("disabled off", sw(false, " is-disabled", "Sound")) + stateCell("disabled on", sw(true, " is-disabled", "Sound")) + "</div></div>";
+
+    const inp = (label, cls, value, ph, msg) => '<div class="rs-in"><label>' + label + '</label><div class="rs-in__f ' + cls + (ph ? " ph" : "") + '">' + value + "</div>" + msg + "</div>";
+    const hint = t => '<span class="rs-in__h">' + t + "</span>";
+    const err = t => '<span class="rs-in__e">' + ic("error") + "Error: " + t + "</span>";
+    h += '<div class="card"><h3>Input</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default with hint", inp("Email", "", "name@example.com", true, hint("We never share it.")), true) +
+      stateCell("hover", inp("Email", "is-hover", "name@example.com", true, hint("We never share it.")), true) +
+      stateCell("focus-visible", inp("Email", "is-focus", "ana@retro.dev", false, hint("We never share it.")), true) +
+      stateCell("disabled", inp("Email", "is-disabled", "locked@retro.dev", false, hint("Field is locked.")), true) +
+      stateCell("invalid (outline, icon and text)", inp("Email", "is-invalid", "ana@retro", false, err("enter a full address, like name@example.com.")), true) + "</div></div>";
+
+    const ticks = Array(11).fill("<i></i>").join("");
+    const sl = (state, v) => '<div class="rs-sl' + state + '" style="--v:' + v + '"><div class="rs-sl__top"><span>Volume</span><output>' + v + ' %</output></div><div class="rs-sl__w"><div class="rs-sl__t"><i style="width:' + v + '%"></i></div><b class="rs-sl__th"></b></div><div class="rs-sl__ticks">' + ticks + "</div></div>";
+    h += '<div class="card"><h3>Slider</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default, value 40", sl("", 40), true) + stateCell("hover", sl(" is-hover", 40), true) + stateCell("pressed (dragging)", sl(" is-pressed", 70), true) +
+      stateCell("focus-visible", sl(" is-focus", 40), true) + stateCell("disabled", sl(" is-disabled", 40), true) + "</div></div>";
+    return h;
+  });
+})();
+</script>
+
+<!-- ===== BATCH 4: window, router/navbar area, progress ring, gauge ===== -->
+<style>
+.rs-win { background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-window); margin: 0 var(--rs-border-width) var(--rs-space-1) 0; padding: var(--rs-border-width); }
+.rs-win + small { display: block; margin: 0 0 var(--rs-space-4); font-size: var(--rs-text-sm); color: var(--rs-fg-muted); }
+.rs-win__tb { display: flex; align-items: center; gap: var(--rs-space-1); height: var(--rs-control-h); padding: 0 var(--rs-space-2); background: var(--rs-title-bg); color: var(--rs-title-fg); }
+.rs-win__tb h4 { flex: 1; margin: 0; font: var(--rs-text-md) / 1 var(--rs-font-heading); font-weight: var(--rs-heading-weight); text-transform: var(--rs-heading-transform); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-win__b { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; width: calc(var(--rs-control-h) - var(--rs-space-2)); height: calc(var(--rs-control-h) - var(--rs-space-2)); margin: var(--rs-frame-outset); background: var(--rs-surface); color: var(--rs-fg); border: 0; padding: 0; box-shadow: var(--rs-frame-raised); }
+.rs-win__b--x { margin-left: var(--rs-space-1); }
+.rs-win.is-inactive .rs-win__tb { background: var(--rs-title-bg-inactive); }
+.rs-win.is-inactive .rs-win__b { box-shadow: var(--rs-frame-flat); color: var(--rs-fg-disabled); }
+.rs-win.is-inactive .rs-win__tb h4::after { content: " (inactive)"; }
+.rs-win__c { padding: var(--rs-space-4); display: flex; flex-direction: column; gap: var(--rs-space-3); }
+.rs-win__c p { margin: 0; }
+.rs-win__f { display: flex; gap: var(--rs-space-2); justify-content: flex-end; }
+
+.rs-nav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--rs-space-1); margin: var(--rs-frame-outset); padding: var(--rs-space-1); background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised); }
+.rs-nav a { display: inline-flex; align-items: center; gap: var(--rs-space-1); height: calc(var(--rs-control-h) - var(--rs-space-2)); min-width: 24px; padding: 0 var(--rs-space-3); margin: var(--rs-frame-outset); color: inherit; text-decoration: none; background: var(--rs-surface); transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-nav a:hover, .rs-nav a.is-hover { background: var(--rs-surface-hover); text-decoration: underline; }
+.rs-nav a[aria-current="page"] { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); text-decoration: none; }
+.rs-nav a[aria-current="page"]::before { content: ">"; }
+.rs-nav a.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-nav .rs-nav__sp { flex: 1; }
+
+.rs-ring { display: block; flex: none; }
+.rs-ring text { font-family: var(--rs-font); fill: var(--rs-fg); }
+.rs-ring .seg { fill: none; stroke: var(--rs-line); stroke-width: 1; }
+.rs-ring .seg--on { fill: var(--rs-accent); stroke: var(--rs-accent); }
+.rs-gauge { display: block; flex: none; }
+.rs-gauge text { font-family: var(--rs-font); fill: var(--rs-fg); }
+.rs-gauge .zone { fill: none; stroke-width: 12; }
+.rs-gauge .tick { stroke: var(--rs-fg); stroke-width: 2; }
+.rs-gauge .needle { stroke: var(--rs-fg); stroke-width: 3; transform-origin: 80px 80px; transition: transform var(--rs-duration-slow) var(--rs-ease); }
+.rs-gauge .hub { fill: var(--rs-fg); }
+.rs-gauge .lab { font-size: var(--rs-text-sm); }
+.rs-gauge .val { font-size: var(--rs-text-lg); }
+.gz { display: flex; flex-direction: column; align-items: center; gap: var(--rs-space-1); }
+.gz small { font-size: var(--rs-text-sm); color: var(--rs-fg-muted); }
+</style>
+<script>
+(() => {
+  section("layout", "Window and navbar area", "Window: title bar, minimize and close, content, hard 2px shadow. Inactive windows use the inactive title bar, a flat frame on the buttons and the word (inactive), so state is not colour only. The current page in the navbar is marked with a pressed look and a leading >.", () => {
+    const win = (inactive, title) => '<div class="rs-win' + (inactive ? " is-inactive" : "") + '" role="group" aria-label="' + title + '"><div class="rs-win__tb"><h4>' + title + '</h4><button class="rs-win__b" aria-label="Minimize">' + ic("minimize") + '</button><button class="rs-win__b rs-win__b--x" aria-label="Close">' + ic("close") + '</button></div><div class="rs-win__c"><p>Content area. Windows raise on click and can be dragged by the title bar.</p><div class="rs-win__f"><button class="rs-btn">Cancel</button><button class="rs-btn rs-btn--primary">OK</button></div></div></div><small>' + (inactive ? "inactive window" : "active window") + "</small>";
+    const nav = (cur, extra) => '<nav class="rs-nav" aria-label="Main"><a href="#" ' + (cur === 0 ? 'aria-current="page"' : "") + ">" + "Home</a><a href=\"#\" " + (cur === 1 ? 'aria-current="page"' : "") + (extra === 1 ? ' class="is-hover"' : "") + ">Components</a><a href=\"#\" " + (cur === 2 ? 'aria-current="page"' : "") + (extra === 2 ? ' class="is-focus"' : "") + ">Usage</a><span class=\"rs-nav__sp\"></span><a href=\"#\" aria-label=\"Settings\">" + ic("gear") + "</a></nav>";
+    return '<div class="card"><h3>Window</h3>' + win(false, "Notes.txt") + win(true, "Readme.txt") + "</div>" +
+      '<div class="card"><h3>Router / navbar area</h3><p class="cap">Current page: Components</p>' + nav(1) + '<p class="cap">Hover on Components, current page Home</p>' + nav(0, 1) + '<p class="cap">Focus-visible on Usage, current page Home</p>' + nav(0, 2) + "</div>";
+  });
+
+  section("gauges", "Progress ring and gauge", "Ring is pixel-segmented: filled segments are solid, empty ones are outlines only. Gauge zones differ by dash pattern (solid, dashed, dotted) and by the LOW and HIGH end labels as well as by status colour.", () => {
+    const ring = pct => {
+      let seg = "";
+      const on = Math.round(pct / 5);
+      for (let i = 0; i < 20; i++) {
+        seg += '<rect class="seg' + (i < on ? " seg--on" : "") + '" x="45" y="4" width="6" height="13" transform="rotate(' + i * 18 + ' 48 48)"/>';
+      }
+      return '<div class="gz"><svg class="rs-ring" width="96" height="96" viewBox="0 0 96 96" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress" shape-rendering="crispEdges">' + seg + '<text x="48" y="48" text-anchor="middle" dominant-baseline="central" font-size="var(--rs-text-lg)" style="font-size:var(--rs-text-lg)">' + pct + "%</text></svg><small>" + pct + "%</small></div>";
+    };
+    const pt = (v, r) => { const a = Math.PI * (1 - v / 100); return (80 + r * Math.cos(a)).toFixed(1) + " " + (80 - r * Math.sin(a)).toFixed(1); };
+    const arc = (a, b, r) => "M" + pt(a, r) + " A" + r + " " + r + " 0 0 1 " + pt(b, r);
+    const gauge = (v, name) => {
+      let t = "";
+      for (let i = 0; i <= 10; i++) {
+        const maj = i % 5 === 0;
+        t += '<path class="tick" d="M' + pt(i * 10, maj ? 44 : 48) + " L" + pt(i * 10, 54) + '"/>';
+      }
+      return '<div class="gz"><svg class="rs-gauge" width="160" height="104" viewBox="0 0 160 104" role="meter" aria-valuenow="' + v + '" aria-valuemin="0" aria-valuemax="100" aria-label="Load, ' + name + '" shape-rendering="crispEdges">' +
+        '<path class="zone" d="' + arc(0, 59, 62) + '" stroke="var(--rs-success)"/>' +
+        '<path class="zone" d="' + arc(61, 84, 62) + '" stroke="var(--rs-warning)" stroke-dasharray="6 3"/>' +
+        '<path class="zone" d="' + arc(86, 100, 62) + '" stroke="var(--rs-danger)" stroke-dasharray="2 3"/>' + t +
+        '<text class="lab" x="22" y="100" text-anchor="middle">LOW</text><text class="lab" x="138" y="100" text-anchor="middle">HIGH</text>' +
+        '<line class="needle" x1="80" y1="80" x2="30" y2="80" style="transform:rotate(' + (v * 1.8) + 'deg)"/><rect class="hub" x="76" y="76" width="8" height="8"/>' +
+        '<text class="val" x="80" y="100" text-anchor="middle">' + v + "</text></svg><small>" + name + "</small></div>";
+    };
+    return '<div class="card"><h3>Progress ring</h3><div class="row" style="gap:var(--rs-space-5)">' + ring(0) + ring(40) + ring(100) + "</div></div>" +
+      '<div class="card"><h3>Gauge</h3><div class="row" style="gap:var(--rs-space-4)">' + gauge(25, "LOW zone") + gauge(72, "MID zone") + gauge(93, "HIGH zone") + "</div></div>";
+  });
+})();
+</script>
+
+<!-- ===== BATCH 5: canvas chart and worker chart (drawn on real canvases from the tokens) ===== -->
+<style>
+.cv { width: fit-content; max-width: 100%; margin: var(--rs-frame-outset); padding: var(--rs-border-width); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.cv canvas { display: block; image-rendering: pixelated; }
+.cv-leg { display: flex; flex-wrap: wrap; gap: var(--rs-space-1) var(--rs-space-4); margin-top: var(--rs-space-2); font-size: var(--rs-text-sm); }
+.cv-stat { margin-top: var(--rs-space-2); display: flex; align-items: center; gap: var(--rs-space-2); font-size: var(--rs-text-sm); font-family: var(--rs-font-mono); }
+.cv-stat--busy { color: var(--rs-info); }
+</style>
+<script>
+(() => {
+  const W = 340, H = 176;
+  const tok = (el, n) => tokenValue(el, "--rs-" + n);
+  function prep(canvas, w, h) {
+    const d = window.devicePixelRatio || 1;
+    canvas.width = w * d; canvas.height = h * d; canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    const c = canvas.getContext("2d");
+    c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingEnabled = false;
+    return c;
+  }
+  const clamp = v => Math.max(2, Math.min(98, v));
+  const live = (k, i) => clamp(50 + 28 * Math.sin(i / 6 + k * 2.1) + 10 * Math.sin(i / 2.3 + k * 1.3));
+  /* marker shapes so series differ without colour: square, diamond, triangle */
+  function marker(c, kind, x, y) {
+    if (kind === 0) c.fillRect(x - 3, y - 3, 6, 6);
+    else if (kind === 1) { c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 4, y); c.lineTo(x, y + 4); c.lineTo(x - 4, y); c.closePath(); c.fill(); }
+    else { c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 4, y + 3); c.lineTo(x - 4, y + 3); c.closePath(); c.fill(); }
+  }
+  function frame(canvas, c) {
+    c.font = tok(canvas, "text-sm") + " " + tok(canvas, "font");
+    c.fillStyle = tok(canvas, "surface-alt"); c.fillRect(0, 0, W, H);
+    const p = { x: 38, y: 12, w: W - 38 - 34, h: H - 12 - 24 };
+    c.strokeStyle = tok(canvas, "grid"); c.lineWidth = 1; c.setLineDash([]);
+    for (let g = 0; g <= 4; g++) { const y = Math.round(p.y + p.h * g / 4) + 0.5; c.beginPath(); c.moveTo(p.x, y); c.lineTo(p.x + p.w, y); c.stroke(); }
+    for (let g = 0; g <= 6; g++) { const x = Math.round(p.x + p.w * g / 6) + 0.5; c.beginPath(); c.moveTo(x, p.y); c.lineTo(x, p.y + p.h); c.stroke(); }
+    c.fillStyle = tok(canvas, "fg"); c.textBaseline = "middle"; c.textAlign = "right";
+    [0, 50, 100].forEach(v => c.fillText(String(v), p.x - 6, p.y + p.h * (1 - v / 100)));
+    c.textBaseline = "top"; c.textAlign = "center";
+    [["-30s", 0], ["-15s", 0.5], ["now", 1]].forEach(([t, f]) => c.fillText(t, Math.min(p.x + p.w * f, W - 14), p.y + p.h + 7));
+    c.strokeStyle = tok(canvas, "fg"); c.lineWidth = 2; c.strokeRect(p.x + 0.5, p.y + 0.5, p.w, p.h);
+    return p;
+  }
+  function drawLive(canvas) {
+    const c = prep(canvas, W, H), p = frame(canvas, c), n = 60;
+    const dashes = [[], [8, 4], [2, 3]];
+    for (let k = 0; k < 3; k++) {
+      const col = tok(canvas, "series-" + (k + 1));
+      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.setLineDash(dashes[k]); c.beginPath();
+      for (let i = 0; i < n; i++) { const x = p.x + p.w * i / (n - 1), y = p.y + p.h * (1 - live(k, i) / 100); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke(); c.setLineDash([]);
+      for (let i = 4; i < n; i += 11) marker(c, k, p.x + p.w * i / (n - 1), p.y + p.h * (1 - live(k, i) / 100));
+    }
+    /* direct end labels, nudged apart so they never overlap */
+    const ends = [0, 1, 2].map(k => ({ k, y: p.y + p.h * (1 - live(k, n - 1) / 100) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < 3; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+    c.fillStyle = tok(canvas, "fg"); c.textAlign = "left"; c.textBaseline = "middle";
+    ends.forEach(e => c.fillText("ABC"[e.k], p.x + p.w + 8, e.y));
+  }
+  function drawWorker(canvas, ready) {
+    const c = prep(canvas, W, H), p = frame(canvas, c), n = 60;
+    if (!ready) {
+      c.fillStyle = tok(canvas, "fg"); c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("Computing 200 000 points...", p.x + p.w / 2, p.y + p.h / 2 - 12);
+      const segs = 12, sw = 14, gap = 4, tot = segs * (sw + gap) - gap, x0 = p.x + p.w / 2 - tot / 2;
+      for (let i = 0; i < segs; i++) {
+        c.strokeStyle = tok(canvas, "fg"); c.lineWidth = 1;
+        if (i < 7) { c.fillStyle = tok(canvas, "accent"); c.fillRect(x0 + i * (sw + gap), p.y + p.h / 2 + 4, sw, 10); }
+        else c.strokeRect(x0 + i * (sw + gap) + 0.5, p.y + p.h / 2 + 4.5, sw - 1, 9);
+      }
+      return;
+    }
+    const avg = i => 50 + 24 * Math.sin(i / 7) + 8 * Math.sin(i * 0.9), sp = i => 10 + 8 * Math.abs(Math.sin(i / 5));
+    const xs = i => p.x + p.w * i / (n - 1), ys = v => p.y + p.h * (1 - Math.max(0, Math.min(100, v)) / 100);
+    c.strokeStyle = tok(canvas, "series-2"); c.lineWidth = 2; c.setLineDash([]);
+    for (let i = 0; i < n; i += 1) { const x = Math.round(xs(i)) + 0.5; c.beginPath(); c.moveTo(x, ys(avg(i) + sp(i))); c.lineTo(x, ys(avg(i) - sp(i))); c.lineWidth = 1; c.stroke(); }
+    [[1, 1, [3, 3]], [-1, 2, [3, 3]]].forEach(([s, w, d]) => {
+      c.strokeStyle = tok(canvas, "series-3"); c.lineWidth = w; c.setLineDash(d); c.beginPath();
+      for (let i = 0; i < n; i++) { const y = ys(avg(i) + s * sp(i)); i ? c.lineTo(xs(i), y) : c.moveTo(xs(i), y); }
+      c.stroke();
+    });
+    c.setLineDash([]); c.strokeStyle = tok(canvas, "series-1"); c.fillStyle = tok(canvas, "series-1"); c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i < n; i++) { const y = ys(avg(i)); i ? c.lineTo(xs(i), y) : c.moveTo(xs(i), y); }
+    c.stroke();
+    for (let i = 3; i < n; i += 11) marker(c, 0, xs(i), ys(avg(i)));
+    c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = tok(canvas, "fg");
+    c.fillText("max", p.x + p.w + 3, ys(avg(n - 1) + sp(n - 1)) - 6); c.fillText("avg", p.x + p.w + 3, ys(avg(n - 1))); c.fillText("min", p.x + p.w + 3, ys(avg(n - 1) - sp(n - 1)) + 6);
+  }
+  const s = section("charts", "Canvas chart and worker chart", "Drawn on real canvases with the same token reads the components will use (grid, series, fg, font). Series differ by line pattern, marker shape and a direct end label, never colour alone.", () => {
+    const leg = '<div class="cv-leg"><span>A solid, square</span><span>B dashed, diamond</span><span>C dotted, triangle</span></div>';
+    return '<div class="card"><h3>Canvas chart</h3><p class="cap">Live, 3 series, 60 samples</p><div class="cv"><canvas data-kind="live" role="img" aria-label="Live chart, latest values A 62, B 48, C 35"></canvas></div>' + leg +
+      '<div class="cv-stat">' + ic("clock") + "Live, new sample every 500 ms</div></div>" +
+      '<div class="card"><h3>Worker chart</h3><p class="cap">Computing</p><div class="cv"><canvas data-kind="busy" role="img" aria-label="Worker chart, computing"></canvas></div>' +
+      '<div class="cv-stat cv-stat--busy" role="status">' + ic("clock") + "Computing 200 000 points, 7 of 12 buckets...</div>" +
+      '<p class="cap">Done</p><div class="cv"><canvas data-kind="done" role="img" aria-label="Worker chart: min, average and max per bucket"></canvas></div>' +
+      '<div class="cv-leg"><span>band: min to max</span><span>avg: solid, square</span><span>min, max: dotted</span></div>' +
+      '<div class="cv-stat" role="status">' + ic("success") + "Done: 200 000 points in 38 ms</div></div>";
+  });
+  const run = () => s.querySelectorAll("canvas").forEach(cv => {
+    const k = cv.dataset.kind;
+    if (k === "live") drawLive(cv); else drawWorker(cv, k === "done");
+  });
+  document.fonts.ready.then(run, run);
+})();
+</script>
+
+<!-- ===== BATCH 6: live feed, sortable list, editable text, media player, location card, theme switch ===== -->
+<style>
+/* live feed */
+.rs-feed { margin: var(--rs-frame-outset); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); }
+.rs-feed__bar { display: flex; align-items: center; gap: var(--rs-space-2); padding: var(--rs-space-1) var(--rs-space-2); background: var(--rs-surface); box-shadow: var(--rs-frame-flat); font-size: var(--rs-text-sm); }
+.rs-feed__bar b { font-weight: 400; flex: 1; display: flex; align-items: center; gap: var(--rs-space-1); }
+.rs-feed__bar--err b { color: var(--rs-danger); }
+.rs-feed__bar .rs-btn { height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0 var(--rs-space-2); margin: var(--rs-frame-outset); font-size: var(--rs-text-sm); }
+.rs-feed ol { list-style: none; margin: 0; padding: var(--rs-space-1) var(--rs-space-2); }
+.rs-feed li { display: flex; gap: var(--rs-space-2); padding: var(--rs-space-1) 0; box-shadow: inset 0 -1px 0 var(--rs-line); font-size: var(--rs-text-sm); }
+.rs-feed li:last-child { box-shadow: none; }
+.rs-feed time { flex: none; font-family: var(--rs-font-mono); color: var(--rs-fg-muted); }
+.rs-feed li em { flex: none; font-style: normal; min-width: 4ch; }
+.rs-feed li .e { color: var(--rs-danger); } .rs-feed li .w { color: var(--rs-warning); }
+.rs-feed.is-paused li:first-child { color: var(--rs-fg-muted); }
+
+/* sortable */
+.rs-sort { display: grid; grid-template-columns: 1fr 1fr; gap: var(--rs-space-4); }
+.rs-sort__c { display: flex; flex-direction: column; gap: var(--rs-space-2); padding: var(--rs-space-2); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); margin: var(--rs-frame-outset); min-height: 150px; }
+.rs-sort__c > h4 { margin: 0; font: var(--rs-text-sm) / 1.2 var(--rs-font-heading); font-weight: var(--rs-heading-weight); text-transform: var(--rs-heading-transform); color: var(--rs-fg-muted); }
+.rs-it { display: flex; align-items: center; gap: var(--rs-space-2); min-height: calc(var(--rs-control-h) - var(--rs-space-1)); padding: 0 var(--rs-space-2); margin: var(--rs-frame-outset); background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised); cursor: grab; font-size: var(--rs-text-sm); }
+.rs-it.is-lift { box-shadow: var(--rs-frame-raised); transform: translate(6px, -4px); cursor: grabbing; outline: var(--rs-border-width) solid var(--rs-fg); outline-offset: var(--rs-frame-outset); }
+.rs-it.is-lift::after { content: "dragging"; margin-left: auto; padding: 0 var(--rs-space-1); background: var(--rs-fg); color: var(--rs-surface); }
+.rs-it.is-ghost { background: transparent; box-shadow: none; outline: 2px dashed var(--rs-fg-muted); outline-offset: -2px; color: var(--rs-fg-muted); cursor: default; }
+.rs-drop { display: flex; align-items: center; gap: var(--rs-space-1); min-height: calc(var(--rs-space-4) + var(--rs-space-2)); padding: 0 var(--rs-space-2); background: var(--rs-accent); color: var(--rs-accent-fg); font-size: var(--rs-text-sm); }
+.rs-it:hover, .rs-it.is-hover { background: var(--rs-surface-hover); }
+.rs-it.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+
+/* editable text */
+.rs-ed { display: flex; flex-direction: column; gap: var(--rs-space-2); }
+.rs-ed__v { display: flex; align-items: center; gap: var(--rs-space-3); }
+.rs-ed__v > span { flex: 1; padding: 0 var(--rs-space-1); }
+.rs-ed__f { display: flex; align-items: center; min-height: var(--rs-control-h); margin: var(--rs-frame-outset); padding: 0 var(--rs-space-3); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.rs-ed__f::after { content: ""; width: 0.6em; height: 1em; margin-left: 2px; background: var(--rs-fg); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rs-ed__f::after { animation: none; } }
+.rs-ed__tag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--rs-space-1); padding: 0 var(--rs-space-2); background: var(--rs-fg); color: var(--rs-surface); font-size: var(--rs-text-sm); }
+.rs-ed__row { display: flex; gap: var(--rs-space-2); }
+
+/* media player */
+.rs-med { margin: 0 var(--rs-border-width) var(--rs-border-width) 0; background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-window); padding: var(--rs-space-2); display: flex; flex-direction: column; gap: var(--rs-space-2); }
+.rs-med__s { height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--rs-space-1); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); font-size: var(--rs-text-sm); text-align: center; padding: var(--rs-space-2); }
+.rs-med__s.is-err { color: var(--rs-danger); }
+.rs-med__r { display: flex; align-items: center; gap: var(--rs-space-2); }
+.rs-med__r .rs-sk { flex: 1; }
+.rs-med__r time { font-family: var(--rs-font-mono); font-size: var(--rs-text-sm); white-space: nowrap; }
+.rs-med__r .rs-btn { margin: var(--rs-frame-outset); }
+.rs-sk .rs-sl__w { padding: var(--rs-space-2) var(--rs-space-2); }
+.rs-sk .rs-sl__th { height: calc(var(--rs-control-h) - var(--rs-space-2)); width: var(--rs-space-3); }
+.rs-med .rs-vol { width: 64px; }
+.rs-med.is-err .rs-btn, .rs-med.is-err .rs-sk { color: var(--rs-fg-disabled); }
+.rs-med.is-err .rs-sl__t > i { background: var(--rs-fg-disabled); }
+
+/* location card */
+.rs-loc { display: flex; gap: var(--rs-space-3); align-items: flex-start; }
+.rs-loc__pin { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); margin: var(--rs-frame-outset); }
+.rs-loc__pin svg { animation: bounce var(--rs-duration-slow) var(--rs-ease) infinite alternate; }
+@keyframes bounce { to { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .rs-loc__pin svg { animation: none; } }
+.rs-loc__b { display: flex; flex-direction: column; gap: var(--rs-space-2); min-width: 0; }
+.rs-loc__b p { margin: 0; }
+.rs-loc__m { display: flex; align-items: flex-start; gap: var(--rs-space-1); }
+.rs-loc__m.is-ok { color: var(--rs-success); } .rs-loc__m.is-err { color: var(--rs-danger); } .rs-loc__m.is-warn { color: var(--rs-warning); }
+.rs-loc code { font-family: var(--rs-font-mono); }
+
+/* theme switch */
+.rs-sel { position: relative; width: 100%; }
+.rs-sel__f { display: flex; align-items: center; justify-content: space-between; height: var(--rs-control-h); margin: var(--rs-frame-outset); padding: 0 var(--rs-space-3); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.rs-sel__f.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-sel__l { margin: 0 var(--rs-frame-outset); padding: var(--rs-space-1); list-style: none; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-flat), var(--rs-shadow-float, none); }
+.rs-sel__l.has-float { box-shadow: var(--rs-frame-flat); }
+.rs-sel__l li { display: flex; align-items: center; gap: var(--rs-space-2); height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0 var(--rs-space-2); }
+.rs-sel__l li[aria-selected="true"] { background: var(--rs-select-bg); color: var(--rs-select-fg); }
+.rs-sel__fl { margin: 0 var(--rs-frame-outset) var(--rs-frame-outset); box-shadow: var(--rs-shadow-float); }
+.rs-seg { display: inline-flex; margin: var(--rs-frame-outset); }
+.rs-seg .rs-btn { margin: 0 var(--rs-space-1) 0 0; }
+</style>
+<script>
+(() => {
+  /* ---------- Live feed ---------- */
+  section("feed", "Live feed, sortable list and editable text", "Feed shows a status line with an icon and a word: Connected, Error, Paused. Sortable shows idle, dragging (tag + outline) and a drop target (bar with text). Editable text differs in view and edit mode by frame, caret and an EDITING tag.", () => {
+    const row = (t, lvl, msg) => "<li><time>" + t + "</time><em" + (lvl === "ERR" ? ' class="e"' : lvl === "WARN" ? ' class="w"' : "") + ">" + lvl + "</em><span>" + msg + "</span></li>";
+    const feed = (cls, bar, rows) => '<div class="rs-feed' + cls + '">' + bar + '<ol role="log" aria-live="polite">' + rows + "</ol></div>";
+    const rows = row("12:04:31", "INFO", "sensor-3 reading 21.4") + row("12:04:29", "WARN", "sensor-1 slow reply") + row("12:04:27", "INFO", "sensor-2 reading 19.8");
+    let h = '<div class="card"><h3>Live feed</h3>' +
+      '<p class="cap">Connected</p>' + feed("", '<div class="rs-feed__bar"><b>' + ic("success") + 'Connected</b><button class="rs-btn">' + ic("pause") + "Pause</button></div>", rows) +
+      '<p class="cap">Error</p>' + feed("", '<div class="rs-feed__bar rs-feed__bar--err"><b>' + ic("error") + 'Error: connection lost, retry in 3 s</b><button class="rs-btn">Retry</button></div>', row("12:04:31", "ERR", "stream closed") + row("12:04:29", "INFO", "sensor-3 reading 21.4")) +
+      '<p class="cap">Paused</p>' + feed(" is-paused", '<div class="rs-feed__bar"><b>' + ic("pause") + 'Paused, 4 held</b><button class="rs-btn">' + ic("play") + "Resume</button></div>", rows) + "</div>";
+
+    const it = (t, c) => '<div class="rs-it' + (c || "") + '">' + ic("menu") + "<span>" + t + "</span></div>";
+    const board = (a, b) => '<div class="rs-sort"><div class="rs-sort__c"><h4>To do</h4>' + a + '</div><div class="rs-sort__c"><h4>Done</h4>' + b + "</div></div>";
+    h += '<div class="card"><h3>Sortable list</h3><p class="cap">Idle</p>' + board(it("Write docs") + it("Fix focus ring") + it("Draw icons"), it("Pick palette")) +
+      '<p class="cap">Dragging, with a drop target in the other list</p>' + board(it("Write docs", " is-ghost") + it("Fix focus ring", " is-lift") + it("Draw icons"), it("Pick palette") + '<div class="rs-drop">' + ic("chevron-right") + "Drop here</div>") +
+      '<p class="cap">Hover and focus-visible on items</p>' + board(it("Hover item", " is-hover") + it("Focus item", " is-focus"), "") + "</div>";
+
+    const view = '<div class="rs-ed__v"><span>Ship the preview by Friday</span><button class="rs-btn">Edit</button></div>';
+    const edit = '<span class="rs-ed__tag">' + ic("gear") + 'EDITING</span><div class="rs-ed__f">Ship the preview by Friday</div><div class="rs-ed__row"><button class="rs-btn rs-btn--primary">' + ic("check") + 'Save</button><button class="rs-btn">' + ic("close") + "Cancel</button></div>";
+    h += '<div class="card"><h3>Editable text</h3><p class="cap">View mode</p><div class="rs-ed">' + view + '</div><p class="cap">Edit mode (Enter saves, Esc cancels)</p><div class="rs-ed">' + edit + "</div></div>";
+    return h;
+  });
+
+  /* ---------- Media player, location card, theme switch ---------- */
+  section("media", "Media player, location card and theme switch", "Player shows playing, paused and error; error disables the controls and prints a message. Location card shows success, denied and unavailable, each with an icon and text. Theme switch comes as a select and as buttons; with one shipped theme it lists only win98, and it stays so a custom theme can be added later.", t => {
+    const sk = v => '<div class="rs-sl rs-sk" style="--v:' + v + '"><div class="rs-sl__w"><div class="rs-sl__t"><i style="width:' + v + '%"></i></div><b class="rs-sl__th"></b></div></div>';
+    const ib = (icon, label, pressed) => '<button class="rs-btn rs-ib" aria-label="' + label + '"' + (pressed ? ' aria-pressed="true"' : "") + ">" + ic(icon) + "</button>";
+    const player = (cls, screen, playIcon, time, err) => '<div class="rs-med' + cls + '"><div class="rs-med__s' + (err ? " is-err" : "") + '">' + screen + '</div><div class="rs-med__r">' + sk(err ? 0 : 42) + "<time>" + time + '</time></div><div class="rs-med__r">' + ib(playIcon, playIcon === "pause" ? "Pause" : "Play", playIcon === "pause") + ib("volume", "Mute") + '<div class="rs-sl rs-sk rs-vol" style="--v:70"><div class="rs-sl__w"><div class="rs-sl__t"><i style="width:70%"></i></div><b class="rs-sl__th"></b></div></div><span style="flex:1"></span>' + ib("maximize", "Fullscreen") + "</div></div>";
+    let h = '<div class="card"><h3>Media player</h3><p class="cap">Playing</p>' + player("", ic("play", 24) + "intro.webm, playing", "pause", "00:42 / 03:10") +
+      '<p class="cap">Paused</p>' + player("", ic("pause", 24) + "intro.webm, paused", "play", "00:42 / 03:10") +
+      '<p class="cap">Error</p>' + player(" is-err", ic("error", 24) + "Error: this file cannot be played.", "play", "--:-- / --:--", true) + "</div>";
+
+    const loc = (pinIcon, body) => '<div class="rs-loc"><div class="rs-loc__pin">' + ic(pinIcon, 32) + '</div><div class="rs-loc__b">' + body + "</div></div>";
+    h += '<div class="card"><h3>Location card</h3><p class="cap">Success</p>' +
+      loc("pin", '<p><b style="font-weight:inherit">You are here</b></p><p class="rs-loc__m is-ok">' + ic("success") + '<span>Position found</span></p><p><code>48.8566, 2.3522</code><br>accuracy 12 m</p><button class="rs-btn">' + ic("search") + "Locate again</button>") +
+      '<p class="cap">Denied</p>' + loc("pin", '<p class="rs-loc__m is-err">' + ic("error") + "<span>Error: permission denied. Allow location access in the browser, then try again.</span></p><button class=\"rs-btn\">Try again</button>") +
+      '<p class="cap">Unavailable</p>' + loc("pin", '<p class="rs-loc__m is-warn">' + ic("warning") + "<span>Position unavailable. Use the hosted (HTTPS) version, or enter a place.</span></p><p>Fallback: Paris, France</p>") + "</div>";
+
+    const sel = focus => '<div class="rs-sel__f' + (focus ? " is-focus" : "") + '"><span>win98 (default)</span>' + ic("chevron-down") + "</div>";
+    const list = '<div class="rs-sel__fl"><ul class="rs-sel__l has-float" role="listbox" aria-label="Theme"><li role="option" aria-selected="true">' + ic("check") + "win98 (default)</li></ul></div>";
+    h += '<div class="card"><h3>Theme switch</h3><p class="cap">Select, closed</p><div class="rs-sel">' + sel(false) + '</div><p class="cap">Select, focus-visible</p><div class="rs-sel">' + sel(true) + '</div><p class="cap">Select, open (one theme ships; a custom theme added to the themes attribute appears here)</p><div class="rs-sel">' + sel(false) + list + "</div>" +
+      '<p class="cap">Buttons version (current theme is pressed)</p><div class="rs-seg" role="group" aria-label="Theme"><button class="rs-btn is-pressed" aria-pressed="true">' + ic("check") + "win98</button></div></div>";
+    return h;
+  });
+})();
+</script>
+<!-- ===== BATCH 8 (Phase 2): checkbox, radio, textarea, select, date picker, colour picker, rating ===== -->
+<style>
+.fgrp { display: flex; flex-direction: column; gap: var(--rs-space-3); }
+.fe { display: flex; align-items: center; gap: var(--rs-space-1); font-size: var(--rs-text-sm); color: var(--rs-danger); margin-top: var(--rs-space-1); }
+
+/* checkbox + radio share one box: 20px, inset frame, same label style */
+.rs-cb, .rs-rd { display: inline-flex; align-items: center; gap: var(--rs-space-2); min-height: var(--rs-control-h); cursor: pointer; }
+.rs-cb__b, .rs-rd__b { flex: none; width: 20px; height: 20px; margin: var(--rs-frame-outset); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); display: flex; align-items: center; justify-content: center; transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-cb__b svg, .rs-rd__b svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
+.rs-cb__b path { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--rs-duration-normal) var(--rs-ease); }
+.rs-cb.is-on .rs-cb__b path { stroke-dashoffset: 0; }
+.rs-cb__b .mix { stroke-dashoffset: 1; }
+.rs-cb.is-mixed .rs-cb__b .mix { stroke-dashoffset: 0; }
+.rs-rd__b path { fill: currentColor; transform: scale(0); transform-origin: 8px 8px; transition: transform var(--rs-duration-normal) var(--rs-ease); }
+.rs-rd.is-on .rs-rd__b path { transform: scale(1); }
+.rs-cb:hover .rs-cb__b, .rs-cb.is-hover .rs-cb__b, .rs-rd:hover .rs-rd__b, .rs-rd.is-hover .rs-rd__b { background: var(--rs-surface-hover); }
+.rs-cb.is-focus .rs-cb__b, .rs-rd.is-focus .rs-rd__b { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-cb.is-invalid .rs-cb__b, .rs-rd.is-invalid .rs-rd__b { outline: var(--rs-border-width) solid var(--rs-danger); outline-offset: var(--rs-frame-outset); }
+.rs-cb.is-disabled, .rs-rd.is-disabled { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; }
+.rs-cb.is-disabled .rs-cb__b, .rs-rd.is-disabled .rs-rd__b { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); color: var(--rs-fg-disabled); }
+
+/* textarea */
+.rs-ta { display: flex; flex-direction: column; gap: var(--rs-space-1); width: 100%; }
+.rs-ta__f { position: relative; margin: var(--rs-frame-outset); height: 88px; padding: var(--rs-space-2) var(--rs-space-3); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); overflow: hidden; transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-ta__f.ph { color: var(--rs-fg-muted); }
+.rs-ta__f.is-hover { background: var(--rs-surface-hover); }
+.rs-ta__f.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-ta__f.is-disabled { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); }
+.rs-ta__f.is-invalid { outline: var(--rs-border-width) solid var(--rs-danger); outline-offset: var(--rs-frame-outset); }
+.rs-ta__c { align-self: flex-end; font: var(--rs-text-sm) var(--rs-font-mono); color: var(--rs-fg-muted); }
+.rs-ta__c.over { color: var(--rs-danger); }
+
+/* select with datalist autocomplete, date picker, colour picker: shared field + popup */
+.rs-dd { position: relative; width: 100%; }
+.rs-dd__f { display: flex; align-items: center; justify-content: space-between; gap: var(--rs-space-2); height: var(--rs-control-h); margin: var(--rs-frame-outset); padding: 0 var(--rs-space-3); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-dd__f.ph { color: var(--rs-fg-muted); }
+.rs-dd__f.is-hover { background: var(--rs-surface-hover); }
+.rs-dd__f.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-dd__f.is-disabled { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); }
+.rs-dd__f.is-invalid { outline: var(--rs-border-width) solid var(--rs-danger); outline-offset: var(--rs-frame-outset); }
+.rs-dd__f .ic { transition: transform var(--rs-duration-fast) var(--rs-ease); }
+.rs-dd__f.is-open .ic { transform: rotate(180deg); }
+.rs-pop { margin: var(--rs-space-1) var(--rs-border-width) var(--rs-border-width) 0; background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-flat), var(--rs-shadow-float); }
+.rs-lst { list-style: none; margin: 0; padding: var(--rs-space-1); }
+.rs-lst li { display: flex; align-items: center; justify-content: space-between; height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0 var(--rs-space-2); }
+.st--wide > .rs-pop:not(.rs-cal) { align-self: stretch; }
+.rs-lst li b { font-weight: 700; text-decoration: underline; }
+.rs-lst li[aria-selected="true"] { background: var(--rs-select-bg); color: var(--rs-select-fg); }
+.rs-lst li[aria-selected="true"]::after { content: ">"; }
+.rs-lst__n { padding: var(--rs-space-2); color: var(--rs-fg-muted); font-size: var(--rs-text-sm); }
+.rs-cal { padding: var(--rs-space-2); width: 224px; }
+.rs-cal__h { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--rs-space-1); font-weight: 700; }
+.rs-cal__g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; text-align: center; }
+.rs-cal__g > span { height: 28px; line-height: 28px; font-size: var(--rs-text-sm); color: var(--rs-fg-muted); }
+.rs-cal__g > button { height: 28px; padding: 0; border: 0; background: transparent; color: var(--rs-fg); font: inherit; border-radius: var(--rs-radius); cursor: pointer; }
+.rs-cal__g > button:hover, .rs-cal__g > button.is-hover { background: var(--rs-surface-hover); box-shadow: var(--rs-frame-flat); }
+.rs-cal__g > button.today { text-decoration: underline; }
+.rs-cal__g > button.is-sel { background: var(--rs-select-bg); color: var(--rs-select-fg); box-shadow: var(--rs-frame-pressed); }
+.rs-cal__g > button.is-dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; }
+.rs-cal__g > button.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-cal__g > button.is-sel::after { content: "*"; }
+.rs-sw8 { display: grid; grid-template-columns: repeat(8, 28px); gap: var(--rs-space-1); padding: var(--rs-space-2); }
+.rs-sw8 button { position: relative; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rs-radius); background: var(--c); box-shadow: var(--rs-frame-raised); cursor: pointer; }
+.rs-sw8 button.is-sel { box-shadow: var(--rs-frame-pressed); }
+.rs-sw8 button.is-sel::after { content: ""; position: absolute; inset: 7px; background: var(--rs-surface) var(--chk) center / 10px 10px no-repeat; box-shadow: var(--rs-frame-flat); }
+.rs-sw8 button.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-cp { display: inline-block; width: 20px; height: 20px; flex: none; background: var(--c); box-shadow: var(--rs-frame-flat); }
+
+/* rating */
+.rs-rate { display: inline-flex; align-items: center; gap: var(--rs-space-3); }
+.rs-rate__s { display: inline-flex; gap: 2px; }
+.rs-rate__s button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rs-radius); background: transparent; color: var(--rs-fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.rs-rate__s .ic { width: 20px; height: 20px; }
+.rs-rate__s button.on { color: var(--rs-accent); animation: rs-pop var(--rs-duration-normal) var(--rs-ease); }
+.rs-rate__s button.is-pv { color: var(--rs-accent); box-shadow: var(--rs-frame-flat); }
+.rs-rate__s button.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-rate__s.is-disabled button, .rs-rate.is-disabled { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; }
+.rs-rate__s.is-disabled button.on { color: var(--rs-fg-disabled); }
+.rs-rate__n { font-family: var(--rs-font-mono); }
+@keyframes rs-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rs-rate__s button.on { animation: none; } .rs-cb__b path, .rs-rd__b path { transition: none; } }
+</style>
+<script>
+(() => {
+  const HINT = t => '<span class="rs-in__h">' + t + "</span>";
+  const ERR = t => '<span class="fe">' + ic("error") + "Error: " + t + "</span>";
+  const LBL = t => "<span>" + t + "</span>";
+
+  section("p2-forms", "Checkbox, radio, textarea, select, date picker, colour picker, rating", "Phase 2 form controls. They share the Phase 1 field height, inset frame and label style. A checked box has a drawn check, a selected radio a stepped dot, a selected day a pressed frame and a mark, a selected swatch a check, a filled star the count as text: none rely on colour. Radio dot and pie chart were the two round-shape risks; the dot is a stepped octagon.", () => {
+    /* ---- Checkbox ---- */
+    const cb = (cls, label) => '<span class="rs-cb ' + cls + '" role="checkbox" aria-checked="' + (cls.includes("is-on") ? "true" : cls.includes("is-mixed") ? "mixed" : "false") + '"><span class="rs-cb__b"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8l3 3 7-7"/><path class="mix" pathLength="1" d="M4 8h8"/></svg></span>' + LBL(label) + "</span>";
+    let h = '<div class="card"><h3>Checkbox</h3><div class="sts">' +
+      stateCell("off", cb("", "Remember me")) + stateCell("on (check draws itself)", cb("is-on", "Remember me")) + stateCell("mixed", cb("is-mixed", "Select all")) +
+      stateCell("hover", cb("is-hover", "Remember me")) + stateCell("focus-visible", cb("is-focus is-on", "Remember me")) +
+      stateCell("disabled off", cb("is-disabled", "Remember me")) + stateCell("disabled on", cb("is-disabled is-on", "Remember me")) + "</div>" +
+      '<p class="cap">Invalid</p>' + cb("is-invalid", "I accept the terms") + ERR("accept the terms to continue.") + "</div>";
+
+    /* ---- Radio ---- */
+    const rd = (cls, label) => '<span class="rs-rd ' + cls + '" role="radio" aria-checked="' + cls.includes("is-on") + '"><span class="rs-rd__b"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h4l3 3v4l-3 3H6l-3-3V6z"/></svg></span>' + LBL(label) + "</span>";
+    h += '<div class="card"><h3>Radio</h3><div class="sts">' +
+      stateCell("off", rd("", "Small")) + stateCell("on (dot scales in)", rd("is-on", "Small")) + stateCell("hover", rd("is-hover", "Small")) +
+      stateCell("focus-visible", rd("is-focus is-on", "Small")) + stateCell("disabled off", rd("is-disabled", "Small")) + stateCell("disabled on", rd("is-disabled is-on", "Small")) + "</div>" +
+      '<p class="cap">Group by name, one selected</p><div class="col" role="radiogroup" aria-label="Size" style="gap:0">' + rd("", "Small") + rd("is-on", "Medium") + rd("", "Large") + "</div>" +
+      '<p class="cap">Invalid group</p><div class="col" style="gap:0">' + rd("is-invalid", "Yes") + rd("is-invalid", "No") + "</div>" + ERR("choose one option.") + "</div>";
+
+    /* ---- Textarea ---- */
+    const ta = (label, cls, text, n, max, over, msg, ph) => '<div class="rs-ta"><label>' + label + '</label><div class="rs-ta__f ' + cls + (ph ? " ph" : "") + '">' + text + '</div><span class="rs-ta__c' + (over ? " over" : "") + '">' + n + " / " + max + "</span>" + (msg || "") + "</div>";
+    const msg1 = "Retro windows are square. Write a short note about your favourite one.";
+    h += '<div class="card"><h3>Textarea with live counter</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default (empty)", ta("Note", "", "Write something...", 0, 120, false, "", true), true) +
+      stateCell("hover", ta("Note", "is-hover", "Write something...", 0, 120, false, "", true), true) +
+      stateCell("focus-visible with text", ta("Note", "is-focus", msg1, msg1.length, 120, false), true) +
+      stateCell("disabled", ta("Note", "is-disabled", "Locked note.", 12, 120, false), true) +
+      stateCell("invalid (over the limit: outline, danger counter, icon and text)", ta("Note", "is-invalid", "Too long. ".repeat(9), 126, 120, true, ERR("6 characters over the limit.")), true) + "</div></div>";
+
+    /* ---- Select with datalist autocomplete ---- */
+    const dd = (label, cls, text, ph, icon, msg) => '<div class="rs-in"><label>' + label + '</label><div class="rs-dd__f ' + cls + (ph ? " ph" : "") + '"><span>' + text + "</span>" + ic(icon || "chevron-down") + "</div>" + (msg || "") + "</div>";
+    const lst = (items, sel) => '<div class="rs-pop"><ul class="rs-lst" role="listbox">' + items.map((t, i) => '<li role="option"' + (i === sel ? ' aria-selected="true"' : "") + "><span>" + t + "</span></li>").join("") + "</ul></div>";
+    h += '<div class="card"><h3>Select with autocomplete (datalist)</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default", dd("Country", "ph", "Choose a country", true, "", HINT("Type to filter the list.")), true) +
+      stateCell("hover", dd("Country", "is-hover ph", "Choose a country", true), true) +
+      stateCell("focus-visible", dd("Country", "is-focus", "Romania"), true) +
+      stateCell("open, typed \"ro\": matches underlined, > marks the highlighted row", dd("Country", "is-open is-focus", "ro", false) + lst(["<b>Ro</b>mania", "F<b>ro</b>zen Isles", "Mac<b>ro</b>nesia"], 0), true) +
+      stateCell("open, no match", dd("Country", "is-open is-focus", "zz", false) + '<div class="rs-pop"><p class="rs-lst__n">No match. Keep typing or press Esc.</p></div>', true) +
+      stateCell("disabled", dd("Country", "is-disabled", "Romania"), true) +
+      stateCell("invalid", dd("Country", "is-invalid ph", "Choose a country", true, "", ERR("pick a country from the list.")), true) + "</div></div>";
+
+    /* ---- Date picker ---- */
+    const days = (sel, today, focus, disFrom) => {
+      let g = "MoTuWeThFrSaSu".match(/../g).map(d => "<span>" + d + "</span>").join("");
+      for (let i = 0; i < 1; i++) g += "<span></span>"; /* December 2026 starts on Tuesday */
+      for (let d = 1; d <= 31; d++) {
+        let c = "";
+        if (d === sel) c += " is-sel"; if (d === today) c += " today"; if (d === focus) c += " is-focus"; if (d >= disFrom) c += " is-dis";
+        g += '<button class="' + c.trim() + '"' + (d >= disFrom ? " disabled" : "") + ">" + d + "</button>";
+      }
+      return g;
+    };
+    const cal = (sel, today, focus, disFrom) => '<div class="rs-pop rs-cal"><div class="rs-cal__h"><button class="rs-btn rs-ib" aria-label="Previous month">' + ic("chevron-left") + "</button><span>December 2026</span>" + '<button class="rs-btn rs-ib" aria-label="Next month">' + ic("chevron-right") + '</button></div><div class="rs-cal__g">' + days(sel, today, focus, disFrom) + "</div></div>";
+    h += '<div class="card"><h3>Date picker</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default", dd("Deadline", "ph", "YYYY-MM-DD", true, "calendar", HINT("Format YYYY-MM-DD.")), true) +
+      stateCell("hover", dd("Deadline", "is-hover", "2026-12-08", false, "calendar"), true) +
+      stateCell("focus-visible", dd("Deadline", "is-focus", "2026-12-08", false, "calendar"), true) +
+      stateCell("open: selected day 8 (pressed frame and *), today 4 underlined, 20 focused, days after 28 disabled", dd("Deadline", "is-open is-focus", "2026-12-08", false, "calendar") + cal(8, 4, 20, 29), true) +
+      stateCell("disabled", dd("Deadline", "is-disabled", "2026-12-08", false, "calendar"), true) +
+      stateCell("invalid", dd("Deadline", "is-invalid ph", "2026-13-40", false, "calendar", ERR("that date does not exist. Use YYYY-MM-DD.")), true) + "</div></div>";
+
+    /* ---- Colour picker ---- */
+    const names = ["accent", "danger", "warning", "success", "info", "select-bg", "fg", "surface"];
+    const chk = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8l4 4 8-8' fill='none' stroke='%23111111' stroke-width='3'/%3E%3C/svg%3E\")";
+    const pal = sel => '<div class="rs-pop"><div class="rs-sw8" style="--chk:' + chk + '">' + names.map((n, i) => '<button style="--c:var(--rs-' + n + ')" class="' + (i === sel ? "is-sel" : i === 5 ? "is-focus" : "") + '" aria-label="' + n + '"></button>').join("") + "</div></div>";
+    const cpf = (cls, name, val, msg) => '<div class="rs-in"><label>Accent colour</label><div class="rs-dd__f ' + cls + '"><span class="row" style="gap:var(--rs-space-2);flex-wrap:nowrap"><i class="rs-cp" style="--c:var(--rs-' + name + ')"></i><span data-hex="' + name + '">' + val + "</span></span>" + ic("chevron-down") + "</div>" + (msg || "") + "</div>";
+    h += '<div class="card"><h3>Colour picker with palette preview</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default", cpf("", "accent", "--rs-accent"), true) + stateCell("hover", cpf("is-hover", "accent", "--rs-accent"), true) + stateCell("focus-visible", cpf("is-focus", "accent", "--rs-accent"), true) +
+      stateCell("open: palette from the tokens; selected swatch has a pressed frame and a check, 6th is focused", cpf("is-open is-focus", "accent", "--rs-accent") + pal(0), true) +
+      stateCell("disabled", cpf("is-disabled", "accent", "--rs-accent"), true) + stateCell("invalid", cpf("is-invalid", "surface", "--rs-surface", ERR("choose a colour with more contrast.")), true) + "</div></div>";
+
+    /* ---- Rating ---- */
+    const stars = (n, pv, focus, dis) => '<span class="rs-rate' + (dis ? " is-disabled" : "") + '"><span class="rs-rate__s' + (dis ? " is-disabled" : "") + '" role="radiogroup" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button class="' + (i <= n ? "on" : i <= pv ? "is-pv" : "") + (i === focus ? " is-focus" : "") + '" aria-label="' + i + ' stars"' + (dis ? " disabled" : "") + ">" + ic(i <= n || i <= pv ? "star-fill" : "star") + "</button>").join("") + '</span><span class="rs-rate__n">' + n + " / 5</span></span>";
+    h += '<div class="card"><h3>Rating</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default, 0 stars", stars(0), false) + stateCell("3 stars (fill animates in 160 ms)", stars(3)) +
+      stateCell("hover preview of 4: flat frame and filled shape", stars(2, 4)) + stateCell("focus-visible on star 3", stars(3, 0, 3)) +
+      stateCell("disabled, 3 stars", stars(3, 0, 0, true)) + "</div></div>";
+    return h;
+  });
+
+  /* live hex labels and light interaction */
+  document.querySelectorAll("#p2-forms [data-hex]").forEach(el => { el.textContent = el.textContent + " " + tokenValue(el, "--rs-" + el.dataset.hex); });
+  document.querySelectorAll("#p2-forms .rs-cb:not(.is-disabled)").forEach(b => b.addEventListener("click", () => { b.classList.remove("is-mixed"); b.classList.toggle("is-on"); }));
+  document.querySelectorAll("#p2-forms [role=radiogroup] .rs-rd:not(.is-disabled)").forEach(r => r.addEventListener("click", () => { r.parentNode.querySelectorAll(".rs-rd").forEach(x => x.classList.remove("is-on")); r.classList.add("is-on"); }));
+})();
+</script>
+<!-- ===== BATCH 9 (Phase 2): navbar, taskbar, tabs, accordion ===== -->
+<style>
+/* full-width helpers */
+.st--wide > .rs-nav, .st--wide > .rs-tb, .st--wide > .nvw { align-self: stretch; }
+/* navbar menu (extends the Phase 1 .rs-nav) */
+.nvw { position: relative; }
+.rs-nav .brand { font-weight: 700; padding: 0 var(--rs-space-3) 0 var(--rs-space-2); }
+.rs-nav button.rs-nav__m { display: inline-flex; align-items: center; gap: var(--rs-space-1); height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0 var(--rs-space-3); border: 0; border-radius: var(--rs-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.rs-nav button.rs-nav__m:hover, .rs-nav button.rs-nav__m.is-hover { text-decoration: underline; background: var(--rs-surface-hover); }
+.rs-nav button.rs-nav__m.is-open { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); text-decoration: none; }
+.rs-nav button.rs-nav__m.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-nav .is-dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; }
+.rs-menu { position: absolute; z-index: var(--rs-z-menu); min-width: 200px; margin: 0 var(--rs-border-width) var(--rs-border-width) 0; padding: var(--rs-space-1); list-style: none; background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised), var(--rs-shadow-float); }
+.rs-menu li { display: flex; align-items: center; gap: var(--rs-space-2); height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0 var(--rs-space-2); }
+.rs-menu li.is-hl { background: var(--rs-select-bg); color: var(--rs-select-fg); }
+.rs-menu li.is-hl::after { content: ">"; margin-left: auto; }
+.rs-menu li.is-dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); }
+.rs-menu li.sep { height: 2px; padding: 0; margin: var(--rs-space-1) 0; box-shadow: inset 0 1px var(--rs-line), inset 0 -1px var(--rs-surface-alt); background: none; }
+.rs-menu li .ic { width: 16px; }
+
+/* taskbar */
+.rs-tb { display: flex; align-items: center; gap: var(--rs-space-1); padding: var(--rs-space-1); background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised); margin: var(--rs-frame-outset); }
+.rs-tb__start { font-weight: 700; }
+.rs-tb__sep { width: 2px; align-self: stretch; margin: 0 var(--rs-space-1); box-shadow: inset 1px 0 var(--rs-line), inset -1px 0 var(--rs-surface-alt); }
+.rs-tb__w { flex: 1; display: flex; gap: var(--rs-space-1); min-width: 0; }
+.rs-tb__w .rs-btn { flex: 0 1 160px; justify-content: flex-start; min-width: 0; padding: 0 var(--rs-space-2); }
+.rs-tb__w .rs-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-tb__w .rs-btn[aria-pressed="true"] { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); font-weight: 700; }
+.rs-tb__clk { display: flex; align-items: center; gap: var(--rs-space-2); height: calc(var(--rs-control-h) - var(--rs-space-1)); padding: 0 var(--rs-space-3); box-shadow: var(--rs-frame-inset); font-family: var(--rs-font-mono); background: var(--rs-surface); }
+
+/* tabs */
+.rs-tabs { width: 100%; }
+.rs-tabs__l { display: flex; gap: 2px; padding: 0 var(--rs-space-1); position: relative; z-index: 1; }
+.rs-tab { height: calc(var(--rs-control-h) - var(--rs-space-1)); margin-top: var(--rs-space-1); padding: 0 var(--rs-space-4); border: 0; border-radius: var(--rs-radius); background: var(--rs-surface); color: var(--rs-fg); font: inherit; box-shadow: inset -1px 0 var(--rs-fg), inset 1px 1px var(--rs-surface-alt), inset -2px 0 var(--rs-line), inset 2px 2px var(--rs-surface-alt); cursor: pointer; }
+.rs-tab:hover, .rs-tab.is-hover { text-decoration: underline; background: var(--rs-surface-hover); }
+.rs-tab[aria-selected="true"] { height: var(--rs-control-h); margin-top: 0; margin-bottom: -2px; font-weight: 700; text-decoration: none; padding-bottom: 2px; }
+.rs-tab[aria-selected="true"]::before { content: "> "; }
+.rs-tab.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-tab.is-dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); cursor: not-allowed; text-decoration: none; }
+.rs-tabs__p { padding: var(--rs-space-4); background: var(--rs-surface); box-shadow: var(--rs-frame-raised); min-height: 72px; }
+.rs-tabs__p p { margin: 0; }
+
+/* accordion */
+.rs-acc { width: 100%; display: flex; flex-direction: column; gap: var(--rs-space-1); }
+.rs-acc__h { display: flex; align-items: center; gap: var(--rs-space-2); width: 100%; height: var(--rs-control-h); padding: 0 var(--rs-space-3); border: 0; border-radius: var(--rs-radius); background: var(--rs-surface); color: var(--rs-fg); font: inherit; text-align: left; box-shadow: var(--rs-frame-raised); cursor: pointer; }
+.rs-acc__h:hover, .rs-acc__h.is-hover { background: var(--rs-surface-hover); text-decoration: underline; }
+.rs-acc__h[aria-expanded="true"] { box-shadow: var(--rs-frame-pressed); background: var(--rs-surface-active); color: var(--rs-on-surface-active); font-weight: 700; text-decoration: none; }
+.rs-acc__h.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-acc__h.is-dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); cursor: not-allowed; text-decoration: none; }
+.rs-acc__a { width: 12px; height: 12px; flex: none; fill: currentColor; shape-rendering: crispEdges; transition: transform var(--rs-duration-normal) var(--rs-ease); }
+.rs-acc__h[aria-expanded="true"] .rs-acc__a { transform: rotate(90deg); }
+.rs-acc__p { display: grid; grid-template-rows: 1fr; padding: var(--rs-space-3); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.rs-acc__p p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .rs-acc__a { transition: none; } }
+</style>
+<script>
+(() => {
+  const arrow = '<svg class="rs-acc__a" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h1v1h1v1h1v1h1v2H8v1H7v1H6v1H5v1H3z"/></svg>';
+  section("p2-nav", "Navbar, taskbar, tabs, accordion", "Navbar extends the Phase 1 menu bar with a drop-down menu (raised frame plus the hard 2px shadow, highlighted row marked with > and selection fill). Current page, open window, selected tab and open panel are told apart by shape (pressed frame, taller tab, arrow turned down) plus a marker, never colour. The router sets the current item; the tab and accordion choice is saved for the session.", () => {
+    /* ---- Navbar ---- */
+    const nav = (cur, mState, items) => '<div class="rs-nav" role="navigation" aria-label="Main"><span class="brand">RetroStack</span>' +
+      ["Home", "Docs", "Demo"].map(t => '<a href="#"' + (t === cur ? ' aria-current="page"' : "") + (t === "Demo" && mState === "hover" ? ' class="is-hover"' : "") + ">" + t + "</a>").join("") +
+      '<button class="rs-nav__m' + (mState === "open" ? " is-open" : mState === "hover" ? " is-hover" : mState === "focus" ? " is-focus" : "") + '">Components' + ic("chevron-down") + "</button>" +
+      '<a class="is-dis" aria-disabled="true" tabindex="-1">Admin</a><span class="rs-nav__sp"></span><a href="#">' + ic("search") + "Search</a></div>";
+    const menu = '<ul class="rs-menu" role="menu" style="left:' + 190 + 'px"><li role="menuitem">' + ic("check") + 'Button</li><li role="menuitem" class="is-hl"><span style="width:16px"></span>Window</li><li role="menuitem"><span style="width:16px"></span>Table</li><li class="sep" role="separator"></li><li role="menuitem" class="is-dis"><span style="width:16px"></span>Beta (soon)</li></ul>';
+    let h = '<div class="card card--wide"><h3>Navbar</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("default: current page (Docs) has a pressed frame and >", nav("Docs"), true) +
+      stateCell("hover on Demo (underline) and focus-visible on Components", nav("Docs", "focus"), true) +
+      stateCell("menu open: Components pressed, drop-down with hard shadow, row 2 highlighted, a check marks the chosen item, Beta disabled", '<div class="nvw" style="height:170px">' + nav("Docs", "open") + menu + "</div>", true) +
+      "</div></div>";
+
+    /* ---- Taskbar ---- */
+    const tb = (items) => '<div class="rs-tb" role="toolbar" aria-label="Open windows"><button class="rs-btn rs-tb__start">' + ic("menu") + 'Start</button><i class="rs-tb__sep"></i><div class="rs-tb__w">' +
+      items.map(([t, st]) => '<button class="rs-btn' + (st.includes("a") ? "" : "") + (st.includes("h") ? " is-hover" : "") + (st.includes("f") ? " is-focus" : "") + '"' + (st.includes("a") ? ' aria-pressed="true"' : "") + (st.includes("d") ? ' disabled' : "") + (st.includes("d") ? ' class="is-disabled"' : "") + ">" + ic("file") + "<span>" + t + "</span></button>").join("") +
+      '</div><div class="rs-tb__clk">' + ic("clock") + '<span>14:32</span></div></div>';
+    h += '<div class="card card--wide"><h3>Taskbar</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("three windows open, the active one is pressed, bold and named; clock in an inset box", tb([["Notes.txt", "a"], ["Chart", ""], ["Terminal", ""]]), true) +
+      stateCell("focus-visible on Chart, hover on Terminal (buttons do not change on hover)", tb([["Notes.txt", ""], ["Chart", "f"], ["Terminal", "h"]]), true) +
+      stateCell("many windows: labels shorten with an ellipsis, the clock never moves", tb([["A very long window title that is cut", "a"], ["Another long window title", ""], ["Third window with a long name", ""], ["Fourth window with a long name", ""]]), true) + "</div></div>";
+
+    /* ---- Tabs ---- */
+    const tabs = (sel, mode, text) => '<div class="rs-tabs"><div class="rs-tabs__l" role="tablist">' + ["Overview", "Settings", "Log", "Beta"].map((t, i) => '<button role="tab" class="rs-tab' + (mode === "hover" && i === 2 ? " is-hover" : "") + (mode === "focus" && i === sel ? " is-focus" : "") + (i === 3 ? " is-dis" : "") + '" aria-selected="' + (i === sel) + '"' + (i === 3 ? " disabled" : "") + ">" + t + "</button>").join("") + '</div><div class="rs-tabs__p" role="tabpanel"><p>' + text + "</p></div></div>";
+    h += '<div class="card"><h3>Tabs</h3><div class="col" style="gap:var(--rs-space-4)">' +
+      stateCell("default: Overview selected (taller, joined to the panel, bold, >)", tabs(0, "", "Overview panel. The open tab is saved in sessionStorage."), true) +
+      stateCell("hover on Log (underline), Beta disabled", tabs(1, "hover", "Settings panel."), true) +
+      stateCell("focus-visible on the selected tab", tabs(0, "focus", "Arrow keys move between tabs."), true) + "</div></div>";
+
+    /* ---- Accordion ---- */
+    const acc = (items) => '<div class="rs-acc">' + items.map(([t, st, body]) => '<div><button class="rs-acc__h' + (st.includes("h") ? " is-hover" : "") + (st.includes("f") ? " is-focus" : "") + (st.includes("d") ? " is-dis" : "") + '" aria-expanded="' + st.includes("o") + '"' + (st.includes("d") ? " disabled" : "") + ">" + arrow + t + "</button>" + (st.includes("o") ? '<div class="rs-acc__p"><p>' + body + "</p></div>" : "") + "</div>").join("") + "</div>";
+    h += '<div class="card"><h3>Accordion</h3><div class="col" style="gap:var(--rs-space-4)">' +
+      stateCell("default: first panel open (pressed header, arrow points down), others closed (arrow points right)", acc([["What is RetroStack?", "o", "Copy-paste UI components in plain HTML, CSS and JS."], ["How do I install it?", "", ""], ["Can I change the style?", "", ""]]), true) +
+      stateCell("hover on second header (underline), focus-visible on third, fourth disabled", acc([["How do I install it?", "h", ""], ["Can I change the style?", "f", ""], ["Admin only", "d", ""]]), true) + "</div></div>";
+    return h;
+  });
+})();
+</script>
+<!-- ===== BATCH 10 (Phase 2): modal, card, tooltip, toast ===== -->
+<style>
+/* dither backdrop: a 2px checker of Ink, no blur, no opacity */
+.dither { background: conic-gradient(var(--rs-fg) 25%, transparent 0) 0 0 / 4px 4px; }
+.stage { position: relative; overflow: hidden; height: 300px; background: var(--rs-bg); color: var(--rs-on-bg); box-shadow: var(--rs-frame-flat); }
+.stage__page { padding: var(--rs-space-3); }
+.stage__page p { margin: 0 0 var(--rs-space-2); }
+.stage__bd { position: absolute; inset: 0; }
+.stage__bd.dither { z-index: 1; }
+
+.rs-modal { z-index: var(--rs-z-modal); background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-window); margin: 0 var(--rs-border-width) var(--rs-border-width) 0; padding: var(--rs-border-width); width: 360px; max-width: 100%; border: 0; border-radius: var(--rs-radius); animation: rs-modal-in var(--rs-duration-normal) var(--rs-ease); }
+.rs-modal.is-closing { animation: rs-modal-out var(--rs-duration-fast) var(--rs-ease) forwards; }
+dialog.rs-modal { position: fixed; inset: 0; margin: auto; max-height: calc(100vh - 32px); }
+dialog.rs-modal::backdrop { background: conic-gradient(var(--rs-fg) 25%, transparent 0) 0 0 / 4px 4px; }
+.rs-modal__tb { display: flex; align-items: center; gap: var(--rs-space-1); height: var(--rs-control-h); padding: 0 var(--rs-space-2); background: var(--rs-title-bg); color: var(--rs-title-fg); }
+.rs-modal__tb h4 { flex: 1; margin: 0; font: var(--rs-text-md) / 1 var(--rs-font-heading); font-weight: var(--rs-heading-weight); }
+.rs-modal__x { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--rs-control-h) - var(--rs-space-2)); height: calc(var(--rs-control-h) - var(--rs-space-2)); padding: 0; border: 0; border-radius: var(--rs-radius); background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-raised); }
+.rs-modal__c { display: flex; gap: var(--rs-space-3); padding: var(--rs-space-4); }
+.rs-modal__c p { margin: 0; }
+.rs-modal__f { display: flex; gap: var(--rs-space-2); justify-content: flex-end; padding: 0 var(--rs-space-4) var(--rs-space-4); }
+.stage .rs-modal { position: absolute; z-index: 2; left: 50%; top: 50%; margin: 0; translate: -50% -50%; }
+@keyframes rs-modal-in { 0% { transform: translateY(-12px); } 100% { transform: translateY(0); } }
+@keyframes rs-modal-out { 0% { transform: translateY(0); } 100% { transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .rs-modal, .rs-modal.is-closing { animation: none; } }
+
+/* card */
+.rs-card { position: relative; background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-window); margin: 0 var(--rs-border-width) var(--rs-border-width) 0; width: 100%; max-width: 320px; padding: var(--rs-border-width); }
+.rs-card__img { display: block; width: 100%; height: 120px; box-shadow: var(--rs-frame-inset); }
+.rs-card__orn { position: absolute; right: var(--rs-space-3); top: calc(120px - 14px); }
+.rs-card__b { padding: var(--rs-space-3) var(--rs-space-3) var(--rs-space-3); }
+.rs-card__t { margin: 0 0 var(--rs-space-1); font: var(--rs-text-lg) / 1.2 var(--rs-font-heading); font-weight: var(--rs-heading-weight); }
+.rs-card__b p { margin: 0 0 var(--rs-space-3); }
+.rs-card.is-hover .rs-card__t { text-decoration: underline; }
+.rs-card.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-card.is-disabled { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); }
+.rs-card.is-disabled .rs-card__img { box-shadow: var(--rs-frame-flat); }
+
+/* tooltip */
+.tt { position: relative; display: inline-block; }
+.rs-tip { position: absolute; z-index: var(--rs-z-tooltip); width: max-content; max-width: 220px; padding: var(--rs-space-1) var(--rs-space-2); background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-flat), var(--rs-shadow-float); font-size: var(--rs-text-sm); animation: rs-fade var(--rs-duration-fast) var(--rs-ease); }
+.rs-tip svg { position: absolute; width: 12px; height: 6px; fill: var(--rs-surface-alt); stroke: var(--rs-line); shape-rendering: crispEdges; }
+.rs-tip--t { bottom: calc(100% + 8px); left: 50%; translate: -50% 0; }
+.rs-tip--t svg { top: 100%; left: calc(50% - 6px); }
+.rs-tip--b { top: calc(100% + 8px); left: 50%; translate: -50% 0; }
+.rs-tip--b svg { bottom: 100%; left: calc(50% - 6px); transform: rotate(180deg); }
+.rs-tip--r { left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
+.rs-tip--r svg { right: 100%; top: calc(50% - 3px); transform: rotate(90deg); }
+@keyframes rs-fade { 0% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+.tts .st:nth-child(2) > small { margin-top: 38px; }
+.tts { display: flex; flex-wrap: wrap; gap: var(--rs-space-5) var(--rs-space-6); padding: 44px var(--rs-space-3) 44px; }
+
+/* toast */
+.rs-toast { display: flex; align-items: stretch; width: 340px; max-width: 100%; background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-flat), var(--rs-shadow-float); margin: 0 var(--rs-border-width) var(--rs-border-width) 0; animation: rs-slide var(--rs-duration-slow) var(--rs-ease); }
+.rs-toast__i { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; color: var(--rs-on-status); background: var(--c); }
+.rs-toast__i .ic { width: 24px; height: 24px; }
+.rs-toast__i path { stroke-dasharray: 24; animation: rs-draw var(--rs-duration-slow) var(--rs-ease) var(--rs-duration-normal) backwards; }
+.rs-toast--info { --c: var(--rs-info); } .rs-toast--success { --c: var(--rs-success); } .rs-toast--warning { --c: var(--rs-warning); } .rs-toast--error { --c: var(--rs-danger); }
+.rs-toast__m { flex: 1; padding: var(--rs-space-2) var(--rs-space-3); min-width: 0; }
+.rs-toast__m b { display: block; }
+.rs-toast__a { display: flex; flex-direction: column; justify-content: space-between; padding: var(--rs-space-1); gap: var(--rs-space-1); }
+.rs-toast__a .rs-btn { height: 24px; width: 24px; min-width: 24px; padding: 0; }
+.rs-toast__bar { display: flex; gap: 2px; padding: 0 var(--rs-space-2) var(--rs-space-1); }
+.rs-toast__bar i { flex: 1; height: 4px; background: var(--c); }
+.rs-toast__bar i.off { background: none; box-shadow: inset 0 0 0 1px var(--rs-line); }
+.rs-toast.is-paused .rs-toast__m::after { content: " (paused)"; color: var(--rs-fg-muted); font-size: var(--rs-text-sm); }
+.rs-toast__col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stage--t { height: 220px; }
+.stage--t .tcont { position: absolute; right: var(--rs-space-3); bottom: var(--rs-space-3); display: flex; flex-direction: column; gap: var(--rs-space-2); align-items: flex-end; }
+@keyframes rs-slide { 0% { transform: translateX(120%); } 100% { transform: translateX(0); } }
+@keyframes rs-draw { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .rs-toast, .rs-tip, .rs-toast__i path { animation: none; } }
+</style>
+<script>
+(() => {
+  const inkHex = () => tokenValue(document.querySelector("#p2-overlays .panel"), "--rs-fg");
+  const BODY = '<div class="stage__page"><p><b>Notes.txt</b></p><p>The page under a modal stays visible through the dither, so the user knows where they are.</p><p>It cannot be clicked while the dialog is open.</p></div>';
+  const modal = (opts) => '<div class="rs-modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="rs-modal__tb"><h4 id="mt">' + opts.title + '</h4><button class="rs-modal__x" aria-label="Close">' + ic("close") + '</button></div><div class="rs-modal__c">' + ic(opts.icon, 32) + "<p>" + opts.text + '</p></div><div class="rs-modal__f">' + opts.btns + "</div></div>";
+  const b = (v, t, st, icon) => '<button class="rs-btn' + (v ? " rs-btn--" + v : "") + (st || "") + '">' + (icon ? ic(icon) : "") + t + "</button>";
+
+  section("p2-overlays", "Modal, card, tooltip, toast", "Overlays use the single hard 2px Ink offset shadow. The modal sits on a dither backdrop (a 2px checker of Ink, no blur, no transparency); Esc and the close button close it, and focus returns to the opener. The card ornament is the one SVG with a gradient (made from the title-bar colours), a clip path and a hard-offset filter, as decided. Tooltips and toasts use the flat frame plus the float shadow. Every toast has an icon, a bold word and a countdown bar of pixel segments, so type never relies on colour.", () => {
+    let h = '<div class="card card--wide"><h3>Modal</h3><div class="row" style="align-items:flex-start;gap:var(--rs-space-4)">' +
+      stateCell("open: slides in 12 px in 160 ms, closes in 80 ms; focus is on the primary button", '<div class="stage" style="width:560px">' + BODY + '<div class="stage__bd dither"></div>' + modal({ title: "Delete file", icon: "warning", text: "Delete Notes.txt? This cannot be undone.", btns: b("", "Cancel", "") + b("danger", "Delete", " is-focus", "error") }) + "</div>") +
+      stateCell("confirm, one button", '<div class="stage" style="width:560px">' + BODY + '<div class="stage__bd dither"></div>' + modal({ title: "Saved", icon: "success", text: "Your notes were saved.", btns: b("primary", "OK", " is-focus") }) + "</div>") +
+      '<div class="st"><button class="rs-btn rs-btn--primary" id="openModal">Open the live modal</button><small>real dialog element, Esc closes</small></div></div></div>';
+
+    /* card */
+    const land = '<svg class="rs-card__img" viewBox="0 0 160 60" preserveAspectRatio="none" role="img" aria-label="Stepped landscape" shape-rendering="crispEdges"><rect width="160" height="60" fill="var(--rs-select-bg)"/><rect x="120" y="8" width="16" height="16" fill="var(--rs-accent)"/><path d="M0 60V40h16v-8h16v-8h16v8h16v8h16v-8h16v-8h16v8h16v8h16v20z" fill="var(--rs-fg)"/><path d="M0 60V52h24v-4h24v4h24v-8h24v8h24v-4h40v12z" fill="var(--rs-success)"/></svg>';
+    const orn = '<svg class="rs-card__orn" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="og" class="og" x1="0" x2="1" y1="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient><clipPath id="oc"><path d="M0 4h4V0h20v4h4v4h4v20h-4v4H8v-4H4v-4H0z"/></clipPath><filter id="of" x="-20%" y="-20%" width="160%" height="160%"><feFlood class="ofl" result="f"/><feOffset in="SourceAlpha" dx="2" dy="2" result="o"/><feComposite in="f" in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#of)"><rect width="28" height="28" fill="url(#og)" clip-path="url(#oc)"/></g><path d="M8 10h4v-2h4v2h4v8h-4v2h-4v-2H8z" fill="var(--rs-title-fg)" transform="translate(0 0)"/></svg>';
+    const card = (st, withImg) => '<article class="rs-card' + st + '">' + (withImg ? land + orn : "") + '<div class="rs-card__b"><h4 class="rs-card__t">Pixel landscape</h4><p>Boxed content with a title, an SVG picture and a short text.</p><button class="rs-btn' + (st.includes("disabled") ? " is-disabled" : "") + '"' + (st.includes("disabled") ? " disabled" : "") + ">Open" + "</button></div></article>";
+    h += '<div class="card card--wide"><h3>Card</h3><div class="sts">' +
+      stateCell("default, with picture, corner ornament (gradient, clip path, hard filter shadow)", card("", true)) + stateCell("hover: title underlined", card(" is-hover", true)) +
+      stateCell("focus-visible", card(" is-focus", true)) + stateCell("disabled: flat frame, no shadow, grey text", card(" is-disabled", true)) + stateCell("no picture", card("", false)) + "</div></div>";
+
+    /* tooltip */
+    const tip = (pl, txt) => '<span class="rs-tip rs-tip--' + pl + '" role="tooltip">' + txt + '<svg viewBox="0 0 12 6"><path d="M0 0h12v1h-1v1h-2v1H8v1H7v1H5V4H4V3H3V2H1V1H0z" stroke="none"/></svg></span>';
+    h += '<div class="card card--wide"><h3>Tooltip</h3><div class="tts">' +
+      stateCell("top, on hover", '<span class="tt"><button class="rs-btn is-hover">Hover me</button>' + tip("t", "Opens the file") + "</span>") +
+      stateCell("bottom, on focus-visible", '<span class="tt"><button class="rs-btn is-focus">Focus me</button>' + tip("b", "Press Esc to hide") + "</span>") +
+      stateCell("right, icon button", '<span class="tt"><button class="rs-btn rs-ib is-hover" aria-label="Settings">' + ic("gear") + "</button>" + tip("r", "Settings") + "</span>") +
+      stateCell("disabled trigger still explains itself", '<span class="tt"><button class="rs-btn is-disabled is-focus" disabled>Save</button>' + tip("t", "Nothing to save yet") + "</span>") + "</div></div>";
+
+    /* toast */
+    const toast = (kind, icon, word, text, on, extra) => '<div class="rs-toast rs-toast--' + kind + (extra || "") + '" role="status"><span class="rs-toast__i">' + ic(icon, 24) + '</span><span class="rs-toast__col"><span class="rs-toast__m"><b>' + word + ":</b> " + text + '</span><span class="rs-toast__bar">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => "<i" + (i >= on ? ' class="off"' : "") + "></i>").join("") + '</span></span><span class="rs-toast__a"><button class="rs-btn" aria-label="Close">' + ic("close") + '</button><button class="rs-btn" aria-label="Sound on">' + ic("volume") + "</button></span></div>";
+    h += '<div class="card card--wide"><h3>Toast</h3><div class="sts">' +
+      stateCell("info", toast("info", "info", "Info", "Autosave is on.", 6)) + stateCell("success (check draws itself)", toast("success", "success", "Done", "File saved.", 5)) +
+      stateCell("warning", toast("warning", "warning", "Warning", "Disk almost full.", 4)) + stateCell("error", toast("error", "error", "Error", "Upload failed. Try again.", 7)) +
+      stateCell("hover: timer paused (text says so, bar stops)", toast("info", "info", "Info", "Autosave is on.", 3, " is-paused")) + "</div>" +
+      '<p class="cap">Live: slides in from the right in 320 ms, leaves after 4 s, optional sound is a short square-wave beep (muted by default)</p><div class="stage stage--t"><div class="stage__page"><button class="rs-btn" id="showToast">Show a toast</button></div><div class="tcont" id="tcont"></div></div></div>';
+    return h;
+  });
+
+  /* ornament colours from the live title-bar token; filter colour from the Ink token */
+  const panel = document.querySelector("#p2-overlays .panel"), tb = tokenValue(panel, "--rs-title-bg").match(/#[0-9a-f]{6}/gi) || [];
+  document.querySelectorAll("#p2-overlays .og").forEach(g => { const s = g.querySelectorAll("stop"); s[0].style.stopColor = tb[0]; s[1].style.stopColor = tb[1] || tb[0]; });
+  document.querySelectorAll("#p2-overlays .ofl").forEach(f => f.setAttribute("flood-color", inkHex()));
+  /* duplicate ids from repeated ornaments are harmless: each defs block is identical */
+
+  /* live modal */
+  const dlg = document.createElement("dialog"); dlg.className = "rs-modal"; dlg.setAttribute("data-theme", "win98");
+  dlg.innerHTML = '<div class="rs-modal__tb"><h4>Live modal</h4><button class="rs-modal__x" aria-label="Close" data-x>' + ic("close") + '</button></div><div class="rs-modal__c">' + ic("info", 32) + "<p>Press Esc or Close to leave. Focus goes back to the button that opened this.</p></div><div class=\"rs-modal__f\"><button class=\"rs-btn rs-btn--primary\" data-x>Close</button></div>";
+  document.body.append(dlg);
+  const opener = document.getElementById("openModal");
+  opener.addEventListener("click", () => dlg.showModal());
+  dlg.addEventListener("click", e => { if (e.target.closest("[data-x]")) { dlg.classList.add("is-closing"); setTimeout(() => { dlg.classList.remove("is-closing"); dlg.close(); opener.focus(); }, 80); } });
+  /* live toast */
+  const tc = document.getElementById("tcont"); let n = 0;
+  document.getElementById("showToast").addEventListener("click", () => {
+    const k = [["info", "info", "Info", "Autosave is on."], ["success", "success", "Done", "File saved."], ["warning", "warning", "Warning", "Disk almost full."], ["error", "error", "Error", "Upload failed."]][n++ % 4];
+    const t = document.createElement("div"); t.className = "rs-toast rs-toast--" + k[0]; t.setAttribute("role", "status");
+    t.innerHTML = '<span class="rs-toast__i">' + ic(k[1], 24) + '</span><span class="rs-toast__col"><span class="rs-toast__m"><b>' + k[2] + ":</b> " + k[3] + '</span></span><span class="rs-toast__a"><button class="rs-btn" aria-label="Close">' + ic("close") + "</button></span>";
+    tc.append(t); const kill = () => t.remove(); t.querySelector("button").onclick = kill; setTimeout(kill, 4000);
+    while (tc.children.length > 3) tc.firstChild.remove();
+  });
+})();
+</script>
+<!-- ===== BATCH 11 (Phase 2): spinner, progress bar, SVG chart, table ===== -->
+<style>
+/* spinner: a ring of eight square cells, a three-cell snake runs round it. Three builds: SMIL, CSS, JS. */
+.spn { display: inline-flex; align-items: center; gap: var(--rs-space-3); }
+.spn svg, .spn .ring { width: 32px; height: 32px; flex: none; }
+.spn .cell { fill: none; stroke: var(--rs-line); stroke-width: 1; shape-rendering: crispEdges; }
+.spn .h0 { fill: var(--rs-fg); } .spn .h1 { fill: var(--rs-fg-muted); } .spn .h2 { fill: var(--rs-line); }
+.spn--s svg, .spn--s .ring { width: 16px; height: 16px; }
+.spn--l svg, .spn--l .ring { width: 48px; height: 48px; }
+.ring { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; }
+.ring i { box-shadow: inset 0 0 0 1px var(--rs-line); }
+.ring i:nth-child(5) { display: none; }
+.ring i:nth-child(1) { grid-area: 1 / 1; } .ring i:nth-child(2) { grid-area: 1 / 2; } .ring i:nth-child(3) { grid-area: 1 / 3; }
+.ring i:nth-child(4) { grid-area: 2 / 3; } .ring i:nth-child(6) { grid-area: 3 / 3; } .ring i:nth-child(7) { grid-area: 3 / 2; }
+.ring i:nth-child(8) { grid-area: 3 / 1; } .ring i:nth-child(9) { grid-area: 2 / 1; }
+.ring--css i { animation: rs-snake 800ms step-end infinite; animation-delay: calc(var(--k) * 100ms - 800ms); }
+@keyframes rs-snake { 0% { background: var(--rs-fg); box-shadow: none; } 12.5% { background: var(--rs-fg-muted); box-shadow: none; } 25% { background: var(--rs-line); box-shadow: none; } 37.5%, 100% { background: none; box-shadow: inset 0 0 0 1px var(--rs-line); } }
+.ring--js i.h0 { background: var(--rs-fg); box-shadow: none; } .ring--js i.h1 { background: var(--rs-fg-muted); box-shadow: none; } .ring--js i.h2 { background: var(--rs-line); box-shadow: none; }
+.spn.is-still .ring--css i { animation: none; }
+.spn.is-still .ring--css i:nth-child(1) { background: var(--rs-fg); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .ring--css i { animation: none; } .ring--css i:nth-child(1) { background: var(--rs-fg); box-shadow: none; } }
+
+/* progress bar of pixel segments */
+.pb { width: 100%; }
+.pb__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--rs-space-1); }
+.pb__t { display: flex; gap: 2px; height: 20px; padding: 3px; margin: var(--rs-frame-outset); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.pb__t i { flex: 1; background: none; box-shadow: inset 0 0 0 1px var(--rs-line); }
+.pb__t i.on { background: var(--rs-accent); box-shadow: none; }
+.pb--err .pb__t i.on { background: var(--rs-danger); }
+.pb--ok .pb__t i.on { background: var(--rs-success); }
+.pb--dis .pb__t { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); }
+.pb--dis .pb__t i.on { background: var(--rs-fg-disabled); }
+.pb--dis { color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); }
+.pb--ind .pb__t i { animation: rs-ind 1280ms step-end infinite; animation-delay: calc(var(--k) * 64ms - 1280ms); }
+@keyframes rs-ind { 0% { background: var(--rs-accent); box-shadow: none; } 15% { background: none; box-shadow: inset 0 0 0 1px var(--rs-line); } 100% { background: none; box-shadow: inset 0 0 0 1px var(--rs-line); } }
+.pb__s { display: flex; align-items: center; gap: var(--rs-space-1); }
+.pb--err .pb__s { color: var(--rs-danger); } .pb--ok .pb__s { color: var(--rs-success); }
+@media (prefers-reduced-motion: reduce) { .pb--ind .pb__t i { animation: none; } .pb--ind .pb__t i:nth-child(-n+4) { background: var(--rs-accent); box-shadow: none; } }
+
+/* svg charts */
+.ch { position: relative; width: 440px; max-width: 100%; }
+.ch > svg { display: block; width: 100%; height: auto; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); shape-rendering: crispEdges; }
+.ch text { font-family: var(--rs-font); font-size: 11px; fill: var(--rs-fg); shape-rendering: auto; }
+.ch .grid { stroke: var(--rs-grid); stroke-width: 1; }
+.ch .axis { stroke: var(--rs-fg); stroke-width: 2; fill: none; }
+.ch .mk { cursor: pointer; }
+.ch .mk:hover, .ch .mk.is-hover { stroke: var(--rs-fg); stroke-width: 2; }
+.ch polygon.mk:hover, .ch polygon.mk.is-hover, .ch polygon.mk:focus-visible, .ch polygon.mk.is-focus { stroke: var(--rs-fg) !important; }
+.ch .mk:focus-visible, .ch .mk.is-focus { outline: none; stroke: var(--rs-fg); stroke-width: 2; stroke-dasharray: 3 2; }
+.ch .ln { fill: none; stroke-width: 2; }
+.ch .legend text { font-size: 11px; }
+.ch__empty { display: flex; align-items: center; justify-content: center; gap: var(--rs-space-2); height: 160px; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); color: var(--rs-fg-muted); }
+.ch .rs-tip { pointer-events: none; font-family: var(--rs-font); white-space: nowrap; width: auto; }
+
+/* table */
+.tbw { overflow: auto; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); max-height: 300px; }
+.rs-tbl { width: 100%; border-collapse: collapse; font: var(--rs-text-md) / 1.3 var(--rs-font-mono); color: var(--rs-fg); }
+.rs-tbl caption { text-align: left; padding: var(--rs-space-2) var(--rs-space-3); font: 700 var(--rs-text-md) var(--rs-font); }
+.rs-tbl th { position: sticky; top: 0; padding: 0; text-align: left; font-weight: 700; background: var(--rs-surface); box-shadow: var(--rs-frame-raised); }
+.rs-tbl th button { display: flex; align-items: center; justify-content: space-between; gap: var(--rs-space-2); width: 100%; height: var(--rs-control-h); padding: 0 var(--rs-space-3); border: 0; border-radius: var(--rs-radius); background: none; color: inherit; font: inherit; cursor: pointer; }
+.rs-tbl th button:hover, .rs-tbl th button.is-hover { text-decoration: underline; }
+.rs-tbl th[aria-sort="ascending"] button, .rs-tbl th[aria-sort="descending"] button { box-shadow: var(--rs-frame-pressed); }
+.rs-tbl th button.is-focus, .rs-tbl th button:focus-visible { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-tbl th .ic { width: 12px; height: 12px; visibility: hidden; }
+.rs-tbl th[aria-sort] .ic { visibility: visible; }
+.rs-tbl td { padding: var(--rs-space-1) var(--rs-space-3); box-shadow: inset 0 -1px 0 var(--rs-line); }
+.rs-tbl td.num { text-align: right; }
+.rs-tbl tbody tr:hover, .rs-tbl tbody tr.is-hover { background: var(--rs-surface-hover); }
+.rs-tbl tbody tr.is-hover td:first-child::before { content: ">"; margin-right: var(--rs-space-1); }
+.rs-tbl tbody tr[aria-selected="true"] { background: var(--rs-select-bg); color: var(--rs-select-fg); }
+.rs-tbl tbody tr[aria-selected="true"] td:first-child::before { content: "* "; }
+.rs-tbl .stt { display: inline-flex; align-items: center; gap: var(--rs-space-1); }
+.tb-msg { display: flex; align-items: center; justify-content: center; gap: var(--rs-space-3); height: 120px; font: var(--rs-text-md) var(--rs-font); color: var(--rs-fg-muted); }
+</style>
+<script>
+(() => {
+  /* ---------- helpers ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  const POS = [[0, 0], [8, 0], [16, 0], [16, 8], [16, 16], [8, 16], [0, 16], [0, 8]];
+  const cells = POS.map(([x, y]) => '<rect class="cell" x="' + (x + 0.5) + '" y="' + (y + 0.5) + '" width="5" height="5"/>').join("");
+  const smil = () => {
+    const rects = [0, 1, 2].map(k => {
+      const v = POS.map((_, i) => POS[(i - k + 8) % 8]);
+      return '<rect class="h' + k + '" width="6" height="6" x="0" y="0"><animate attributeName="x" calcMode="discrete" dur="800ms" repeatCount="indefinite" values="' + v.map(p => p[0]).join(";") + '"/><animate attributeName="y" calcMode="discrete" dur="800ms" repeatCount="indefinite" values="' + v.map(p => p[1]).join(";") + '"/></rect>';
+    }).join("");
+    return '<svg class="spn-svg" viewBox="0 0 22 22" role="img" aria-label="Loading">' + cells + rects + "</svg>";
+  };
+  const cssRing = () => '<span class="ring ring--css" role="img" aria-label="Loading">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => '<i style="--k:' + [0, 1, 2, 3, 0, 4, 5, 6, 7][i] + '"></i>').join("") + "</span>";
+  const jsRing = () => '<span class="ring ring--js" role="img" aria-label="Loading">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => "<i></i>").join("") + "</span>";
+
+  section("p2-feedback", "Spinner, progress bar, chart, table", "Spinner in three builds (SMIL, CSS, JS) that look the same: eight square cells with a three-cell snake in three greys, moving in 100 ms steps, always with a word beside it. Progress bar is 20 pixel segments plus a number, a state word and an icon. Charts use only the series and grid tokens, with patterns, marker shapes and direct labels. The pie is a 16-sided polygon per slice (straight edges). Table is sortable from JSON; the sort column is shown by a pressed header and an arrow.", () => {
+    let h = '<div class="card"><h3>Spinner</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("SMIL: animate elements in the SVG (paused under reduced motion by script)", '<span class="spn" role="status">' + smil() + "<span>Loading (SMIL)...</span></span>", true) +
+      stateCell("CSS: keyframes with step-end, no script", '<span class="spn" role="status">' + cssRing() + "<span>Loading (CSS)...</span></span>", true) +
+      stateCell("JS: setInterval moves the classes, stops when hidden", '<span class="spn" role="status" id="jsSpin">' + jsRing() + "<span>Loading (JS)...</span></span>", true) +
+      stateCell("sizes 16, 32, 48 px, and inside a button", '<span class="row"><span class="spn spn--s">' + cssRing() + '</span><span class="spn">' + cssRing() + '</span><span class="spn spn--l">' + cssRing() + '</span><button class="rs-btn is-disabled" disabled><span class="spn spn--s">' + cssRing() + "</span>Saving...</button></span>", true) +
+      stateCell("reduced motion: one static cell", '<span class="spn is-still" role="status">' + cssRing() + "<span>Loading...</span></span>", true) + "</div></div>";
+
+    /* ---------- progress bar ---------- */
+    const bar = (n, cls, label, icon, word) => '<div class="pb ' + (cls || "") + '" role="progressbar" aria-valuenow="' + n + '" aria-valuemin="0" aria-valuemax="100"><div class="pb__top"><span>' + label + '</span><span class="pb__s">' + (icon ? ic(icon) : "") + word + '</span></div><div class="pb__t">' + [...Array(20).keys()].map(i => '<i style="--k:' + i + '"' + (i < Math.round(n / 5) ? ' class="on"' : "") + "></i>").join("") + "</div></div>";
+    h += '<div class="card"><h3>Progress bar</h3><div class="col" style="gap:var(--rs-space-4)">' +
+      stateCell("0 %", bar(0, "", "Upload", "", "0 %"), true) + stateCell("40 %", bar(40, "", "Upload", "", "40 %"), true) +
+      stateCell("indeterminate (snake of segments, 80 ms steps)", bar(0, "pb--ind", "Working", "clock", "Please wait"), true) +
+      stateCell("done: green, check icon and the word Done", bar(100, "pb--ok", "Upload", "success", "Done"), true) +
+      stateCell("error: red, icon and text", bar(65, "pb--err", "Upload", "error", "Error: stopped at 65 %"), true) +
+      stateCell("disabled", bar(40, "pb--dis", "Upload", "", "40 %"), true) + "</div></div>";
+
+    /* ---------- chart svg ---------- */
+    h += '<div class="card card--wide"><h3>Chart svg</h3><div class="sts" id="p2charts" style="gap:var(--rs-space-5)"></div></div>';
+
+    /* ---------- table ---------- */
+    h += '<div class="card card--wide"><h3>Table</h3><div class="sts" id="p2tables" style="gap:var(--rs-space-5);align-items:flex-start"></div></div>';
+    return h;
+  });
+
+  /* ---------- JS spinner ---------- */
+  const js = document.querySelectorAll("#jsSpin .ring i"), order = [0, 1, 2, 3, 5, 6, 7, 8]; let step = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const tick = () => { js.forEach(i => i.className = ""); [0, 1, 2].forEach(k => js[order[(step - k + 8) % 8]].classList.add("h" + k)); step++; };
+  tick(); let timer = reduce.matches ? 0 : setInterval(tick, 100);
+  if (reduce.matches) document.querySelectorAll("#p2-feedback .spn-svg").forEach(s => s.pauseAnimations && s.pauseAnimations());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { clearInterval(timer); timer = 0; } else if (!timer && !reduce.matches) timer = setInterval(tick, 100); });
+
+  /* ---------- charts ---------- */
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+  const SER = [1, 2, 3];
+  const defs = (svg, id) => {
+    const d = el("defs", {}, svg);
+    /* pattern per series: solid, diagonal hatch, dots */
+    [["", 1], ["h", 2], ["d", 3]].forEach(([k, n], i) => {
+      const p = el("pattern", { id: id + k + n, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, d);
+      el("rect", { width: 6, height: 6, style: "fill:var(--rs-series-" + n + ")" }, p);
+      if (i === 1) el("path", { d: "M0 6L6 0", style: "stroke:var(--rs-surface-alt);stroke-width:2" }, p);
+      if (i === 2) { el("rect", { x: 1, y: 1, width: 2, height: 2, style: "fill:var(--rs-surface-alt)" }, p); el("rect", { x: 4, y: 4, width: 2, height: 2, style: "fill:var(--rs-surface-alt)" }, p); }
+    });
+  };
+  const wrap = (svg, label, tipHtml) => {
+    const w = document.createElement("div"); w.className = "ch"; w.append(svg);
+    return w;
+  };
+  const tipShow = (w, target, text, pos) => {
+    let t = w.querySelector(".rs-tip"); if (!t) { t = document.createElement("span"); t.className = "rs-tip"; t.setAttribute("role", "tooltip"); w.append(t); }
+    t.textContent = text; t.style.left = pos.x + "px"; t.style.top = pos.y + "px"; t.style.translate = "-50% -100%"; t.hidden = false;
+  };
+  const tipHide = w => { const t = w.querySelector(".rs-tip"); if (t) t.hidden = true; };
+  const bindTips = (w) => {
+    w.querySelectorAll(".mk").forEach(m => {
+      const show = () => { const r = m.getBoundingClientRect(), wr = w.getBoundingClientRect(); tipShow(w, m, m.dataset.tip, { x: r.left - wr.left + r.width / 2, y: r.top - wr.top - 8 }); };
+      m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("mouseleave", () => tipHide(w)); m.addEventListener("blur", () => tipHide(w));
+    });
+  };
+
+  function barChart(id, staticState) {
+    const W = 440, H = 240, p = { l: 40, t: 16, r: 12, b: 52 }, pw = W - p.l - p.r, ph = H - p.t - p.b;
+    const data = [["Q1", 40, 55], ["Q2", 65, 48], ["Q3", 52, 78], ["Q4", 88, 60]];
+    const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Bar chart: sales by quarter for two products" }); defs(svg, id);
+    [0, 25, 50, 75, 100].forEach(v => { const y = p.t + ph * (1 - v / 100) + 0.5; el("line", { class: "grid", x1: p.l, x2: p.l + pw, y1: y, y2: y }, svg); const t = el("text", { x: p.l - 6, y: y + 4, "text-anchor": "end" }, svg); t.textContent = v; });
+    el("path", { class: "axis", d: "M" + (p.l + 1) + " " + p.t + "V" + (p.t + ph) + "H" + (p.l + pw) }, svg);
+    const gw = pw / data.length;
+    data.forEach((d, i) => {
+      [1, 2].forEach((s, j) => {
+        const v = d[s], bw = 28, x = p.l + gw * i + gw / 2 - bw - 1 + j * (bw + 2), y = p.t + ph * (1 - v / 100), hh = ph * v / 100;
+        const r = el("rect", { class: "mk", tabindex: 0, x, y, width: bw, height: hh, fill: "url(#" + id + (s === 1 ? "" : "h") + s + ")", "data-tip": d[0] + ", " + (s === 1 ? "Alpha" : "Beta") + ": " + v }, svg);
+        if (staticState === "hover" && i === 2 && s === 2) r.classList.add("is-hover");
+        if (staticState === "focus" && i === 1 && s === 1) r.classList.add("is-focus");
+        const t = el("text", { x: x + bw / 2, y: y - 4, "text-anchor": "middle" }, svg); t.textContent = v;
+      });
+      const t = el("text", { x: p.l + gw * i + gw / 2, y: p.t + ph + 16, "text-anchor": "middle" }, svg); t.textContent = d[0];
+    });
+    const lg = el("g", { class: "legend", transform: "translate(" + (p.l + 8) + " " + (H - 20) + ")" }, svg);
+    el("rect", { width: 12, height: 12, fill: "url(#" + id + "1)" }, lg); el("text", { x: 18, y: 10 }, lg).textContent = "Alpha (solid)";
+    el("rect", { x: 110, width: 12, height: 12, fill: "url(#" + id + "h2)" }, lg); el("text", { x: 128, y: 10 }, lg).textContent = "Beta (hatched)";
+    return svg;
+  }
+  function lineChart(id, staticState) {
+    const W = 440, H = 240, p = { l: 40, t: 16, r: 60, b: 40 }, pw = W - p.l - p.r, ph = H - p.t - p.b, n = 8;
+    const series = [[20, 32, 40, 38, 55, 62, 70, 82], [50, 46, 52, 60, 58, 64, 61, 66], [75, 70, 62, 58, 44, 40, 32, 24]];
+    const dash = ["", "8 4", "2 3"], name = ["Alpha", "Beta", "Gamma"];
+    const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Line chart: three series over eight weeks" });
+    [0, 25, 50, 75, 100].forEach(v => { const y = p.t + ph * (1 - v / 100) + 0.5; el("line", { class: "grid", x1: p.l, x2: p.l + pw, y1: y, y2: y }, svg); el("text", { x: p.l - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = v; });
+    for (let i = 0; i < n; i++) { const x = p.l + pw * i / (n - 1); el("text", { x, y: p.t + ph + 16, "text-anchor": "middle" }, svg).textContent = "W" + (i + 1); }
+    el("path", { class: "axis", d: "M" + (p.l + 1) + " " + p.t + "V" + (p.t + ph) + "H" + (p.l + pw) }, svg);
+    const ends = [];
+    series.forEach((s, k) => {
+      const col = "var(--rs-series-" + (k + 1) + ")", pts = s.map((v, i) => [p.l + pw * i / (n - 1), p.t + ph * (1 - v / 100)]);
+      el("path", { class: "ln", d: "M" + pts.map(q => q.join(" ")).join("L"), style: "stroke:" + col, "stroke-dasharray": dash[k] }, svg);
+      pts.forEach((q, i) => {
+        const a = { class: "mk", tabindex: 0, "data-tip": name[k] + ", W" + (i + 1) + ": " + s[i], style: "fill:" + col };
+        let m;
+        if (k === 0) m = el("rect", Object.assign({ x: q[0] - 4, y: q[1] - 4, width: 8, height: 8 }, a), svg);
+        else if (k === 1) m = el("path", Object.assign({ d: "M" + q[0] + " " + (q[1] - 5) + "L" + (q[0] + 5) + " " + q[1] + "L" + q[0] + " " + (q[1] + 5) + "L" + (q[0] - 5) + " " + q[1] + "Z" }, a), svg);
+        else m = el("path", Object.assign({ d: "M" + q[0] + " " + (q[1] - 5) + "L" + (q[0] + 5) + " " + (q[1] + 4) + "L" + (q[0] - 5) + " " + (q[1] + 4) + "Z" }, a), svg);
+        if (staticState === "hover" && k === 1 && i === 4) m.classList.add("is-hover");
+        if (staticState === "focus" && k === 2 && i === 5) m.classList.add("is-focus");
+      });
+      ends.push({ k, y: pts[n - 1][1] });
+    });
+    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < 3; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach(e => el("text", { x: p.l + pw + 10, y: e.y + 4 }, svg).textContent = name[e.k]);
+    return svg;
+  }
+  function pieChart(id, staticState) {
+    const W = 440, H = 240, cx = 190, cy = 120, R = 84, SIDES = 16;
+    const data = [["Alpha", 40], ["Beta", 30], ["Gamma", 20], ["Delta", 10]], tot = 100;
+    const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Pie chart: share of four products" });
+    const d = el("defs", {}, svg);
+    const pat = (pid, bg, kind) => { const q = el("pattern", { id: pid, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, d); el("rect", { width: 6, height: 6, style: "fill:var(--rs-series-" + bg + ")" }, q); if (kind === "h") el("path", { d: "M0 6L6 0", style: "stroke:var(--rs-surface-alt);stroke-width:2" }, q); if (kind === "d") { el("rect", { x: 1, y: 1, width: 2, height: 2, style: "fill:var(--rs-surface-alt)" }, q); el("rect", { x: 4, y: 4, width: 2, height: 2, style: "fill:var(--rs-surface-alt)" }, q); } if (kind === "v") el("path", { d: "M3 0V6", style: "stroke:var(--rs-surface-alt);stroke-width:2" }, q); };
+    pat(id + "a", 1, ""); pat(id + "b", 2, "h"); pat(id + "c", 3, "d"); pat(id + "d", 4, "v");
+    let a0 = -Math.PI / 2;
+    data.forEach(([nm, v], i) => {
+      const a1 = a0 + 2 * Math.PI * v / tot, steps = Math.max(1, Math.round(SIDES * v / tot)), pts = [[cx, cy]];
+      for (let s = 0; s <= steps; s++) { const a = a0 + (a1 - a0) * s / steps; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+      const m = el("polygon", { class: "mk", tabindex: 0, points: pts.map(q => q.map(x => x.toFixed(1)).join(",")).join(" "), fill: "url(#" + id + "abcd"[i] + ")", style: "stroke:var(--rs-surface-alt);stroke-width:2", "data-tip": nm + ": " + v + " %" }, svg);
+      if (staticState === "hover" && i === 1) m.classList.add("is-hover");
+      if (staticState === "focus" && i === 0) m.classList.add("is-focus");
+      const am = (a0 + a1) / 2; el("text", { x: cx + (R + 14) * Math.cos(am) + (Math.cos(am) > 0.2 ? 0 : Math.cos(am) < -0.2 ? 0 : 0), y: cy + (R + 14) * Math.sin(am) + 4, "text-anchor": Math.cos(am) > 0.2 ? "start" : Math.cos(am) < -0.2 ? "end" : "middle" }, svg).textContent = nm + " " + v + " %";
+      a0 = a1;
+    });
+    return svg;
+  }
+  const charts = document.getElementById("p2charts");
+  const add = (label, svg) => { const w = document.createElement("div"); w.className = "st"; const c = document.createElement("div"); c.className = "ch"; c.append(svg); w.append(c); const s = document.createElement("small"); s.textContent = label; w.append(s); charts.append(w); bindTips(c); return c; };
+  add("bar: values on the bars, solid and hatched fills, hover tooltip live", barChart("ba"));
+  add("bar: hover state (outlined bar)", barChart("bb", "hover"));
+  add("bar: focus-visible (dashed outline)", barChart("bc", "focus"));
+  add("line: dash patterns, three marker shapes, direct end labels", lineChart("la"));
+  add("line: hover and focus states", lineChart("lb", "hover"));
+  add("pie: straight-edged slices, patterns, labels with values", pieChart("pa"));
+  add("pie: hover on Beta", pieChart("pb", "hover"));
+  const em = document.createElement("div"); em.className = "st"; em.innerHTML = '<div class="ch"><div class="ch__empty">' + ic("info") + 'No data yet. Add a row to see the chart.</div></div><small>empty data</small>'; charts.append(em);
+
+  /* ---------- table ---------- */
+  const DATA = [
+    { name: "rs-button", phase: 1, lines: 120, status: "done" }, { name: "rs-window", phase: 1, lines: 210, status: "done" },
+    { name: "rs-table", phase: 2, lines: 260, status: "review" }, { name: "rs-modal", phase: 2, lines: 180, status: "todo" },
+    { name: "rs-clock", phase: 2, lines: 140, status: "todo" }, { name: "rs-gauge", phase: 1, lines: 230, status: "done" }
+  ];
+  const ST = { done: ["success", "Done"], review: ["info", "Review"], todo: ["warning", "To do"] };
+  const cols = [["name", "Component"], ["phase", "Phase"], ["lines", "Lines"], ["status", "Status"]];
+  function table(sortKey, dir, o) {
+    o = o || {};
+    const rows = DATA.slice().sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * (dir === "asc" ? 1 : -1));
+    const w = document.createElement("div"); w.className = "tbw";
+    const t = document.createElement("table"); t.className = "rs-tbl";
+    t.innerHTML = "<caption>Components (" + rows.length + ")</caption><thead><tr>" + cols.map(([k, l]) => '<th scope="col"' + (k === sortKey ? ' aria-sort="' + (dir === "asc" ? "ascending" : "descending") + '"' : "") + '><button data-k="' + k + '"' + (o.focus === k ? ' class="is-focus"' : "") + (o.hover === k ? ' class="is-hover"' : "") + ">" + l + ic(k === sortKey && dir === "desc" ? "chevron-down" : "chevron-up") + "</button></th>").join("") + "</tr></thead><tbody>" +
+      rows.map((r, i) => "<tr" + (o.sel === i ? ' aria-selected="true"' : o.hoverRow === i ? ' class="is-hover"' : "") + "><td>" + r.name + '</td><td class="num">' + r.phase + '</td><td class="num">' + r.lines + '</td><td><span class="stt">' + ic(ST[r.status][0] === "success" ? "success" : ST[r.status][0] === "info" ? "info" : "warning") + ST[r.status][1] + "</span></td></tr>").join("") + "</tbody>";
+    w.append(t); return w;
+  }
+  const tables = document.getElementById("p2tables");
+  const addT = (label, node, wide) => { const w = document.createElement("div"); w.className = "st"; node.style.width = wide || "460px"; w.append(node); const s = document.createElement("small"); s.textContent = label; w.append(s); tables.append(w); return node; };
+  const live = addT("live: click a header to sort; the pressed header and arrow show the column and direction", table("name", "asc"));
+  live.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const cur = live.querySelector("[aria-sort]"), k = b.dataset.k, same = cur && cur.querySelector("button").dataset.k === k, dir = same && cur.getAttribute("aria-sort") === "ascending" ? "desc" : "asc"; const n = table(k, dir); live.replaceChildren(...n.childNodes); });
+  addT("sorted by Lines, descending; row 2 hovered (> mark)", table("lines", "desc", { hoverRow: 1 }));
+  addT("focus-visible on a header, one row selected (* mark and fill)", table("phase", "asc", { focus: "lines", sel: 2 }));
+  const st = document.createElement("div"); st.className = "tbw"; st.innerHTML = '<div class="tb-msg"><span class="spn">' + cssRing() + "<span>Loading rows...</span></span></div>"; addT("loading", st, "300px");
+  const em2 = document.createElement("div"); em2.className = "tbw"; em2.innerHTML = '<div class="tb-msg">' + ic("info") + "No rows. Load a JSON file to fill the table.</div>"; addT("empty", em2, "300px");
+  const er = document.createElement("div"); er.className = "tbw"; er.innerHTML = '<div class="tb-msg" style="color:var(--rs-danger)">' + ic("error") + "Error: could not read data.json. Check the file name.</div>"; addT("error", er, "300px");
+})();
+</script>
+<!-- ===== BATCH 12 (Phase 2): clock, dropzone, draggable svg, terminal ===== -->
+<style>
+/* clock */
+.clk { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rs-space-2); }
+.clk svg { width: 160px; height: 160px; display: block; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); shape-rendering: crispEdges; }
+.clk .face { fill: var(--rs-surface); stroke: var(--rs-fg); stroke-width: 2; }
+.clk .tk { stroke: var(--rs-fg); stroke-width: 2; }
+.clk .tk--s { stroke: var(--rs-fg-muted); stroke-width: 1; }
+.clk text { font: 700 11px var(--rs-font); fill: var(--rs-fg); text-anchor: middle; shape-rendering: auto; }
+.clk .hh, .clk .mh { stroke: var(--rs-fg); stroke-linecap: butt; }
+.clk .hh { stroke-width: 5; } .clk .mh { stroke-width: 3; }
+.clk .sh { stroke: var(--rs-accent); stroke-width: 1; }
+.clk .hub { fill: var(--rs-fg); }
+.clk__r { font: var(--rs-text-lg) var(--rs-font-mono); padding: var(--rs-space-1) var(--rs-space-3); background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); }
+.clk.is-paused .clk__r::after { content: " (paused)"; font: var(--rs-text-sm) var(--rs-font); color: var(--rs-fg-muted); }
+.clk.is-paused .sh { stroke: var(--rs-fg-muted); stroke-dasharray: 3 2; }
+.clk.is-off svg { background: var(--rs-surface); box-shadow: var(--rs-frame-flat); }
+.clk.is-off .face, .clk.is-off .hh, .clk.is-off .mh, .clk.is-off .tk { stroke: var(--rs-fg-disabled); }
+.clk.is-off text { fill: var(--rs-fg-disabled); }
+.clk.is-off .clk__r { color: var(--rs-fg-disabled); background: var(--rs-surface); box-shadow: var(--rs-frame-flat); text-shadow: var(--rs-text-shadow-disabled); }
+.clk.is-off .hub { fill: var(--rs-fg-disabled); }
+
+/* dropzone */
+.rs-dz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--rs-space-2); width: 100%; min-height: 128px; padding: var(--rs-space-4); text-align: center; background: var(--rs-surface-alt); color: var(--rs-fg); box-shadow: var(--rs-frame-inset); outline: var(--rs-border-width) dashed var(--rs-fg-muted); outline-offset: calc(-3 * var(--rs-border-width)); cursor: pointer; transition: background var(--rs-duration-fast) var(--rs-ease); }
+.rs-dz .ic { width: 32px; height: 32px; }
+.rs-dz small { color: var(--rs-fg-muted); font-size: var(--rs-text-sm); }
+.rs-dz.is-hover { background: var(--rs-surface-hover); }
+.rs-dz.is-focus { outline: var(--rs-focus-outline); outline-offset: var(--rs-focus-offset); }
+.rs-dz.is-over { background: var(--rs-surface-alt); box-shadow: var(--rs-frame-pressed); outline: var(--rs-border-width) solid var(--rs-fg); outline-offset: calc(-3 * var(--rs-border-width)); }
+.rs-dz.is-over .ic { animation: rs-bob var(--rs-duration-slow) var(--rs-ease) infinite alternate; }
+.rs-dz.is-err { outline: var(--rs-border-width) solid var(--rs-danger); outline-offset: var(--rs-frame-outset); color: var(--rs-danger); }
+.rs-dz.is-err small { color: var(--rs-danger); }
+.rs-dz.is-disabled { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); outline-color: var(--rs-fg-disabled); cursor: not-allowed; }
+.rs-dz.is-disabled small { color: var(--rs-fg-disabled); }
+.rs-dz--file { flex-direction: row; justify-content: flex-start; text-align: left; outline: none; cursor: default; }
+.rs-dz__pv { flex: none; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--rs-surface); box-shadow: var(--rs-frame-raised); overflow: hidden; }
+.rs-dz__pv img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.rs-dz__m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--rs-space-1); }
+.rs-dz__m b { overflow-wrap: anywhere; }
+@keyframes rs-bob { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .rs-dz.is-over .ic { animation: none; } }
+
+/* draggable svg */
+.dg { width: 100%; max-width: 440px; }
+.dg svg { display: block; width: 100%; height: auto; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); shape-rendering: crispEdges; touch-action: none; }
+.dg .gl { stroke: var(--rs-grid); stroke-width: 1; }
+.dg .sh, .dgs .sh{  cursor: grab; }
+.dg .sh .body, .dgs .sh .body{  stroke: var(--rs-fg); stroke-width: 2; }
+.dg .sh.is-hover .body, .dgs .sh.is-hover .body{  stroke-dasharray: 4 2; }
+.dg .sh.is-drag, .dgs .sh.is-drag{  cursor: grabbing; }
+.dg .sh.is-drag .shadow, .dgs .sh.is-drag .shadow{  display: block; }
+.dg .shadow, .dgs .shadow{  display: none; fill: var(--rs-fg); }
+.dg .sh:focus-visible .ring, .dg .sh.is-focus .ring, .dgs .sh:focus-visible .ring, .dgs .sh.is-focus .ring{  display: block; }
+.dg .ring, .dgs .ring{  display: none; fill: none; stroke: var(--rs-fg); stroke-dasharray: 1 2; stroke-width: 1; }
+.dg .sh.is-locked, .dgs .sh.is-locked{  cursor: not-allowed; }
+.dg .sh.is-locked .body, .dgs .sh.is-locked .body{  fill: var(--rs-surface) !important; stroke: var(--rs-fg-disabled); }
+.dg text, .dgs text { font: 11px var(--rs-font); fill: var(--rs-fg); shape-rendering: auto; pointer-events: none; }
+.dg__r { margin-top: var(--rs-space-1); font: var(--rs-text-sm) var(--rs-font-mono); color: var(--rs-fg-muted); }
+.dgs { display: flex; flex-wrap: wrap; gap: var(--rs-space-3); }
+.dgs .st svg { width: 120px; height: 90px; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-inset); shape-rendering: crispEdges; display: block; }
+
+/* terminal */
+.rs-term { padding: var(--rs-space-2); background: var(--rs-surface); box-shadow: var(--rs-frame-window); margin: 0 var(--rs-border-width) var(--rs-border-width) 0; width: 100%; max-width: 560px; }
+.rs-term__tb { display: flex; align-items: center; gap: var(--rs-space-2); height: calc(var(--rs-control-h) - var(--rs-space-1)); padding: 0 var(--rs-space-2); margin-bottom: var(--rs-space-2); background: var(--rs-title-bg); color: var(--rs-title-fg); font-weight: 700; }
+.rs-term__tb span { flex: 1; }
+.rs-term__s { height: 176px; overflow: auto; padding: var(--rs-space-2) var(--rs-space-3); background: var(--rs-fg); color: var(--rs-surface-alt); font: var(--rs-text-md) / 1.4 var(--rs-font-mono); box-shadow: var(--rs-frame-inset); }
+.rs-term__s div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rs-term__s .err { background: var(--rs-surface-alt); color: var(--rs-fg); display: inline-block; padding: 0 var(--rs-space-1); }
+.rs-term__s .dim { color: var(--rs-line); }
+.rs-term__in { display: flex; align-items: center; gap: var(--rs-space-1); }
+.rs-term__in input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; caret-color: var(--rs-surface-alt); }
+.rs-term.is-focus .rs-term__s, .rs-term__s:focus-within { outline: var(--rs-focus-outline); outline-offset: calc(-1 * var(--rs-focus-offset)); }
+.cur { display: inline-block; width: 8px; height: 14px; background: var(--rs-surface-alt); animation: rs-blink 1060ms step-end infinite; vertical-align: text-bottom; }
+.rs-term:not(.is-focus) .cur--s { background: none; box-shadow: inset 0 0 0 1px var(--rs-surface-alt); animation: none; }
+.rs-term.is-off .rs-term__tb { background: var(--rs-title-bg-inactive); }
+.rs-term.is-off .rs-term__s { background: var(--rs-surface); color: var(--rs-fg-disabled); text-shadow: var(--rs-text-shadow-disabled); box-shadow: var(--rs-frame-flat); }
+@keyframes rs-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
+</style>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const clockSvg = () => {
+    const c = 80;
+    let s = '<svg viewBox="0 0 160 160" role="img" aria-label="Analog clock"><path class="face" d="M56 6h48l24 24 24 24v52l-24 24-24 24H56l-24-24-24-24V54l24-24z" transform="translate(-0 0) scale(1)"/>';
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, big = i % 5 === 0, r1 = big ? 58 : 64, r2 = 70;
+      s += '<line class="tk' + (big ? "" : " tk--s") + '" x1="' + (c + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (c - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (c + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (c - r2 * Math.cos(a)).toFixed(1) + '"/>';
+    }
+    s += '<text x="80" y="46">12</text><text x="124" y="84">3</text><text x="80" y="128">6</text><text x="36" y="84">9</text>';
+    s += '<line class="hh" x1="80" y1="80" x2="80" y2="52"/><line class="mh" x1="80" y1="80" x2="80" y2="34"/><line class="sh" x1="80" y1="92" x2="80" y2="28"/><rect class="hub" x="76" y="76" width="8" height="8"/></svg>';
+    return s;
+  };
+  const pad = n => String(n).padStart(2, "0");
+  const setTime = (root, d) => {
+    const h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds();
+    const rot = (sel, deg) => root.querySelector(sel).setAttribute("transform", "rotate(" + deg + " 80 80)");
+    rot(".hh", (h + m / 60) * 30); rot(".mh", (m + s / 60) * 6); rot(".sh", s * 6);
+    root.querySelector(".clk__r").textContent = pad(d.getHours()) + ":" + pad(m) + ":" + pad(s);
+  };
+  const clk = (cls, label) => '<div class="clk ' + cls + '">' + clockSvg() + '<div class="clk__r">00:00:00</div><span>' + label + "</span></div>";
+
+  section("p2-tools", "Clock, dropzone, draggable svg, terminal", "Clock face is a stepped octagon (the clock is round by nature, so it follows the no-rounded-corners rule), with square ticks and numerals at 12, 3, 6, 9; hands tick once a second. Dropzone, draggable canvas and terminal are live: drop a file, drag a shape, type help. The terminal is inverse video (white text on Ink, errors as an inverted line) so no state uses colour alone.", () => {
+    let h = '<div class="card"><h3>Clock</h3><div class="sts">' +
+      stateCell("live: Date plus a 1 s timer", clk("", "running"), false) +
+      stateCell("fixed 10:09:30, timer paused", clk("is-paused is-fixed", "paused"), false) +
+      stateCell("disabled", clk("is-off is-fixed", "off"), false) + "</div></div>";
+
+    /* dropzone */
+    const dz = (cls, icon, t, s) => '<div class="rs-dz ' + cls + '" tabindex="0" role="button">' + ic(icon) + "<b>" + t + "</b><small>" + s + "</small></div>";
+    h += '<div class="card"><h3>Dropzone</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("idle: dashed outline, upload icon, hint", dz("", "upload", "Drop a file here", "or click to choose. PNG, JPG or TXT, up to 1 MB."), true) +
+      stateCell("hover", dz("is-hover", "upload", "Drop a file here", "or click to choose. PNG, JPG or TXT, up to 1 MB."), true) +
+      stateCell("focus-visible", dz("is-focus", "upload", "Drop a file here", "or click to choose. PNG, JPG or TXT, up to 1 MB."), true) +
+      stateCell("file over the zone: pressed frame, solid outline, icon bobs", dz("is-over", "upload", "Release to drop", "notes.png, 12 KB"), true) +
+      stateCell("dropped: preview, name, size, type, remove button", '<div class="rs-dz rs-dz--file"><div class="rs-dz__pv">' + ic("file", 32) + '</div><div class="rs-dz__m"><b>notes.txt</b><small>text/plain, 2.4 KB</small></div><button class="rs-btn">' + ic("close") + "Remove</button></div>", true) +
+      stateCell("error: icon and text, solid danger outline", dz("is-err", "error", "Error: that file type is not allowed", "Use PNG, JPG or TXT, up to 1 MB."), true) +
+      stateCell("disabled", dz("is-disabled", "upload", "Uploads are off", "Ask an admin to turn them on."), true) +
+      stateCell("live: try it with a file from your computer", '<div id="dzLive"></div>', true) + "</div></div>";
+
+    /* draggable svg */
+    h += '<div class="card"><h3>Draggable svg</h3><div class="dg"><svg id="dgSvg" viewBox="0 0 440 240" role="application" aria-label="Drag the shapes. Arrow keys move the focused shape."></svg><p class="dg__r" id="dgR" aria-live="polite">Drag a shape or focus it and use the arrow keys (8 px steps).</p></div>' +
+      '<p class="cap">States</p><div class="dgs" id="dgs"></div></div>';
+
+    /* terminal */
+    const sess = (cls, body, cur) => '<div class="rs-term ' + cls + '"><div class="rs-term__tb">' + ic("file") + "<span>Terminal</span></div><div class=\"rs-term__s\">" + body + (cur ? '<div>C:\\&gt; <i class="cur cur--s"></i></div>' : "") + "</div></div>";
+    h += '<div class="card"><h3>Terminal</h3><div class="col" style="gap:var(--rs-space-3)">' +
+      stateCell("idle, focused: block caret blinks (1 s, steps)", sess("is-focus", '<div class="dim">RetroStack terminal. Type help.</div>', true), true) +
+      stateCell("unfocused: hollow caret", sess("", '<div class="dim">RetroStack terminal. Type help.</div>', true), true) +
+      stateCell("output and an error (inverted line, word Error:)", sess("is-focus", '<div>C:\\&gt; date</div><div>Fri Dec 04 2026</div><div>C:\\&gt; foo</div><div><span class="err">Error: unknown command "foo". Type help.</span></div>', true), true) +
+      stateCell("disabled", sess("is-off", '<div>Terminal is offline.</div>', false), true) +
+      stateCell("live: click the box and type, for example help", '<div class="rs-term" id="termLive"><div class="rs-term__tb">' + ic("file") + '<span>Terminal</span></div><div class="rs-term__s" id="termS"></div></div>', true) + "</div></div>";
+    return h;
+  });
+
+  /* ---- clocks ---- */
+  const sec = document.getElementById("p2-tools");
+  sec.querySelectorAll(".clk").forEach(c => {
+    if (c.classList.contains("is-fixed")) setTime(c, new Date(2026, 11, 4, 10, 9, 30));
+    else { const tick = () => setTime(c, new Date()); tick(); setInterval(tick, 1000); }
+  });
+
+  /* ---- dropzone live ---- */
+  const live = document.getElementById("dzLive"), fin = document.createElement("input"); fin.type = "file"; fin.hidden = true; fin.accept = ".png,.jpg,.jpeg,.txt";
+  const idle = '<div class="rs-dz" tabindex="0" role="button">' + ic("upload") + "<b>Drop a file here</b><small>or click to choose. PNG, JPG or TXT, up to 1 MB.</small></div>";
+  const render = f => {
+    const ok = f && /\.(png|jpe?g|txt)$/i.test(f.name) && f.size <= 1048576;
+    if (!f) { live.innerHTML = idle; bind(); return; }
+    if (!ok) { live.innerHTML = '<div class="rs-dz is-err" tabindex="0" role="button">' + ic("error") + "<b>Error: that file cannot be used</b><small>Use PNG, JPG or TXT, up to 1 MB.</small></div>"; bind(); return; }
+    const img = /image/.test(f.type);
+    live.innerHTML = '<div class="rs-dz rs-dz--file"><div class="rs-dz__pv">' + (img ? '<img alt="Preview of ' + f.name.replace(/[<>&"]/g, "") + '" src="' + URL.createObjectURL(f) + '">' : ic("file", 32)) + '</div><div class="rs-dz__m"><b></b><small>' + (f.type || "unknown") + ", " + (f.size / 1024).toFixed(1) + ' KB</small></div><button class="rs-btn" data-rm>' + ic("close") + "Remove</button></div>";
+    live.querySelector("b").textContent = f.name; live.querySelector("[data-rm]").onclick = () => render(null);
+  };
+  function bind() {
+    const z = live.querySelector(".rs-dz"); if (!z || z.classList.contains("rs-dz--file")) return;
+    z.addEventListener("click", () => fin.click()); z.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fin.click(); } });
+    ["dragenter", "dragover"].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.remove("is-over"); }));
+    z.addEventListener("drop", e => render(e.dataTransfer.files[0]));
+  }
+  fin.addEventListener("change", () => render(fin.files[0])); live.append(fin); render(null);
+
+  /* ---- draggable svg ---- */
+  const svg = document.getElementById("dgSvg"), R = document.getElementById("dgR"), G = 8, W = 440, H = 240;
+  const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
+  for (let x = 0; x <= W; x += 40) mk("line", { class: "gl", x1: x + 0.5, x2: x + 0.5, y1: 0, y2: H }, svg);
+  for (let y = 0; y <= H; y += 40) mk("line", { class: "gl", x1: 0, x2: W, y1: y + 0.5, y2: y + 0.5 }, svg);
+  const shapes = {
+    square: { w: 48, h: 48, d: "M0 0h48v48H0z", fill: "var(--rs-accent)", x: 48, y: 48 },
+    triangle: { w: 56, h: 48, d: "M28 0l28 48H0z", fill: "var(--rs-select-bg)", x: 176, y: 56 },
+    octagon: { w: 56, h: 56, d: "M16 0h24l16 16v24L40 56H16L0 40V16z", fill: "var(--rs-series-4)", x: 304, y: 40 },
+    box: { w: 48, h: 40, d: "M0 0h48v40H0z", fill: "var(--rs-surface)", x: 192, y: 160, lock: true }
+  };
+  const make = (parent, name, s, x, y, extra) => {
+    const g = mk("g", { class: "sh" + (s.lock ? " is-locked" : "") + (extra || ""), tabindex: s.lock ? -1 : 0, role: "img", "aria-label": name + (s.lock ? " (locked)" : ""), transform: "translate(" + x + " " + y + ")" }, parent);
+    mk("path", { class: "shadow", d: s.d, transform: "translate(2 2)" }, g);
+    mk("path", { class: "body", d: s.d, style: "fill:" + s.fill }, g);
+    mk("rect", { class: "ring", x: -3.5, y: -3.5, width: s.w + 7, height: s.h + 7 }, g);
+    const t = mk("text", { x: s.w / 2, y: s.h + 14, "text-anchor": "middle" }, g); t.textContent = name + (s.lock ? " (locked)" : "");
+    return g;
+  };
+  Object.entries(shapes).forEach(([name, s]) => {
+    const g = make(svg, name, s, s.x, s.y); g.dataset.x = s.x; g.dataset.y = s.y;
+    const move = (x, y) => { x = Math.max(0, Math.min(W - s.w, Math.round(x / G) * G)); y = Math.max(0, Math.min(H - s.h - 16, Math.round(y / G) * G)); g.dataset.x = x; g.dataset.y = y; g.setAttribute("transform", "translate(" + x + " " + y + ")"); R.textContent = name + ": x " + x + ", y " + y; };
+    if (s.lock) { g.addEventListener("pointerdown", () => { R.textContent = "Error: locked shape cannot be moved."; }); return; }
+    g.addEventListener("pointerenter", () => g.classList.add("is-hover")); g.addEventListener("pointerleave", () => g.classList.remove("is-hover"));
+    g.addEventListener("pointerdown", e => {
+      g.setPointerCapture(e.pointerId); g.classList.add("is-drag");
+      const pt = svg.createSVGPoint(), m = () => svg.getScreenCTM().inverse();
+      pt.x = e.clientX; pt.y = e.clientY; const p0 = pt.matrixTransform(m()), ox = +g.dataset.x - p0.x, oy = +g.dataset.y - p0.y;
+      const mv = ev => { pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(m()); move(p.x + ox, p.y + oy); };
+      const up = () => { g.classList.remove("is-drag"); g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); };
+      g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up);
+    });
+    g.addEventListener("keydown", e => { const d = { ArrowLeft: [-G, 0], ArrowRight: [G, 0], ArrowUp: [0, -G], ArrowDown: [0, G] }[e.key]; if (d) { e.preventDefault(); move(+g.dataset.x + d[0], +g.dataset.y + d[1]); } });
+  });
+  /* state strip */
+  const strip = document.getElementById("dgs");
+  [["idle", "", 0], ["hover (dashed edge)", " is-hover", 0], ["dragging (lifted, hard shadow)", " is-drag", 1], ["focus-visible (dotted ring)", " is-focus", 0], ["locked (flat, grey, text says so)", "", 2]].forEach(([label, cls, mode]) => {
+    const w = document.createElement("div"); w.className = "st"; const s = mk("svg", { viewBox: "0 0 120 90" }); const sh = mode === 2 ? shapes.box : shapes.square;
+    make(s, mode === 2 ? "box" : "square", { w: 48, h: mode === 2 ? 40 : 48, d: sh.d, fill: sh.fill, lock: mode === 2 }, 32, 12, cls); w.append(s);
+    const sm = document.createElement("small"); sm.textContent = label; w.append(sm); strip.append(w);
+  });
+
+  /* ---- terminal live ---- */
+  const S = document.getElementById("termS"), T = document.getElementById("termLive"); const hist = []; let hi = 0;
+  const line = (t, c) => { const d = document.createElement("div"); if (c === "err") { const sp = document.createElement("span"); sp.className = "err"; sp.textContent = t; d.append(sp); } else { d.textContent = t; if (c) d.className = c; } S.insertBefore(d, S.lastElementChild); S.scrollTop = S.scrollHeight; };
+  const row = document.createElement("div"); row.className = "rs-term__in"; row.innerHTML = 'C:\\&gt; <input aria-label="Command" autocomplete="off" spellcheck="false">'; S.append(row);
+  const inp = row.querySelector("input");
+  line("RetroStack terminal. Type help.", "dim");
+  const CMD = {
+    help: () => line("help  date  echo <text>  ls  clear  about"), date: () => line(new Date().toDateString()), ls: () => line("components/  themes/  index.html"),
+    about: () => line("RetroStack, win98 style. Plain HTML, CSS and JS."), echo: a => line(a.join(" ")), clear: () => { [...S.querySelectorAll("div:not(.rs-term__in)")].forEach(d => d.remove()); }
+  };
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { const v = inp.value.trim(); line("C:\\> " + v); if (v) { hist.push(v); hi = hist.length; const [c, ...a] = v.split(/\s+/); CMD[c] ? CMD[c](a) : line('Error: unknown command "' + c + '". Type help.', "err"); } inp.value = ""; }
+    else if (e.key === "ArrowUp" && hi > 0) { e.preventDefault(); inp.value = hist[--hi]; } else if (e.key === "ArrowDown") { e.preventDefault(); inp.value = hist[++hi] || ""; hi = Math.min(hi, hist.length); }
+  });
+  S.addEventListener("click", () => inp.focus());
+})();
+</script>
+
+<!-- ===== BATCH 7: icon sheet, contrast report (computed live from the tokens), changes ===== -->
+<style>
+.ics { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--rs-space-3) var(--rs-space-2); }
+.ics > div { display: flex; flex-direction: column; align-items: center; gap: var(--rs-space-1); padding: var(--rs-space-2) 0; background: var(--rs-surface-alt); box-shadow: var(--rs-frame-flat); margin: var(--rs-frame-outset); min-width: 0; }
+.ics .r { display: flex; align-items: center; gap: var(--rs-space-2); }
+.ics small { font-size: var(--rs-text-sm); color: var(--rs-fg-muted); max-width: 100%; overflow-wrap: anywhere; text-align: center; line-height: 1.2; }
+.rep { width: 100%; border-collapse: collapse; font-size: var(--rs-text-sm); }
+.rep th { text-align: left; font-weight: 400; color: var(--rs-fg-muted); padding: 0 var(--rs-space-1) var(--rs-space-1); }
+.rep td { padding: var(--rs-space-1); box-shadow: inset 0 1px 0 var(--rs-line); vertical-align: top; }
+.rep td:nth-child(n+2) { white-space: nowrap; }
+.rep .ok { color: var(--rs-success); } .rep .no { color: var(--rs-danger); }
+.rep-sum { margin: 0 0 var(--rs-space-2); }
+.chg h3 { margin: var(--rs-space-4) 0 var(--rs-space-1); font: var(--rs-text-lg) / 1.2 var(--rs-font-heading); text-transform: var(--rs-heading-transform); }
+.chg { max-width: 150ch; }
+.chg ul { margin: 0 0 var(--rs-space-2); padding-left: var(--rs-space-5); }
+.chg li { margin-bottom: var(--rs-space-1); }
+.chg code { font-family: var(--rs-font-mono); }
+</style>
+<script>
+(() => {
+  /* ---------- Icon sheet ---------- */
+  const names = "close minimize maximize restore menu play pause stop volume mute check plus minus chevron-up chevron-down chevron-left chevron-right star star-fill pin clock folder file warning info error success search gear calendar upload grip".split(" ");
+  section("icons", "Icon sheet (" + names.length + " icons)", "Drawn on a 16x16 grid with 2px strokes or filled pixel blocks, one colour (currentColor), crisp edges. Corners are square: round shapes (clock, info, error, success, search, gear, pin) are drawn as stepped octagons. Shown at 16 and 24 px.", () =>
+    '<div class="card card--wide"><div class="ics">' + names.map(n => '<div><span class="r">' + ic(n) + ic(n, 24) + "</span><small>" + n + "</small></div>").join("") + "</div></div>");
+
+  /* ---------- Contrast report: computed from the live tokens, so it cannot drift from the CSS ---------- */
+  const hexes = v => (v.match(/#[0-9a-f]{6}/gi) || []);
+  const lum = h => {
+    const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const rows = (panel, theme) => {
+    const g = n => hexes(tokenValue(panel, "--rs-" + n));
+    const out = [];
+    const add = (label, fg, bg, need) => out.push([label, fg, bg, need]);
+    const s = g("surface")[0], sa = g("surface-alt")[0];
+    add("fg on surface", g("fg")[0], s, 4.5); add("fg on surface-alt", g("fg")[0], sa, 4.5); add("fg on surface-hover", g("fg")[0], g("surface-hover")[0], 4.5);
+    add("fg-muted on surface", g("fg-muted")[0], s, 4.5); add("fg-muted on surface-alt", g("fg-muted")[0], sa, 4.5);
+    add("on-bg on bg", g("on-bg")[0], g("bg")[0], 4.5); add("accent-fg on accent", g("accent-fg")[0], g("accent")[0], 4.5);
+    add("select-fg on select-bg", g("select-fg")[0], g("select-bg")[0], 4.5); add("on-surface-active on surface-active", g("on-surface-active")[0], g("surface-active")[0], 4.5);
+    g("title-bg").forEach((e, i, a) => add("title-fg on title-bg" + (a.length > 1 ? " (end " + (i + 1) + ")" : ""), g("title-fg")[0], e, 4.5));
+    g("title-bg-inactive").forEach((e, i, a) => add("title-fg on title-bg-inactive" + (a.length > 1 ? " (end " + (i + 1) + ")" : ""), g("title-fg")[0], e, 4.5));
+    ["danger", "success", "warning", "info"].forEach(n => {
+      add(n + " as text on surface", g(n)[0], s, 4.5); add(n + " as text on surface-alt", g(n)[0], sa, 4.5); add("on-status on " + n + " fill", g("on-status")[0], g(n)[0], 4.5);
+    });
+    const f = hexes(tokenValue(panel, "--rs-focus-outline"))[0];
+    [["bg", g("bg")[0]], ["surface", s], ["surface-alt", sa], ["surface-hover", g("surface-hover")[0]]].forEach(([n, c]) => add("focus ring on " + n, f, c, 3));
+    if (theme === "win98") add("focus ring on accent (drawn inside the control)", f, g("accent")[0], 3);
+    /* Phase 2 pairs */
+    add("surface-alt on fg (terminal text)", sa, g("fg")[0], 4.5); add("line on fg (terminal hint text)", g("line")[0], g("fg")[0], 4.5);
+    add("accent star on surface", g("accent")[0], s, 3); add("accent star on surface-alt", g("accent")[0], sa, 3);
+    add("fg-muted outline on surface-alt (dropzone, 3:1)", g("fg-muted")[0], sa, 3); add("fg-muted ticks on surface (clock)", g("fg-muted")[0], s, 3);
+    add("danger fill on surface-alt (progress, error)", g("danger")[0], sa, 3); add("success fill on surface-alt (progress, done)", g("success")[0], sa, 3);
+    for (let i = 1; i <= 6; i++) { add("series-" + i + " on surface", g("series-" + i)[0], s, 3); add("series-" + i + " on surface-alt", g("series-" + i)[0], sa, 3); }
+    return out.map(([label, fg, bg, need]) => ({ label, fg, bg, need, r: ratio(fg, bg) }));
+  };
+  const rep = section("report", "Contrast report", "Phase 1 and Phase 2 pairs. WCAG 2.1 ratios computed in the browser from the live tokens. Text pairs need 4.5:1, focus rings and chart marks 3:1. Disabled text is exempt. The focus ring is drawn inside the control, so it is also checked against the accent fill.", () => '<div class="card card--wide"><p class="rep-sum" data-sum></p><table class="rep"><thead><tr><th>Pair</th><th>Ratio</th><th>Need</th><th>Result</th></tr></thead><tbody data-body></tbody></table></div>');
+  rep.querySelectorAll(".panel").forEach(panel => {
+    const theme = panel.dataset.theme, data = rows(panel, theme);
+    const body = panel.querySelector("[data-body]");
+    data.forEach(d => {
+      const ok = d.r >= d.need, tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + d.label + "</td><td>" + d.r.toFixed(2) + "</td><td>" + d.need + "</td><td class=\"" + (ok ? "ok" : "no") + "\">" + (ok ? "PASS" : "FAIL") + "</td>";
+      body.append(tr);
+    });
+    const failed = data.filter(d => d.r < d.need).length, text = data.filter(d => d.need === 4.5);
+    const low = text.reduce((a, b) => (b.r < a.r ? b : a));
+    panel.querySelector("[data-sum]").textContent = data.length + " pairs, " + failed + " fail. Lowest text ratio " + low.r.toFixed(2) + " (" + low.label + ").";
+  });
+})();
+</script>
+
+<section class="sect" id="changes">
+  <h2 class="sect__h">Changes against the brief</h2>
+  <div class="card card--wide chg">
+    <h3>Direction change</h3>
+    <ul>
+      <li><strong>win98 only.</strong> nes and dos, their tokens, panels and the two pixel fonts are removed. The attribute mechanism stays (<code>&lt;html data-theme="win98"&gt;</code>, tokens only in the theme file), so a custom theme is still possible, but only win98 ships.</li>
+      <li><strong>Square corners, pixel shadow.</strong> Radius 0 everywhere. Controls keep the four-line bevel. Windows, cards, modals, menus, tooltips and toasts add a hard 2px Ink offset shadow with no blur (<code>--rs-frame-window</code> includes it; <code>--rs-shadow-float</code> is the same shadow for flat frames). Round icons became stepped octagons, the gauge hub is square.</li>
+      <li><strong>Theme switch</strong> stays as a component with win98 as its one default theme, so the list of 18 core components is unchanged. It lists only win98 until a custom theme is added.</li>
+    </ul>
+    <h3>Phase 2 (23 components)</h3>
+    <ul>
+      <li><strong>Nothing new in the tokens.</strong> All 23 components use the Phase 1 tokens and frames. No new colours, no new token names.</li>
+      <li><strong>Three icons added</strong> to the sheet (now 32): <code>calendar</code>, <code>upload</code>, <code>grip</code>.</li>
+      <li><strong>Navbar</strong> is the Phase 1 menu bar, extended with a drop-down menu and states; it is drawn once in each batch where it is needed, not twice as a new component.</li>
+      <li><strong>Dither backdrop</strong> for the modal: a 2px Ink checker made with a hard-stop <code>conic-gradient</code>. It is a pattern, not a visible gradient, and has no blur or transparency. Say if you want a flat Ink or Grey cover instead.</li>
+      <li><strong>Card ornament</strong> carries the SVG gradient (stops read from the title-bar colours), clip path and hard-offset filter, as decided. It is the one gradient besides the title bar.</li>
+      <li><strong>Round things:</strong> the radio dot is a stepped octagon, the clock face an octagon, the pie 16 straight-edged sides per full circle. All legible, so nothing is left round.</li>
+      <li><strong>Dropzone</strong> uses a dashed <code>outline</code> (not expressible with box-shadow). It is the only dashed edge in the system.</li>
+      <li><strong>Terminal</strong> is inverse video (white text on Ink); errors are an inverted line starting with the word Error:. Focus is the dotted outline drawn on the grey window padding, because dotted Ink on Ink would be invisible.</li>
+      <li><strong>Script use grew</strong> for components that are interactive by definition (dropzone, draggable SVG, terminal, clock, JS spinner, chart tooltips, sortable table). Everything else stays CSS only.</li>
+    </ul>
+    <h3>Colours</h3>
+    <ul>
+      <li>Brand hues unchanged. Where text sits on them the fill is tuned: Red <code>#E42424</code> (from <code>#E62727</code>, white text 4.59:1) and deep Teal <code>#177489</code> (from <code>#1E93AB</code>, white text 5.39:1).</li>
+      <li>Derived from Red: deep Red <code>#B71C1C</code> for danger text. From Teal: <code>#0E4150</code> (title gradient end) and <code>#0F6478</code> (info text). From Grey and Ink: <code>#EDEDED</code>, <code>#8E8E8E</code> (bevel light, shadow, line), <code>#4A4A4A</code> and <code>#707070</code> (muted text, inactive title), <code>#8A8A8A</code> (disabled text).</li>
+      <li><strong>Two utility hues added</strong>, because the palette has neither: green <code>#1F6B3F</code> for success and amber <code>#7A5200</code> for warning, both muted. Chart series 4 to 6 use <code>#2F7D4F</code>, <code>#A86A00</code>, <code>#6B6B66</code>.</li>
+    </ul>
+    <h3>Tokens and files</h3>
+    <ul>
+      <li>All tokens from the brief are defined in <code>win98.css</code> and nothing else. <code>--rs-space-*</code> and <code>--rs-z-*</code> live in <code>retrostack.css</code> (first style block of this page).</li>
+      <li>No hex in styling outside the theme block. The palette labels and the contrast report are read from the live tokens by the script. This change list is the only place hex appears as plain text.</li>
+    </ul>
+    <h3>Decisions and open points</h3>
+    <ul>
+      <li><strong>Progress ring:</strong> flat segments, no gradient, mask or ring shadow (brief rule); <code>technical-documentation.md</code> 7.3.3 is updated to match.</li>
+      <li><strong>Hover on primary and danger.</strong> The brief says win98 buttons do not change on hover. A coloured fill has no hover token, so primary and danger underline their label on hover (default buttons follow <code>--rs-surface-hover</code>, equal to the surface, so they stay unchanged). Proposal: accept, or add one token for a coloured-hover fill.</li>
+      <li><strong>Primary and danger fills</strong> are both red-family. Danger always carries an icon and a different label, so they are told apart without colour.</li>
+      <li><strong>Font:</strong> the Tahoma stack is referenced, not shipped. No font files remain in the project.</li>
+      <li><strong>Script in the preview:</strong> used only to build the cards, read token values, draw the canvases and compute the report. Nothing animates through script; motion is CSS only and respects reduced motion.</li>
+    </ul>
+  </div>
+</section>
+</main>
+</div>
+</body>
+</html>
