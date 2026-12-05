@@ -84,8 +84,8 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 ## 5. Verification (run before every pull request)
 
 1. **Mechanical check:** `sh scripts/check.sh components/rs-name.js` must print `OK`. It fails on hex colours, `import`/`export`, `attachShadow`, `innerHTML`, `eval`, `var`, external URLs, `console.log` and files over 400 lines.
-2. **Open the demo page from disk** (`index.html` via `file://`) and over HTTPS (GitHub Pages). Console must be clean: no errors, no unexpected warnings.
-3. **Switch all themes** (`win98`, `nes`, `dos`, `dos` + `data-phosphor="amber"`) and look at the component in each state: default, hover, pressed, focus, disabled, invalid (design system §9).
+2. **Open `test/index.html` from disk** (`file://`) and over HTTPS (any static host). Add your component to that page first. Console must be clean: no errors, no unexpected warnings.
+3. **Switch all themes** (`win98`, `nes`, `dos`) and look at the component in each state: default, hover, pressed, focus, disabled, invalid (design system §9).
 4. **Keyboard only:** Tab, Enter, Space, arrows, Esc as the spec says.
 5. **Reduced motion:** DevTools → Rendering → emulate `prefers-reduced-motion: reduce`; end state must show immediately.
 6. **Cleanup:** remove the element from the DOM in the console (`el.remove()`); check no timer, request, worker or listener keeps running.
@@ -121,67 +121,7 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 
 ---
 
-## 7. Working with the team
-
-### 7.1 No direct repository operations
-
-**AI agents must never run git commands.** No `git add`, `git commit`, `git push`, `git checkout`, `git branch`, `git merge`, `git pull`, or any other git operation. No direct interaction with the GitHub repository at all: no creating branches, no opening pull requests, no commenting on issues, no pushing code.
-
-Your only job is to **write and edit code locally** in the files that the current issue names. A human team member handles all git and GitHub operations.
-
-### 7.2 What you may edit without asking
-
-You may freely create or edit **only** the files that the current issue explicitly names. In practice this means:
-- A **new** component file in `components/rs-name.js` when the issue says to create it.
-- The **demo page** entry in `index.html` for that component, when the issue includes it.
-
-That is all. Everything else requires explicit permission from the developer.
-
-### 7.3 What requires permission (always ask first)
-
-Before touching **any** of the following, you must ask the developer and wait for a "yes":
-
-| Category | Files | Why |
-| --- | --- | --- |
-| **Documentation** | `docs/technical-documentation.md`, `docs/design-system.md`, `docs/issues.md`, `AGENTS.md`, `README.md` | These are shared sources of truth; a silent change can mislead the whole team |
-| **Design files** | `docs/design/preview.html`, `docs/design/win98.css`, any file in `docs/design/` | The design is decided by the team, not by an agent |
-| **Context and config** | `retrostack.css`, `themes/win98.css`, `components/_template.js` | These are foundations that every component depends on |
-| **Previously existing files** | Any file that already existed before you started working | You did not write it; you do not change it without asking |
-| **Asset files** | Anything in `assets/`, `server/`, `scripts/` | Shared resources |
-
-**How to ask.** When you need to edit a protected file, show the developer:
-1. **Which file** you want to edit (full path).
-2. **Where** in the file the change goes (quote the surrounding lines or give line numbers).
-3. **What** you want to change (the old text and the new text, or a clear description).
-4. **Why** (what problem it solves or what the issue requires).
-
-Do not make the edit and then ask. Ask first, show the diff, get a "yes", then edit.
-
-### 7.4 Discussion before code
-
-Every task starts with a conversation, not with code. Before writing anything:
-
-1. **Read the issue and all referenced spec sections.** Confirm that you have read them by naming them.
-2. **Present your plan** to the developer in chat: files, attributes, events, questions, anything unclear.
-3. **Discuss the implementation honestly.** If something in the spec is ambiguous, say so. If you are not sure about a browser API, say so. If the approach has trade-offs, name them. Do not hide uncertainty behind confident language.
-4. **Wait for alignment.** The developer may adjust the plan, answer questions, or redirect you. Do not start coding until the plan is agreed on.
-5. **Work in small steps.** After each meaningful piece of work, show what you did and ask if it looks right before continuing. Do not write the entire component in silence and then present a finished file.
-
-The goal is a **collaborative conversation** where the developer understands every decision and the agent understands the developer's intent. The developer must be able to explain every line of the final code, so they must be part of writing it.
-
-### 7.5 Truthfulness
-
-- If you are unsure, say "I am not sure" — never guess silently.
-- If you made a mistake, say so immediately — do not bury it in later edits.
-- If a part of the spec seems wrong or contradictory, raise it — do not "fix" it on your own.
-- If you cannot verify something (you cannot open a browser, you cannot test on HTTPS), say exactly what you could not verify.
-- Never present generated code as tested unless you actually ran it and saw the result.
-
----
-
-## 8. Git and pull requests (for human team members)
-
-> AI agents: this section is for humans. You do not run any of these commands. Read it only to understand the workflow context.
+## 7. Git and pull requests
 
 - Never commit to `main`. Branch per issue: `feat/rs-name` (components), `fix/short-description`, `docs/short-description`.
 - Commit messages: imperative, under 72 characters, reference the issue: `Add rs-switch with localStorage (#16)`.
@@ -189,10 +129,13 @@ The goal is a **collaborative conversation** where the developer understands eve
 - Do not edit `docs/`, `themes/`, `retrostack.css` or `AGENTS.md` in a component PR. If the spec must change, open a separate `docs` or `design` PR that changes the doc and states why; keep section numbers stable (never renumber).
 - No force-push to shared branches. No secrets or personal data in the repo (the contact address in docs is the institutional one).
 - Never delete or rewrite files you were not asked to touch.
+- **Breaking changes.** Renaming or removing a tag, attribute, event, storage key or token breaks users of the published npm package. It needs its own issue, a doc change in the same PR, and a version bump. Never do it as a side effect.
+- **Never run `npm publish`, `npm unpublish`, `npm deprecate` or change the npm account.** Publishing is public and irreversible; a human does it with the release checklist (technical documentation §13.4).
+- **Published folders.** Only `components/`, `themes/`, `retrostack.css` and `assets/fonts/` ship in the package. A component must not depend on any other file (no media, data or images); demo files belong to the docs-site repository.
 
 ---
 
-## 9. What to hand an agent (for humans)
+## 8. What to hand an agent (for humans)
 
 Copy this into the prompt, replace the issue number:
 
@@ -200,17 +143,15 @@ Copy this into the prompt, replace the issue number:
 
 ---
 
-## 10. Quick checklist (copy into every PR)
+## 9. Quick checklist (copy into every PR)
 
-- [ ] Discussion happened first; plan agreed with the developer
 - [ ] Issue and spec section linked; plan written first
-- [ ] Only the files named in the issue changed; no git commands by the agent
-- [ ] Permission obtained for any edit to docs, design, config or existing files
+- [ ] Only the files named in the issue changed
 - [ ] Attributes, events, storage keys exactly as in the spec
 - [ ] Template pattern followed; cleanup complete
 - [ ] Tokens only; `sh scripts/check.sh` prints `OK`
-- [ ] Checked in win98 theme, keyboard, reduced motion, `file://` and HTTPS
+- [ ] Checked in 3 themes, keyboard, reduced motion, `file://` and HTTPS
 - [ ] Console clean
-- [ ] Demo page entry with attribute table and copyable code
+- [ ] Entry in `test/index.html` with a minimal example and one variation per important attribute
 - [ ] Verification report lists what was run and what was not
 - [ ] The owner can explain every line and change it live
