@@ -1,0 +1,45 @@
+/* RetroStack — global stylesheet
+   Reset, base styles driven by tokens, theme-independent tokens, reduced-motion query.
+   Load this before any theme file. */
+
+/* ===== Reset ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* ===== Base styles (driven by theme tokens) ===== */
+body {
+  background: var(--rs-bg);
+  color: var(--rs-on-bg);
+  font: var(--rs-text-md) / var(--rs-leading) var(--rs-font);
+}
+
+/* ===== Global tokens (theme-independent) ===== */
+:root {
+  --rs-space-1: 4px;
+  --rs-space-2: 8px;
+  --rs-space-3: 12px;
+  --rs-space-4: 16px;
+  --rs-space-5: 24px;
+  --rs-space-6: 32px;
+
+  --rs-z-sticky:  10;
+  --rs-z-window:  100;
+  --rs-z-menu:    500;
+  --rs-z-modal:   1000;
+  --rs-z-toast:   1100;
+  --rs-z-tooltip: 1200;
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
