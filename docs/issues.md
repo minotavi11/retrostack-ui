@@ -150,7 +150,7 @@ Open `docs/design/preview.html` and scroll to the **Icon sheet** section. All 28
 - [ ] Audio clip is about 20 s, recorded by us
 - [ ] Video clip is about 8 s, 320x240, recorded by us
 - [x] Sample JSON in `assets/data/` with both a file and an inline JSON variant
-- [ ] SVG favicon in the root
+- [x] SVG favicon in the root
 - [ ] All assets play/display correctly when `index.html` is opened from `file://`
 
 ---
