@@ -385,10 +385,10 @@
           <p>Four components: <code>rs-window</code>, <code>rs-router</code>, <code>rs-theme-switch</code> and <code>rs-icon</code>. Two <code>rs-window</code> examples float on this page while you are on this route.</p>
         </div>
 
-        <rs-window id="win-notes" title="Notes" x="60" y="200" width="260" height="160">
+        <rs-window id="win-notes" title="Notes" x="780" y="120" width="260" height="160">
           <p>Drag the title bar or the corner grip. Double-click the title bar to maximize. With the title bar focused, arrows move and Shift+arrows resize.</p>
         </rs-window>
-        <rs-window id="win-about" title="About" x="360" y="280" width="260" maximizable="false" resizable="false">
+        <rs-window id="win-about" title="About" x="820" y="320" width="260" maximizable="false" resizable="false">
           <p>A second window with no maximize and no resize. Click a window to raise it.</p>
         </rs-window>
 
@@ -843,7 +843,7 @@
         <article class="demo-panel">
           <h2>rs-media-player</h2>
           <p>Audio and video player with custom retro controls.</p>
-          <p>Demo media is not added yet; the player shows its error state until the files are in assets/.</p>
+          <p>The audio player uses our own recording. The video clip is not added yet, so the video player shows its error state until <code>assets/video/clip.webm</code> exists.</p>
           <div class="demo-stack">
             <rs-media-player src="assets/audio/clip.ogg" type="audio"></rs-media-player>
             <rs-media-player src="assets/video/clip.webm" type="video" loop muted></rs-media-player>
@@ -958,7 +958,7 @@
       <section data-route="/coverage" data-title="Course coverage - RetroStack">
         <div class="demo-panel">
           <h1>Course coverage</h1>
-          <p>Each course item, the components planned to cover it, the built components that demonstrate it today, and the status. Built means the item is ticked in the project task list; Partly means a built component touches it but the item is not ticked yet.</p>
+          <p>Each course item, the components planned to cover it, the built components that demonstrate it today, and the status. <strong>Built</strong>: a built component fully demonstrates the item. <strong>Partly</strong>: a built component touches it, but a planned one is still needed. A component name links to its demo page. The browser checks are tracked in <code>docs/COVERAGE.md</code>.</p>
           <table class="doc-table">
             <caption>Course checklist</caption>
             <thead>
@@ -971,28 +971,28 @@
             </thead>
             <tbody>
               <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 18 built components</td><td>Partly</td></tr>
-              <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td>rs-chart-canvas, rs-chart-worker</td><td>Built</td></tr>
-              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td>rs-sortable, rs-window</td><td>Built</td></tr>
-              <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td>rs-theme-switch, rs-window</td><td>Built</td></tr>
-              <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td>rs-input, rs-slider</td><td>Built</td></tr>
-              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td>rs-editable</td><td>Built</td></tr>
-              <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td>rs-router</td><td>Built</td></tr>
-              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td>rs-media-player (no media files yet)</td><td>Partly</td></tr>
-              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td>rs-switch, rs-theme-switch, rs-sortable, rs-editable</td><td>Partly</td></tr>
-              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td>rs-icon-button, rs-progress-ring</td><td>Built</td></tr>
-              <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td>rs-icon</td><td>Partly</td></tr>
-              <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td>rs-icon-button, rs-gauge</td><td>Built</td></tr>
-              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td>rs-icon-button, rs-switch, rs-gauge, rs-location-card</td><td>Built</td></tr>
-              <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td>rs-location-card</td><td>Built</td></tr>
-              <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td>rs-chart-worker</td><td>Built</td></tr>
-              <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td>rs-live-feed</td><td>Built</td></tr>
-              <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td>rs-icon-button</td><td>Built</td></tr>
-              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td>rs-icon-button, rs-gauge</td><td>Built</td></tr>
-              <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td>rs-button</td><td>Partly</td></tr>
-              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td>rs-gauge</td><td>Built</td></tr>
+              <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td><a href="#/components/data" data-link>rs-chart-canvas</a>, <a href="#/components/data" data-link>rs-chart-worker</a></td><td>Built</td></tr>
+              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td><a href="#/components/interaction" data-link>rs-sortable</a>, <a href="#/components/layout" data-link>rs-window</a></td><td>Built</td></tr>
+              <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td><a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/layout" data-link>rs-window</a></td><td>Built</td></tr>
+              <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td><a href="#/components/buttons" data-link>rs-input</a>, <a href="#/components/buttons" data-link>rs-slider</a></td><td>Built</td></tr>
+              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td><a href="#/components/interaction" data-link>rs-editable</a></td><td>Built</td></tr>
+              <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td><a href="#/components/layout" data-link>rs-router</a></td><td>Built</td></tr>
+              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td><a href="#/components/interaction" data-link>rs-media-player</a> (our audio recording; video clip not added yet)</td><td>Partly</td></tr>
+              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td><a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/interaction" data-link>rs-sortable</a>, <a href="#/components/interaction" data-link>rs-editable</a></td><td>Partly</td></tr>
+              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/feedback" data-link>rs-progress-ring</a></td><td>Built</td></tr>
+              <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td><a href="#/components/layout" data-link>rs-icon</a></td><td>Partly</td></tr>
+              <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
+              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/data" data-link>rs-gauge</a>, <a href="#/components/interaction" data-link>rs-location-card</a></td><td>Built</td></tr>
+              <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td><a href="#/components/interaction" data-link>rs-location-card</a></td><td>Built</td></tr>
+              <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td><a href="#/components/data" data-link>rs-chart-worker</a></td><td>Built</td></tr>
+              <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td><a href="#/components/data" data-link>rs-live-feed</a></td><td>Built</td></tr>
+              <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td><a href="#/components/buttons" data-link>rs-icon-button</a></td><td>Built</td></tr>
+              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
+              <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td><a href="#/components/buttons" data-link>rs-button</a></td><td>Partly</td></tr>
+              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td><a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
               <tr><th scope="row">fetch + JSON</th><td>rs-table, rs-terminal</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td>rs-live-feed</td><td>Partly</td></tr>
-              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 18 built components</td><td>Partly</td></tr>
+              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td><a href="#/components/data" data-link>rs-live-feed</a></td><td>Partly</td></tr>
+              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 18 built components</td><td>Built</td></tr>
             </tbody>
           </table>
         </div>

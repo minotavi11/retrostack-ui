@@ -1158,16 +1158,16 @@ The sortable list renders as a column of raised-frame items with grip icons. Whi
 
 **Checklist**
 
-- [ ] File is `components/rs-sortable.js`, IIFE, header, guard
-- [ ] Uses HTML5 DnD API: `draggable`, `dragstart`, `dragover` (preventDefault), `drop`, `dragend`
+- [x] File is `components/rs-sortable.js`, IIFE, header, guard
+- [x] Uses HTML5 DnD API: `draggable`, `dragstart`, `dragover` (preventDefault), `drop`, `dragend`
 - [ ] Keyboard: Space pick up, arrows move, Space drop, Esc cancel; `aria-live` announcements
-- [ ] Drop indicator line visible during drag
-- [ ] `rs-sort` event fires with correct detail
-- [ ] `remember` + `id` saves order to `rs:sortable:<id>` (try/catch)
-- [ ] Items between lists with same `group` can be exchanged
-- [ ] No hex colours; tokens only
+- [x] Drop indicator line visible during drag
+- [x] `rs-sort` event fires with correct detail
+- [x] `remember` + `id` saves order to `rs:sortable:<id>` (try/catch)
+- [x] Items between lists with same `group` can be exchanged
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 **Size note:** `rs-sortable.js` is allowed to exceed 400 lines (tech doc §5.1): mouse drag, keyboard pick-up and move, cross-list groups, storage and their CSS live in one file.
@@ -1222,15 +1222,15 @@ The editable component renders as normal text in view mode, with an "Edit" butto
 
 **Checklist**
 
-- [ ] File is `components/rs-editable.js`, IIFE, header, guard
-- [ ] `contenteditable="plaintext-only"` with fallback and paste sanitisation
-- [ ] Enter commits (single line), Esc cancels, blur commits
-- [ ] Visible edit-mode indicator and `aria-label`
-- [ ] `rs-edit-start`, `rs-edit-commit`, `rs-edit-cancel` events fire correctly
-- [ ] `remember` + `id` saves to `rs:editable:<id>` (try/catch)
-- [ ] No hex colours; tokens only
+- [x] File is `components/rs-editable.js`, IIFE, header, guard
+- [x] `contenteditable="plaintext-only"` with fallback and paste sanitisation
+- [x] Enter commits (single line), Esc cancels, blur commits
+- [x] Visible edit-mode indicator and `aria-label`
+- [x] `rs-edit-start`, `rs-edit-commit`, `rs-edit-cancel` events fire correctly
+- [x] `remember` + `id` saves to `rs:editable:<id>` (try/catch)
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -1283,18 +1283,18 @@ The media player renders as a window-framed box with a video/audio area and a co
 
 **Checklist**
 
-- [ ] File is `components/rs-media-player.js`, IIFE, header, guard
-- [ ] Wraps native `<audio>` or `<video>`; hides native controls
-- [ ] Controls: play/pause, seek, time readout, volume, mute, fullscreen (video)
-- [ ] Keyboard: Space play/pause, arrows seek 5s, M mute
-- [ ] Never autoplays
-- [ ] `rs-play`, `rs-pause`, `rs-ended` events fire
-- [ ] Shows error message on playback failure
+- [x] File is `components/rs-media-player.js`, IIFE, header, guard
+- [x] Wraps native `<audio>` or `<video>`; hides native controls
+- [x] Controls: play/pause, seek, time readout, volume, mute, fullscreen (video)
+- [x] Keyboard: Space play/pause, arrows seek 5s, M mute
+- [x] Never autoplays
+- [x] `rs-play`, `rs-pause`, `rs-ended` events fire
+- [x] Shows error message on playback failure
 - [ ] Uses our own media files from `assets/`
-- [ ] `disconnectedCallback` pauses media and removes listeners
-- [ ] No hex colours; tokens only
+- [x] `disconnectedCallback` pauses media and removes listeners
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 **Size note:** `rs-media-player.js` is allowed to exceed 400 lines (tech doc §5.1): audio and video, custom controls, keyboard, fullscreen and error states plus their CSS live in one file.
@@ -1347,17 +1347,17 @@ The location card renders as a card-framed box with a "Locate me" button, an ani
 
 **Checklist**
 
-- [ ] File is `components/rs-location-card.js`, IIFE, header, guard
-- [ ] Only asks for position after user action (unless `auto`)
-- [ ] Handles permission denied, position unavailable, timeout, missing API, insecure context
-- [ ] Animated SVG pin bounces with CSS; respects reduced motion
-- [ ] Shows coordinates (4 decimals) and accuracy in metres
-- [ ] No map tiles, no third-party API calls
-- [ ] `rs-location` and `rs-location-error` events fire correctly
-- [ ] Fallback message on `file://` or when geolocation is unavailable
-- [ ] No hex colours; tokens only
+- [x] File is `components/rs-location-card.js`, IIFE, header, guard
+- [x] Only asks for position after user action (unless `auto`)
+- [x] Handles permission denied, position unavailable, timeout, missing API, insecure context
+- [x] Animated SVG pin bounces with CSS; respects reduced motion
+- [x] Shows coordinates (4 decimals) and accuracy in metres
+- [x] No map tiles, no third-party API calls
+- [x] `rs-location` and `rs-location-error` events fire correctly
+- [x] Fallback message on `file://` or when geolocation is unavailable
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` (shows fallback) and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -2225,7 +2225,7 @@ The demo site should look and feel like a win98 desktop: Teal background, Grey s
 **Checklist**
 
 - [ ] `index.html` loads `retrostack.css`, `themes/win98.css`, and all component scripts
-- [ ] All routes from tech doc §8 are implemented
+- [x] All routes from tech doc §8 are implemented
 - [ ] Each component has a live example, attribute table, copyable code, and source link
 - [ ] `rs-navbar` at top, `rs-router` manages sections, `rs-taskbar` at bottom
 - [ ] `rs-theme-switch` present on the intro page
@@ -2264,7 +2264,7 @@ Create the coverage page that maps every course topic to the component that demo
 
 **Checklist**
 
-- [ ] `#/coverage` route shows the full course coverage table
+- [x] `#/coverage` route shows the full course coverage table
 - [ ] `docs/COVERAGE.md` filled with verified items
 - [ ] Every confirmed course item has at least one working component
 - [ ] Final keyboard-only pass on every component

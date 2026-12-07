@@ -96,7 +96,7 @@ Ticked = covered by a component whose code is written (browser check still pendi
 - [x] Data-driven SVG: charts and gauges built from data
 - [ ] `fetch` with JSON
 - [ ] Timers and `Date`
-- [ ] Modern ES6 JavaScript (classes, arrow functions, template literals)
+- [x] Modern ES6 JavaScript (classes, arrow functions, template literals)
 
 ---
 
