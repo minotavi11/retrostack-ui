@@ -14,7 +14,7 @@ Every course item from tech doc §7.7, the built component that demonstrates it,
 - [ ] **New HTML5 form elements**: `rs-input`, `rs-slider`. Built. `#/components/buttons`
 - [ ] **Editable elements**: `rs-editable` (`contenteditable`, view and edit modes). Built. `#/components/interaction`
 - [ ] **History API**: `rs-router` (hash routes, back button). Built. Every route.
-- [ ] **Audio and video**: `rs-media-player`. Partly: the audio uses our recording `assets/audio/clip.ogg`; the video `assets/video/clip.webm` is not added yet. `#/components/interaction`
+- [ ] **Audio and video**: `rs-media-player`, with our own recordings `assets/audio/clip.ogg` and `assets/video/clip.webm`. Built. `#/components/interaction`
 - [ ] **Web storage and sessions**: `rs-switch`, `rs-theme-switch`, `rs-sortable`, `rs-editable` (`localStorage`). Partly (`sessionStorage` comes with `rs-tabs`). `#/components/buttons`, `#/components/interaction`
 - [ ] **SVG basics**: `rs-icon-button`, `rs-progress-ring`. Built. `#/components/buttons`, `#/components/feedback`
 - [ ] **Advanced SVG**: `rs-icon` (`<symbol>`/`<use>` sprite). Partly (clip paths, masks, filters come with `rs-checkbox`). `#/components/layout`

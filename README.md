@@ -78,7 +78,7 @@ Ticked = covered by a component whose code is written (browser check still pendi
 - [x] New HTML5 form elements, used well
 - [x] Editable elements (`contenteditable`) and editing modes
 - [x] History API (`pushState`, `popstate`)
-- [ ] Audio and video
+- [x] Audio and video
 - [ ] Web storage (`localStorage`, `sessionStorage`) and sessions
 - [x] SVG basics (`viewBox`, shapes, paths, text, gradients)
 - [ ] Advanced SVG (clip paths, masks, filters, transforms, `<use>`/`<symbol>`)

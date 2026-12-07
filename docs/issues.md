@@ -1290,7 +1290,7 @@ The media player renders as a window-framed box with a video/audio area and a co
 - [x] Never autoplays
 - [x] `rs-play`, `rs-pause`, `rs-ended` events fire
 - [x] Shows error message on playback failure
-- [ ] Uses our own media files from `assets/`
+- [x] Uses our own media files from `assets/`
 - [x] `disconnectedCallback` pauses media and removes listeners
 - [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
