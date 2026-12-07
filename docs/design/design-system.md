@@ -137,6 +137,7 @@ Rules:
 | `frame-pressed` | `box-shadow` for a pressed or "on" button |
 | `frame-inset` | `box-shadow` for fields and anything sunken |
 | `frame-flat` | `box-shadow` for a plain 1px outline. Also the disabled frame |
+| `frame-tab` | `box-shadow` for a tab: raised on top and sides, open at the bottom so it joins its panel |
 | `frame-window` | `box-shadow` for windows, modals, cards. **Includes the hard 2px Ink offset shadow** |
 | `frame-outset` | Length (px) the frame paints **outside** the box on every side. win98: 0 |
 | `border-width` | Thickness of one frame step: 2px. Use it in layout maths and as the right/bottom margin of anything with a shadow |
@@ -150,6 +151,7 @@ Values in `win98.css`:
 --rs-frame-pressed: inset -1px -1px #ffffff, inset 1px 1px #111111, inset -2px -2px #ededed, inset 2px 2px #8e8e8e;
 --rs-frame-inset:   inset -1px -1px #ffffff, inset 1px 1px #8e8e8e, inset -2px -2px #ededed, inset 2px 2px #111111;
 --rs-frame-flat:    inset 0 0 0 1px #8e8e8e;
+--rs-frame-tab:     inset -1px 0 #111111, inset 1px 1px #ffffff, inset -2px 0 #8e8e8e, inset 2px 2px #ededed;
 --rs-frame-window:  inset -1px -1px #111111, inset 1px 1px #ededed, inset -2px -2px #8e8e8e, inset 2px 2px #ffffff, 2px 2px 0 0 #111111;
 --rs-shadow-float:  2px 2px 0 0 #111111;
 ```

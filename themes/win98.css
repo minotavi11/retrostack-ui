@@ -38,6 +38,7 @@
   --rs-frame-pressed: inset -1px -1px #ffffff, inset 1px 1px #111111, inset -2px -2px #ededed, inset 2px 2px #8e8e8e;
   --rs-frame-inset: inset -1px -1px #ffffff, inset 1px 1px #8e8e8e, inset -2px -2px #ededed, inset 2px 2px #111111;
   --rs-frame-flat: inset 0 0 0 1px #8e8e8e;
+  --rs-frame-tab: inset -1px 0 #111111, inset 1px 1px #ffffff, inset -2px 0 #8e8e8e, inset 2px 2px #ededed;
   --rs-frame-window: inset -1px -1px #111111, inset 1px 1px #ededed, inset -2px -2px #8e8e8e, inset 2px 2px #ffffff, 2px 2px 0 0 #111111;
   --rs-frame-outset: 0px;
   --rs-border-width: 2px;

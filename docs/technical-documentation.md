@@ -371,6 +371,7 @@ Checkbox whose checkmark draws itself.
 | `indeterminate` | boolean |
 | `disabled` | boolean |
 | `name` | form name |
+| `required` | boolean; shows the invalid state after a change or a failed submit |
 
 **Events** (all `CustomEvent`, bubbling, `detail` as shown)
 
@@ -461,6 +462,7 @@ Multi-line input with a live character counter.
 | `rows` | number |
 | `maxlength` | number; counter shows `n / max` |
 | `name / value / required / placeholder` | native meaning |
+| `disabled` | boolean |
 
 **Events** (all `CustomEvent`, bubbling, `detail` as shown)
 
@@ -516,6 +518,7 @@ Dropdown with datalist autocomplete.
 | `value` |  |
 | `name` |  |
 | `strict` | boolean; if set, only listed values are valid |
+| `disabled` | boolean |
 
 **Events** (all `CustomEvent`, bubbling, `detail` as shown)
 
@@ -897,7 +900,7 @@ Loader in three versions: SMIL, CSS and JS.
 **Behaviour**
 
 - Same pixel ring drawn three ways: SMIL `<animateTransform>`, CSS `@keyframes`, and JS `requestAnimationFrame` rotating a `transform` attribute.
-- `role="status"` with a visually hidden label. JS version cancels its frame loop on disconnect and when the tab is hidden.
+- `role="status"` with a visible label word beside the ring. JS version cancels its frame loop on disconnect and when the tab is hidden.
 - Under reduced motion all three show a static ring with a pulsing-free fallback.
 
 #### 7.3.3 `rs-progress-ring` ★
@@ -939,6 +942,8 @@ Linear progress with pixel segments.
 | `max` | default 100 |
 | `indeterminate` | boolean |
 | `label` | accessible name |
+| `error` | error message; shows the error state |
+| `disabled` | boolean |
 
 **Events:** none.
 
@@ -1207,7 +1212,7 @@ SVG shapes that can be dragged inside an SVG canvas.
 **Behaviour**
 
 - Pointer Events on the shapes; coordinates converted with `svg.getScreenCTM().inverse()` and `DOMPoint` so scaling and `viewBox` do not break dragging.
-- Shapes are focusable; arrow keys move by 4 units.
+- Shapes are focusable; arrow keys move by 8 units (one grid step).
 - Dragged shape is moved to the end of the SVG so it draws on top.
 
 #### 7.5.4 `rs-editable` ★

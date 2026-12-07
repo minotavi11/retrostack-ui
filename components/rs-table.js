@@ -9,6 +9,11 @@
 (() => {
   if (customElements.get("rs-table")) return;
 
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  // State icons from the icon sheet: a stepped octagon with a clock hand, an x, or an i inside
+  const OCTAGON = "M5 2h6l3 3v6l-3 3H5l-3-3V5z";
+  const STATE_ICONS = { loading: "M8 4v4h3", error: "M5.5 5.5l5 5M10.5 5.5l-5 5", empty: "M8 4v2M8 7v5" };
+
   const CSS = `
 rs-table {
   display: block;
@@ -98,6 +103,16 @@ rs-table .rs-table__message {
 }
 rs-table .rs-table__message--error {
   color: var(--rs-danger);
+}
+rs-table .rs-table__message svg {
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
+  margin-right: var(--rs-space-1);
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  shape-rendering: crispEdges;
 }
 `;
 
@@ -314,6 +329,18 @@ rs-table .rs-table__message--error {
       });
     }
 
+    _stateIcon(inner) {
+      const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      [OCTAGON, inner].forEach((d) => {
+        const path = document.createElementNS(SVG_NAMESPACE, "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+      });
+      return svg;
+    }
+
     _messageRow(columnCount) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
@@ -329,6 +356,9 @@ rs-table .rs-table__message--error {
       } else {
         text.textContent = "No data.";
       }
+      // The icon repeats the state, so it is hidden from screen readers
+      const state = this._state === "loading" || this._state === "error" ? this._state : "empty";
+      text.prepend(this._stateIcon(STATE_ICONS[state]));
       td.append(text);
       tr.append(td);
       return tr;

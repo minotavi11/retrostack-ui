@@ -33,7 +33,7 @@ rs-tabs .rs-tabs__tab {
   background: var(--rs-surface);
   color: var(--rs-fg);
   font: inherit;
-  box-shadow: inset -1px 0 var(--rs-fg), inset 1px 1px var(--rs-surface-alt), inset -2px 0 var(--rs-line), inset 2px 2px var(--rs-surface-alt);
+  box-shadow: var(--rs-frame-tab);
   cursor: pointer;
 }
 rs-tabs .rs-tabs__tab:hover {
@@ -157,6 +157,10 @@ rs-tabs .rs-tabs__panel {
         tab.panel.setAttribute("aria-labelledby", tab.button.id);
         tab.button.addEventListener("click", () => {
           if (!tab.disabled) this._select(index, true);
+        });
+        // A mouse press would still focus a disabled tab; stopping mousedown keeps focus where it was
+        tab.button.addEventListener("mousedown", (event) => {
+          if (tab.disabled) event.preventDefault();
         });
         this._list.append(tab.button);
       });

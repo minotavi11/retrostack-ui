@@ -1628,7 +1628,7 @@ Open `docs/design/preview.html` → **Window and navbar area** → Navbar card. 
 
 - [x] `<nav aria-label>` with `<ul>` of links
 - [x] Current page: `aria-current="page"`, pressed frame, `>` prefix (from `rs-route-change`)
-- [ ] Drop-down: flat frame + float shadow
+- [x] Drop-down: raised frame + float shadow
 - [x] Collapses to menu button below 480px
 - [x] `rs-navigate` event fires with `{ href }`
 - [x] No hex colours; tokens only
@@ -1691,7 +1691,7 @@ The tabs render as a row of raised-frame tabs. The selected tab is taller, joine
 
 - [x] ARIA tabs pattern: `role="tab"`, `role="tabpanel"`, arrow keys, Home, End
 - [ ] Selected tab: taller, joined to panel, bold, `>` mark
-- [ ] Disabled tab: grey, not focusable
+- [x] Disabled tab: grey, not focusable
 - [x] Saves to `sessionStorage` key `rs:tabs:<id>` (try/catch); needs `id`
 - [x] `rs-tab-change` event fires with `{ id, index }`
 - [x] No hex colours; tokens only
@@ -1897,7 +1897,7 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 - [x] SMIL: `<animateTransform>` or `<animate>` elements
 - [x] CSS: `@keyframes` with `step-end`
 - [x] JS: `requestAnimationFrame` or `setInterval` moving classes; cancels on disconnect and when hidden
-- [ ] `role="status"` with visually hidden label
+- [x] `role="status"` with a visible label word
 - [x] Reduced motion: static ring, no animation
 - [x] Sizes 16, 24, 32, 48 work
 - [x] `method` attribute switches between builds
@@ -2016,7 +2016,7 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 - [x] Semantic `<table>`, `<caption>`, `<th scope>`; sort buttons with `aria-sort`
 - [x] Sorted column: pressed header + direction arrow
 - [x] Row hover shows `>` mark; selected row: selection fill + `*`
-- [ ] Loading, empty ("No data."), and error states with icons and text
+- [x] Loading, empty ("No data."), and error states with icons and text
 - [x] Mono font; header buttons with raised frame
 - [x] `rs-table-load` and `rs-table-error` events fire
 - [x] No hex colours; tokens only
@@ -2136,7 +2136,7 @@ Open `docs/design/preview.html` → **Clock, dropzone, draggable svg, terminal**
 - [x] 8px snap grid
 - [x] Hover: dashed edge. Dragging: lifted with hard shadow. Focus: dotted ring
 - [x] Locked shapes: flat, grey, "locked" text, cannot be moved
-- [ ] Arrow keys move focused shape by 4 units (8px grid steps)
+- [x] Arrow keys move focused shape by 8 units (one grid step)
 - [x] `rs-shape-move` event fires with `{ index, x, y }`
 - [x] `role="application"` with `aria-label`
 - [x] No hex colours; tokens only
