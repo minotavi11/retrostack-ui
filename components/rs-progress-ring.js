@@ -127,7 +127,7 @@ rs-progress-ring .rs-progress-ring__note {
       if (raw === null) return fallback;
       const number = parseFloat(raw);
       const tooSmall = name !== "value" && number <= 0;
-      if (Number.isNaN(number) || tooSmall) {
+      if (!Number.isFinite(number) || tooSmall) {
         this._warnOnce(`${name} "${raw}" is not valid, using ${fallback}`);
         return fallback;
       }

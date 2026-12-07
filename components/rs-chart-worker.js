@@ -65,9 +65,6 @@ rs-chart-worker .rs-chart-worker__status {
   font-family: var(--rs-font-mono);
   font-size: var(--rs-text-sm);
 }
-rs-chart-worker .rs-chart-worker__status--error {
-  color: var(--rs-danger);
-}
 rs-chart-worker .rs-chart-worker__note {
   display: block;
   font-size: var(--rs-text-sm);
@@ -120,7 +117,10 @@ rs-chart-worker .rs-chart-worker__note {
     attributeChangedCallback(name) {
       if (!this._built) return;
       this._updateLabel();
-      if (name !== "title" && this.isConnected) this._run();
+      if (name === "title") return;
+      // Old results no longer match the settings, so a reconnect must calculate again
+      this._result = null;
+      if (this.isConnected) this._run();
     }
 
     get points() { return this._settings().points; }
@@ -185,7 +185,7 @@ rs-chart-worker .rs-chart-worker__note {
       const title = this.getAttribute("title");
       if (!title) this._warnOnce("the title attribute is required");
       this._note.textContent = title ? "" : "Title missing";
-      const details = { busy: "computing", done: "min, average and max per bucket", error: "failed" };
+      const details = { busy: "computing", done: "min, average and max per bucket" };
       const detail = details[this._state];
       this._canvas.setAttribute("aria-label", (title || "Title missing") + ": " + detail);
     }
@@ -193,7 +193,6 @@ rs-chart-worker .rs-chart-worker__note {
     _show(state, text) {
       this._state = state;
       this._message.textContent = text;
-      this._status.classList.toggle("rs-chart-worker__status--error", state === "error");
       if (state !== "busy") this._counter.textContent = "";
       this._updateLabel();
       this._draw();
@@ -230,9 +229,10 @@ rs-chart-worker .rs-chart-worker__note {
         return;
       }
       this._worker.onmessage = (event) => this._finish(event.data, points);
+      // A Blob worker can also fail after it started (for example under a strict CSP)
       this._worker.onerror = () => {
         this._stopWork();
-        this._show("error", "Error: the worker failed.");
+        this._runOnMainThread(points, buckets);
       };
       this._worker.postMessage({ points, buckets });
     }
@@ -285,7 +285,7 @@ rs-chart-worker .rs-chart-worker__note {
         context.fillStyle = token("fg");
         context.textAlign = "center";
         context.textBaseline = "middle";
-        context.fillText(this._state === "error" ? "No data." : this._message.textContent, plot.x + plot.w / 2, plot.y + plot.h / 2);
+        context.fillText(this._message.textContent, plot.x + plot.w / 2, plot.y + plot.h / 2);
         return;
       }
       this._drawResult(context, plot, token);

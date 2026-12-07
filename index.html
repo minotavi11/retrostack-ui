@@ -15,6 +15,15 @@
   <script defer src="components/rs-window.js"></script>
   <script defer src="components/rs-router.js"></script>
   <script defer src="components/rs-theme-switch.js"></script>
+  <script defer src="components/rs-progress-ring.js"></script>
+  <script defer src="components/rs-gauge.js"></script>
+  <script defer src="components/rs-chart-canvas.js"></script>
+  <script defer src="components/rs-chart-worker.js"></script>
+  <script defer src="components/rs-live-feed.js"></script>
+  <script defer src="components/rs-sortable.js"></script>
+  <script defer src="components/rs-editable.js"></script>
+  <script defer src="components/rs-location-card.js"></script>
+  <script defer src="components/rs-media-player.js"></script>
   <style>
     /* Page-only styles. Tokens only, frames come from box-shadow tokens. */
     .site-header {
@@ -561,25 +570,345 @@
       <section data-route="/components/feedback" data-title="Feedback - RetroStack">
         <div class="demo-panel">
           <h1>Feedback</h1>
-          <p>No components built yet in this category.</p>
-          <p>Planned core component: <code>rs-progress-ring</code>.</p>
+          <p>One component built: <code>rs-progress-ring</code>.</p>
+          <p>Planned (Phase 2): <code>rs-toast</code>, <code>rs-spinner</code>, <code>rs-progress-bar</code>.</p>
         </div>
+
+        <article class="demo-panel">
+          <h2>rs-progress-ring</h2>
+          <p>Circular progress that animates to a value.</p>
+          <div class="demo-row">
+            <rs-progress-ring label="Download" value="65" show-value></rs-progress-ring>
+            <rs-progress-ring label="Small ring" value="30" max="50" size="64"></rs-progress-ring>
+            <rs-progress-ring id="demo-ring" label="Controlled by the slider" value="40" show-value></rs-progress-ring>
+          </div>
+          <div class="demo-stack">
+            <rs-slider id="demo-ring-slider" label="Ring and gauge value" value="40"></rs-slider>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-progress-ring attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>value</code></th><td>0 to <code>max</code></td></tr>
+              <tr><th scope="row"><code>max</code></th><td>default 100</td></tr>
+              <tr><th scope="row"><code>size</code></th><td>px, default 96</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>accessible name</td></tr>
+              <tr><th scope="row"><code>show-value</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;rs-progress-ring label="Download" value="65" show-value&gt;&lt;/rs-progress-ring&gt;
+&lt;rs-progress-ring label="Small ring" value="30" max="50" size="64"&gt;&lt;/rs-progress-ring&gt;</code></pre>
+          <p><a href="components/rs-progress-ring.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/data" data-title="Data and graphics - RetroStack">
         <div class="demo-panel">
           <h1>Data and graphics</h1>
-          <p>No components built yet in this category.</p>
-          <p>Planned core components: <code>rs-gauge</code>, <code>rs-chart-canvas</code>, <code>rs-chart-worker</code>, <code>rs-live-feed</code>.</p>
+          <p>Four components built: <code>rs-gauge</code>, <code>rs-chart-canvas</code>, <code>rs-chart-worker</code> and <code>rs-live-feed</code>.</p>
+          <p>Planned (Phase 2): <code>rs-chart-svg</code>, <code>rs-table</code>, <code>rs-clock</code>.</p>
         </div>
+
+        <article class="demo-panel">
+          <h2>rs-gauge</h2>
+          <p>Dial with an animated needle.</p>
+          <div class="demo-row">
+            <rs-gauge label="Load" value="72" unit="%" zones='[{"to":60,"color":"success"},{"to":85,"color":"warning"},{"to":100,"color":"danger"}]'></rs-gauge>
+            <rs-gauge label="Temperature" min="-20" max="40" value="18" unit="C"></rs-gauge>
+            <rs-gauge id="demo-gauge" label="Controlled by the slider" value="40" unit="%" zones='[{"to":60,"color":"success"},{"to":85,"color":"warning"},{"to":100,"color":"danger"}]'></rs-gauge>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-gauge attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>value</code></th><td>number</td></tr>
+              <tr><th scope="row"><code>min / max</code></th><td>defaults 0 / 100</td></tr>
+              <tr><th scope="row"><code>unit</code></th><td>text</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>accessible name</td></tr>
+              <tr><th scope="row"><code>zones</code></th><td>JSON <code>[{"to":60,"color":"success"}, …]</code> using status token names</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;rs-gauge label="Load" value="72" unit="%"
+  zones='[{"to":60,"color":"success"},{"to":85,"color":"warning"},{"to":100,"color":"danger"}]'&gt;&lt;/rs-gauge&gt;
+&lt;rs-gauge label="Temperature" min="-20" max="40" value="18" unit="C"&gt;&lt;/rs-gauge&gt;</code></pre>
+          <p><a href="components/rs-gauge.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-chart-canvas</h2>
+          <p>Live line chart drawn on a canvas.</p>
+          <h3>Random samples (default)</h3>
+          <rs-chart-canvas title="Random live chart"></rs-chart-canvas>
+          <h3>Manual: you push the values</h3>
+          <rs-chart-canvas id="demo-manual-chart" title="Manual chart" src="manual" max-points="20"></rs-chart-canvas>
+          <div class="demo-row">
+            <rs-button id="btn-add-point">Add point</rs-button>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-chart-canvas attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>max-points</code></th><td>default 60</td></tr>
+              <tr><th scope="row"><code>interval</code></th><td>ms between samples, default 500</td></tr>
+              <tr><th scope="row"><code>src</code></th><td>optional; 'random' (default) generates samples, or call <code>.push(value)</code></td></tr>
+              <tr><th scope="row"><code>title</code></th><td>accessible name</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;rs-chart-canvas title="Random live chart"&gt;&lt;/rs-chart-canvas&gt;
+
+&lt;rs-chart-canvas id="manual-chart" title="Manual chart" src="manual" max-points="20"&gt;&lt;/rs-chart-canvas&gt;
+&lt;script&gt;
+  document.getElementById("manual-chart").push(Math.random() * 100);
+&lt;/script&gt;</code></pre>
+          <p><a href="components/rs-chart-canvas.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-chart-worker</h2>
+          <p>Chart that aggregates a large dataset in a web worker.</p>
+          <rs-chart-worker id="demo-worker" title="Aggregated dataset"></rs-chart-worker>
+          <p>Worker time: <output id="worker-ms">waiting</output></p>
+          <rs-chart-worker title="Small dataset" points="20000" buckets="30"></rs-chart-worker>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-chart-worker attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>points</code></th><td>dataset size, default 200000</td></tr>
+              <tr><th scope="row"><code>buckets</code></th><td>default 60</td></tr>
+              <tr><th scope="row"><code>title</code></th><td>accessible name</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-chart-worker events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-chart-ready</code></th><td><code>detail: { ms }</code> time the worker took</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-chart-worker title="Aggregated dataset"&gt;&lt;/rs-chart-worker&gt;
+&lt;rs-chart-worker title="Small dataset" points="20000" buckets="30"&gt;&lt;/rs-chart-worker&gt;</code></pre>
+          <p><a href="components/rs-chart-worker.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-live-feed</h2>
+          <p>List of live updates that arrive as events. These examples use the built-in simulated feed, because GitHub Pages cannot push a real event stream.</p>
+          <rs-live-feed></rs-live-feed>
+          <h3>Fewer items, slower</h3>
+          <rs-live-feed max="5" interval="4000"></rs-live-feed>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-live-feed attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>src</code></th><td>URL of an SSE stream; if absent, runs a built-in simulated feed</td></tr>
+              <tr><th scope="row"><code>max</code></th><td>items kept, default 20</td></tr>
+              <tr><th scope="row"><code>interval</code></th><td>ms for simulated feed, default 2000</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-live-feed events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-feed-item</code></th><td><code>detail: { data, source: 'sse'|'simulated' }</code></td></tr>
+              <tr><th scope="row"><code>rs-feed-status</code></th><td><code>detail: { state: 'open'|'error'|'closed' }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-live-feed&gt;&lt;/rs-live-feed&gt;
+&lt;rs-live-feed max="5" interval="4000"&gt;&lt;/rs-live-feed&gt;</code></pre>
+          <p><a href="components/rs-live-feed.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/interaction" data-title="Interaction and content - RetroStack">
         <div class="demo-panel">
           <h1>Interaction and content</h1>
-          <p>No components built yet in this category.</p>
-          <p>Planned core components: <code>rs-sortable</code>, <code>rs-editable</code>, <code>rs-media-player</code>, <code>rs-location-card</code>.</p>
+          <p>Four components built: <code>rs-sortable</code>, <code>rs-editable</code>, <code>rs-media-player</code> and <code>rs-location-card</code>.</p>
+          <p>Planned (Phase 2): <code>rs-dropzone</code>, <code>rs-draggable-svg</code>, <code>rs-terminal</code>.</p>
         </div>
+
+        <article class="demo-panel">
+          <h2>rs-sortable</h2>
+          <p>List where items are dragged to reorder or move between columns. Items are the direct children and each needs a <code>data-id</code>. With the keyboard: focus an item, Space picks it up, Up/Down reorder, Left/Right move between lists of the same group, Space drops, Esc cancels.</p>
+          <h3>One list (order is remembered)</h3>
+          <rs-sortable id="demo-list" remember>
+            <div data-id="a">Item A</div>
+            <div data-id="b">Item B</div>
+            <div data-id="c">Item C</div>
+          </rs-sortable>
+          <h3>Two lists in one group</h3>
+          <div class="demo-row">
+            <div>
+              <h4>To do</h4>
+              <rs-sortable id="demo-todo" group="board">
+                <div data-id="t1">Write report</div>
+                <div data-id="t2">Record audio</div>
+                <div data-id="t3">Test on GitHub Pages</div>
+              </rs-sortable>
+            </div>
+            <div>
+              <h4>Done</h4>
+              <rs-sortable id="demo-done" group="board">
+                <div data-id="d1">Build the router</div>
+              </rs-sortable>
+            </div>
+          </div>
+          <p>Last move: <output id="sort-last">none yet</output></p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-sortable attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>group</code></th><td>string; lists with the same group exchange items</td></tr>
+              <tr><th scope="row"><code>remember</code></th><td>boolean; save order to localStorage (needs <code>id</code>)</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-sortable events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-sort</code></th><td><code>detail: { item, from, to, fromList, toList }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-sortable id="demo-list" remember&gt;
+  &lt;div data-id="a"&gt;Item A&lt;/div&gt;
+  &lt;div data-id="b"&gt;Item B&lt;/div&gt;
+&lt;/rs-sortable&gt;
+
+&lt;rs-sortable id="demo-todo" group="board"&gt;
+  &lt;div data-id="t1"&gt;Write report&lt;/div&gt;
+&lt;/rs-sortable&gt;
+&lt;rs-sortable id="demo-done" group="board"&gt;
+  &lt;div data-id="d1"&gt;Build the router&lt;/div&gt;
+&lt;/rs-sortable&gt;</code></pre>
+          <p><a href="components/rs-sortable.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-editable</h2>
+          <p>Text that is edited in place, with an edit-mode toggle.</p>
+          <div class="demo-stack">
+            <rs-editable value="Click the button to edit me"></rs-editable>
+            <rs-editable id="demo-note" value="This note has several lines." multiline remember></rs-editable>
+            <rs-editable value="I start in edit mode" mode="edit"></rs-editable>
+          </div>
+          <p>Last commit: <output id="edit-last">none yet</output></p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-editable attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>value</code></th><td>text</td></tr>
+              <tr><th scope="row"><code>multiline</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>mode</code></th><td><code>view</code> (default) | <code>edit</code></td></tr>
+              <tr><th scope="row"><code>remember</code></th><td>boolean, needs <code>id</code>; saves to localStorage <code>rs:editable:&lt;id&gt;</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-editable events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-edit-start</code></th><td>no detail</td></tr>
+              <tr><th scope="row"><code>rs-edit-commit</code></th><td><code>detail: { value }</code></td></tr>
+              <tr><th scope="row"><code>rs-edit-cancel</code></th><td>no detail</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-editable value="Click the button to edit me"&gt;&lt;/rs-editable&gt;
+&lt;rs-editable id="demo-note" value="This note has several lines." multiline remember&gt;&lt;/rs-editable&gt;
+&lt;rs-editable value="I start in edit mode" mode="edit"&gt;&lt;/rs-editable&gt;</code></pre>
+          <p><a href="components/rs-editable.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-media-player</h2>
+          <p>Audio and video player with custom retro controls.</p>
+          <p>Demo media is not added yet; the player shows its error state until the files are in assets/.</p>
+          <div class="demo-stack">
+            <rs-media-player src="assets/audio/clip.ogg" type="audio"></rs-media-player>
+            <rs-media-player src="assets/video/clip.webm" type="video" loop muted></rs-media-player>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-media-player attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>src</code></th><td>URL</td></tr>
+              <tr><th scope="row"><code>type</code></th><td><code>audio</code> | <code>video</code> (default: guessed from extension)</td></tr>
+              <tr><th scope="row"><code>poster</code></th><td>URL for video</td></tr>
+              <tr><th scope="row"><code>loop / muted</code></th><td>booleans</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-media-player events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-play</code></th><td>no detail</td></tr>
+              <tr><th scope="row"><code>rs-pause</code></th><td>no detail</td></tr>
+              <tr><th scope="row"><code>rs-ended</code></th><td>no detail</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-media-player src="assets/audio/clip.ogg" type="audio"&gt;&lt;/rs-media-player&gt;
+&lt;rs-media-player src="assets/video/clip.webm" type="video" loop muted&gt;&lt;/rs-media-player&gt;</code></pre>
+          <p><a href="components/rs-media-player.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-location-card</h2>
+          <p>'You are here' card with an animated pin and a fallback. It asks for your position only after you press its button. Browsers may refuse on <code>file://</code>; the hosted (HTTPS) version works.</p>
+          <div class="demo-row">
+            <rs-location-card></rs-location-card>
+            <rs-location-card high-accuracy fallback="Bucharest, Romania"></rs-location-card>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-location-card attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>auto</code></th><td>boolean; ask for position on load (default false: waits for a button press)</td></tr>
+              <tr><th scope="row"><code>high-accuracy</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>fallback</code></th><td>text shown when position is unavailable</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-location-card events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-location</code></th><td><code>detail: { lat, lon, accuracy }</code></td></tr>
+              <tr><th scope="row"><code>rs-location-error</code></th><td><code>detail: { code, message }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-location-card&gt;&lt;/rs-location-card&gt;
+&lt;rs-location-card high-accuracy fallback="Bucharest, Romania"&gt;&lt;/rs-location-card&gt;
+
+&lt;!-- asks for the position as soon as the page loads --&gt;
+&lt;rs-location-card auto&gt;&lt;/rs-location-card&gt;</code></pre>
+          <p><a href="components/rs-location-card.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/usage" data-title="Usage - RetroStack">
@@ -641,29 +970,29 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 9 built components</td><td>Partly</td></tr>
-              <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td>rs-window</td><td>Partly</td></tr>
+              <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 18 built components</td><td>Partly</td></tr>
+              <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td>rs-chart-canvas, rs-chart-worker</td><td>Built</td></tr>
+              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td>rs-sortable, rs-window</td><td>Built</td></tr>
               <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td>rs-theme-switch, rs-window</td><td>Built</td></tr>
               <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td>rs-input, rs-slider</td><td>Built</td></tr>
-              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td>rs-editable</td><td>Built</td></tr>
               <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td>rs-router</td><td>Built</td></tr>
-              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td>rs-switch, rs-theme-switch</td><td>Partly</td></tr>
-              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td>rs-media-player (no media files yet)</td><td>Partly</td></tr>
+              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td>rs-switch, rs-theme-switch, rs-sortable, rs-editable</td><td>Partly</td></tr>
+              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td>rs-icon-button, rs-progress-ring</td><td>Built</td></tr>
               <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td>rs-icon</td><td>Partly</td></tr>
-              <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td>rs-icon-button</td><td>Built</td></tr>
-              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td>rs-icon-button, rs-switch</td><td>Built</td></tr>
-              <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td>rs-icon-button, rs-gauge</td><td>Built</td></tr>
+              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td>rs-icon-button, rs-switch, rs-gauge, rs-location-card</td><td>Built</td></tr>
+              <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td>rs-location-card</td><td>Built</td></tr>
+              <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td>rs-chart-worker</td><td>Built</td></tr>
+              <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td>rs-live-feed</td><td>Built</td></tr>
               <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td>rs-icon-button</td><td>Built</td></tr>
-              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td>rs-icon-button, rs-gauge</td><td>Built</td></tr>
               <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td>rs-button</td><td>Partly</td></tr>
-              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td>rs-gauge</td><td>Built</td></tr>
               <tr><th scope="row">fetch + JSON</th><td>rs-table, rs-terminal</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 9 built components</td><td>Partly</td></tr>
+              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td>rs-live-feed</td><td>Partly</td></tr>
+              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 18 built components</td><td>Partly</td></tr>
             </tbody>
           </table>
         </div>
@@ -691,6 +1020,35 @@
         win.minimized = false;
         win.maximized = false;
       });
+    });
+
+    // One slider sets the value of the demo ring and the demo gauge
+    const demoRing = document.getElementById("demo-ring");
+    const demoGauge = document.getElementById("demo-gauge");
+    document.getElementById("demo-ring-slider").addEventListener("rs-input", (event) => {
+      demoRing.setAttribute("value", event.detail.value);
+      demoGauge.setAttribute("value", event.detail.value);
+    });
+
+    // The manual chart only moves when we push a value into it
+    const manualChart = document.getElementById("demo-manual-chart");
+    document.getElementById("btn-add-point").addEventListener("click", () => {
+      manualChart.push(Math.random() * 100);
+    });
+
+    // Show how long the worker needed, as reported by rs-chart-ready
+    document.getElementById("demo-worker").addEventListener("rs-chart-ready", (event) => {
+      document.getElementById("worker-ms").textContent = Math.round(event.detail.ms) + " ms";
+    });
+
+    // Show the last sort and the last committed edit as plain text (item and lists are elements)
+    document.addEventListener("rs-sort", (event) => {
+      const detail = event.detail;
+      document.getElementById("sort-last").textContent =
+        detail.item.dataset.id + " moved from " + detail.fromList.id + " to " + detail.toList.id;
+    });
+    document.addEventListener("rs-edit-commit", (event) => {
+      document.getElementById("edit-last").textContent = event.detail.value;
     });
 
     // The form demo must not reload the page

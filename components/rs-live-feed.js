@@ -14,6 +14,7 @@
     open: "Connected",
     error: "Error: connection lost",
     closed: "Closed",
+    paused: "Paused",
   };
 
   const CSS = `
@@ -71,11 +72,11 @@ rs-live-feed .rs-live-feed__item {
   display: flex;
   gap: var(--rs-space-2);
   padding: var(--rs-space-1) 0;
-  box-shadow: inset 0 -1px 0 var(--rs-line);
+  border-bottom: var(--rs-border-width) solid var(--rs-line);
   font-size: var(--rs-text-sm);
 }
 rs-live-feed .rs-live-feed__item:last-child {
-  box-shadow: none;
+  border-bottom: 0;
 }
 rs-live-feed .rs-live-feed__time {
   flex: none;
@@ -129,7 +130,9 @@ rs-live-feed .rs-live-feed__empty {
     attributeChangedCallback(name) {
       if (!this._built) return;
       if (name === "max") this._trim();
-      else if (this.isConnected && !this._paused) this._connect();
+      // The interval only matters to the simulation; a real stream keeps running
+      const restarts = name === "src" || (name === "interval" && !this.src);
+      if (restarts && this.isConnected && !this._paused) this._connect();
     }
 
     get src() { return this.getAttribute("src") || ""; }
@@ -149,7 +152,7 @@ rs-live-feed .rs-live-feed__empty {
       const raw = this.getAttribute(name);
       if (raw === null) return fallback;
       const number = parseInt(raw, 10);
-      if (Number.isNaN(number) || number < 1) {
+      if (!Number.isFinite(number) || number < 1) {
         this._warnOnce(`${name} "${raw}" must be a whole number of at least 1, using ${fallback}`);
         return fallback;
       }
@@ -186,6 +189,8 @@ rs-live-feed .rs-live-feed__empty {
     // Starts the stream or the simulation, closing the old one first
     _connect() {
       this._disconnect();
+      // Forget the old state, so the next _setState("open") updates the text and fires the event
+      this._state = "";
       this._showStatus("Connecting...", false);
 
       if (this.src && typeof EventSource === "undefined") {
@@ -221,8 +226,7 @@ rs-live-feed .rs-live-feed__empty {
       this._button.textContent = this._paused ? "Resume" : "Pause";
       if (this._paused) {
         this._disconnect();
-        this._setState("closed");
-        this._showStatus("Paused", false);
+        this._setState("closed", "paused");
       } else {
         this._connect();
       }
@@ -265,10 +269,10 @@ rs-live-feed .rs-live-feed__empty {
     }
 
     // Tells the page only when the state really changes
-    _setState(state) {
+    _setState(state, textKey = state) {
       if (state === this._state) return;
       this._state = state;
-      this._showStatus(STATUS_TEXT[state], state === "error");
+      this._showStatus(STATUS_TEXT[textKey], state === "error");
       this.dispatchEvent(new CustomEvent("rs-feed-status", {
         bubbles: true,
         composed: true,

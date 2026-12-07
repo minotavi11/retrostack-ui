@@ -144,7 +144,7 @@ rs-chart-canvas .rs-chart-canvas__note {
       const raw = this.getAttribute(name);
       if (raw === null) return fallback;
       const number = parseInt(raw, 10);
-      if (Number.isNaN(number) || number < minimum) {
+      if (!Number.isFinite(number) || number < minimum) {
         this._warnOnce(`${name} "${raw}" must be a whole number of at least ${minimum}, using ${fallback}`);
         return fallback;
       }
@@ -205,9 +205,11 @@ rs-chart-canvas .rs-chart-canvas__note {
       const title = this.getAttribute("title");
       if (!title) this._warnOnce("the title attribute is required");
       this._note.textContent = title ? "" : "Title missing";
+      // Name first, filter second, so each value keeps its own series letter
       const latest = this._series
-        .filter((points) => points.length > 0)
-        .map((points, index) => `${SERIES[index].name} ${Math.round(points[points.length - 1])}`);
+        .map((points, index) => ({ name: SERIES[index].name, points }))
+        .filter((series) => series.points.length > 0)
+        .map((series) => `${series.name} ${Math.round(series.points[series.points.length - 1])}`);
       const text = latest.length > 0 ? "latest values " + latest.join(", ") : "no data";
       this._canvas.setAttribute("aria-label", (title || "Title missing") + ", " + text);
     }

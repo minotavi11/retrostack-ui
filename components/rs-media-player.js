@@ -1,0 +1,426 @@
+// rs-media-player — Audio and video player with retro controls (tech doc §7.5.5)
+// Requires: nothing
+// Covers: Audio and video
+
+// How it works: the component builds a native <audio> or <video> (never with "controls", never
+// with "autoplay") and draws its own controls: play/pause, a seek range bound to currentTime,
+// a time readout, volume, mute and fullscreen (video only). The media events timeupdate,
+// loadedmetadata, volumechange, ended and error keep the controls in step. If the file cannot be
+// played an error message replaces the picture and the controls are disabled.
+
+(() => {
+  if (customElements.get("rs-media-player")) return;
+
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  const SEEK_STEP_SECONDS = 5;
+  // Everything else is treated as video, because a <video> element also plays sound
+  const AUDIO_EXTENSIONS = ["mp3", "oga", "ogg", "wav", "m4a", "aac", "flac", "opus", "weba"];
+  const GLYPHS = {
+    play: "M4 2h2v12H4zM6 3h2v10H6zM8 5h2v6H8zM10 6h2v4h-2z",
+    pause: "M4 3h3v10H4zM9 3h3v10H9z",
+    volume: "M2 6h3l3-3v10l-3-3H2zM10 6h2v4h-2zM13 4h2v8h-2z",
+    mute: "M2 6h3l3-3v10l-3-3H2zM10 6h2v2h-2zM14 6h2v2h-2zM12 8h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2z",
+    fullscreen: "M2 2h12v12H2zM4 6v6h8V6z",
+  };
+
+  const formatTime = (seconds) => {
+    if (!Number.isFinite(seconds)) return "--:--";
+    const whole = Math.floor(seconds);
+    return String(Math.floor(whole / 60)).padStart(2, "0") + ":" + String(whole % 60).padStart(2, "0");
+  };
+
+  const pathOf = (url) => url.split(/[?#]/)[0];
+
+  const make = (tag, className, attributes = {}) => {
+    const element = document.createElement(tag);
+    element.className = className;
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    return element;
+  };
+
+  const CSS = `
+rs-media-player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rs-space-2);
+  padding: var(--rs-space-2);
+  margin: 0 var(--rs-border-width) var(--rs-border-width) 0;
+  background: var(--rs-surface);
+  color: var(--rs-fg);
+  box-shadow: var(--rs-frame-window);
+}
+rs-media-player [hidden] {
+  display: none !important;
+}
+rs-media-player .rs-media-player__screen {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--rs-control-h) * 3);
+  padding: var(--rs-space-2);
+  background: var(--rs-surface-alt);
+  box-shadow: var(--rs-frame-inset);
+  font-size: var(--rs-text-sm);
+  text-align: center;
+}
+rs-media-player .rs-media-player__screen--error {
+  color: var(--rs-danger);
+}
+rs-media-player .rs-media-player__video {
+  width: 100%;
+}
+rs-media-player .rs-media-player__row {
+  display: flex;
+  align-items: center;
+  gap: var(--rs-space-2);
+}
+rs-media-player .rs-media-player__time {
+  font-family: var(--rs-font-mono);
+  font-size: var(--rs-text-sm);
+  white-space: nowrap;
+}
+rs-media-player .rs-media-player__range {
+  flex: 1;
+  min-width: 0;
+  height: var(--rs-control-h);
+  margin: 0;
+  accent-color: var(--rs-accent);
+  cursor: pointer;
+}
+rs-media-player .rs-media-player__volume {
+  flex: none;
+  width: calc(var(--rs-control-h) * 2);
+  margin-right: auto;
+}
+rs-media-player .rs-media-player__button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--rs-control-h);
+  height: var(--rs-control-h);
+  padding: 0;
+  margin: var(--rs-frame-outset);
+  border: 0;
+  border-radius: var(--rs-radius);
+  background: var(--rs-surface);
+  color: var(--rs-fg);
+  box-shadow: var(--rs-frame-raised);
+  cursor: pointer;
+}
+rs-media-player .rs-media-player__button:active:enabled {
+  background: var(--rs-surface-active);
+  color: var(--rs-on-surface-active);
+  box-shadow: var(--rs-frame-pressed);
+}
+rs-media-player .rs-media-player__range:focus-visible,
+rs-media-player .rs-media-player__button:focus-visible {
+  outline: var(--rs-focus-outline);
+  outline-offset: var(--rs-focus-offset);
+}
+rs-media-player .rs-media-player__button:disabled {
+  color: var(--rs-fg-disabled);
+  box-shadow: var(--rs-frame-flat);
+  cursor: not-allowed;
+}
+rs-media-player .rs-media-player__button svg {
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+`;
+
+  class RsMediaPlayer extends HTMLElement {
+    static observedAttributes = ["src", "type", "poster", "loop", "muted"];
+
+    constructor() {
+      super();
+      this._built = false;
+      this._media = null;
+      this._tracks = [];
+      this._failed = false;
+      this._stale = false;
+      this._warned = new Set();
+      this._onFullscreenChange = () => this._updateFullscreenLabel();
+      // Media events are added on every connect and removed on every disconnect
+      this._mediaHandlers = {
+        play: () => this._onPlayState("rs-play"),
+        pause: () => this._onPlayState("rs-pause"),
+        ended: () => this._emit("rs-ended"),
+        timeupdate: () => this._updateTime(),
+        loadedmetadata: () => this._updateTime(),
+        volumechange: () => this._updateVolume(),
+        // A caption file (<track>) that fails to load does not stop the media
+        error: (event) => {
+          if (event.target.tagName !== "TRACK") this._fail("this file cannot be played.");
+        },
+      };
+    }
+
+    connectedCallback() {
+      if (!document.getElementById("rs-media-player-style")) {
+        const style = document.createElement("style");
+        style.id = "rs-media-player-style";
+        style.textContent = CSS;
+        document.head.appendChild(style);
+      }
+
+      document.addEventListener("fullscreenchange", this._onFullscreenChange);
+      if (this._built) {
+        // An attribute may have changed while the player was detached
+        if (this._stale) this._setUpMedia();
+        else this._listenToMedia(true);
+        this._updateAll();
+        return;
+      }
+      this._built = true;
+      if (!this.hasAttribute("role")) this.setAttribute("role", "group");
+      this._ownLabel = this.hasAttribute("aria-label");
+      // <track> children (captions) are kept, then moved into the native element
+      this._tracks = Array.from(this.querySelectorAll(":scope > track"));
+
+      this._screen = make("div", "rs-media-player__screen");
+      this._status = make("span", "rs-media-player__status", { role: "status" });
+      this._screen.append(this._status);
+      this._seek = make("input", "rs-media-player__range", {
+        type: "range", min: "0", step: "any", "aria-label": "Seek",
+      });
+      this._seek.addEventListener("input", () => this._seekTo(Number(this._seek.value)));
+      // The seek range already tells the time to a screen reader
+      this._time = make("span", "rs-media-player__time", { "aria-hidden": "true" });
+      const seekRow = make("div", "rs-media-player__row");
+      seekRow.append(this._seek, this._time);
+
+      this._playButton = this._makeButton("rs-media-player__play");
+      this._playButton.addEventListener("click", () => this._togglePlay());
+      this._muteButton = this._makeButton("rs-media-player__mute");
+      this._muteButton.addEventListener("click", () => { this.muted = !this.muted; });
+      this._volume = make("input", "rs-media-player__range rs-media-player__volume", {
+        type: "range", min: "0", max: "1", step: "0.05", "aria-label": "Volume",
+      });
+      this._volume.addEventListener("input", () => {
+        this._media.volume = Number(this._volume.value);
+        // Moving the slider while muted is a wish to hear something
+        if (this.muted) this.muted = false;
+      });
+      this._fullscreenButton = this._makeButton("rs-media-player__fullscreen");
+      this._setGlyph(this._fullscreenButton, "fullscreen", "Fullscreen");
+      this._fullscreenButton.addEventListener("click", () => this._toggleFullscreen());
+      const buttonRow = make("div", "rs-media-player__row");
+      buttonRow.append(this._playButton, this._muteButton, this._volume, this._fullscreenButton);
+
+      this.append(this._screen, seekRow, buttonRow);
+      this.addEventListener("keydown", (event) => this._onKeydown(event));
+      this._setUpMedia();
+    }
+
+    attributeChangedCallback(name) {
+      if (!this._built) return;
+      if (name === "loop") this._media.loop = this.loop;
+      else if (name === "muted") this._media.muted = this.muted;
+      else if (name === "poster" && this._media.localName === "video") this._media.poster = this.poster;
+      else if (this.isConnected) this._setUpMedia();
+      else this._stale = true;
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+      if (!this._media) return;
+      this._media.pause();
+      this._listenToMedia(false);
+    }
+
+    get src() { return this.getAttribute("src") || ""; }
+    set src(value) { this.setAttribute("src", value); }
+    get poster() { return this.getAttribute("poster") || ""; }
+    set poster(value) { this.setAttribute("poster", value); }
+    get type() { return this._resolveType(); }
+    set type(value) { this.setAttribute("type", value); }
+    get loop() { return this.hasAttribute("loop"); }
+    set loop(value) { this.toggleAttribute("loop", Boolean(value)); }
+    get muted() { return this.hasAttribute("muted"); }
+    set muted(value) { this.toggleAttribute("muted", Boolean(value)); }
+
+    _makeButton(className) {
+      const button = make("button", "rs-media-player__button " + className, { type: "button" });
+      const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      svg.append(document.createElementNS(SVG_NAMESPACE, "path"));
+      button.append(svg);
+      return button;
+    }
+
+    _setGlyph(button, glyph, label) {
+      button.querySelector("path").setAttribute("d", GLYPHS[glyph]);
+      button.setAttribute("aria-label", label);
+    }
+
+    _warnOnce(key, message) {
+      if (this._warned.has(key)) return;
+      this._warned.add(key);
+      console.warn(message);
+    }
+
+    _emit(name) {
+      this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true }));
+    }
+
+    _resolveType() {
+      const type = this.getAttribute("type");
+      if (type === "audio" || type === "video") return type;
+      if (type !== null) this._warnOnce("type", 'rs-media-player: type must be "audio" or "video", guessing from the file name');
+      const extension = pathOf(this.src).split(".").pop().toLowerCase();
+      return AUDIO_EXTENSIONS.includes(extension) ? "audio" : "video";
+    }
+
+    // Builds a fresh native element; used at the start and when src, type or poster change
+    _setUpMedia() {
+      if (this._media) {
+        this._media.pause();
+        this._listenToMedia(false);
+        this._media.remove();
+      }
+      this._stale = false;
+      const type = this._resolveType();
+      const media = document.createElement(type);
+      if (!this._ownLabel) this.setAttribute("aria-label", type === "audio" ? "Audio player" : "Video player");
+      if (type === "video") {
+        media.className = "rs-media-player__video";
+        media.setAttribute("playsinline", "");
+      }
+      // "metadata" loads only the length, so nothing plays or downloads in full by itself
+      media.preload = "metadata";
+      media.loop = this.loop;
+      media.muted = this.muted;
+      if (type === "video" && this.poster) media.poster = this.poster;
+      if (this.src) media.src = this.src;
+      media.append(...this._tracks);
+      this._screen.prepend(media);
+      this._media = media;
+      this._listenToMedia(true);
+
+      this._failed = false;
+      this._screen.classList.remove("rs-media-player__screen--error");
+      this._fullscreenButton.hidden = type !== "video" || !this.requestFullscreen;
+      this._setControlsDisabled(false);
+      this._updateAll();
+      if (!this.src) {
+        this._warnOnce("src", "rs-media-player: the src attribute is required");
+        this._fail("no media file. The src attribute is missing.");
+      }
+    }
+
+    _listenToMedia(add) {
+      Object.entries(this._mediaHandlers).forEach(([name, handler]) => {
+        // The "error" of a <track> child does not bubble, so it is caught in the capture phase
+        if (add) this._media.addEventListener(name, handler, name === "error");
+        else this._media.removeEventListener(name, handler, name === "error");
+      });
+    }
+
+    _updateAll() {
+      this._updatePlayState();
+      this._updateVolume();
+      this._updateTime();
+    }
+
+    _onPlayState(eventName) {
+      this._updatePlayState();
+      this._emit(eventName);
+    }
+
+    _updatePlayState() {
+      const playing = !this._media.paused;
+      this._setGlyph(this._playButton, playing ? "pause" : "play", playing ? "Pause" : "Play");
+      if (this._failed) return;
+      // Audio has no picture, so its screen says which file it is and what it is doing
+      this._status.hidden = this.type !== "audio";
+      const name = pathOf(this.src).split("/").pop();
+      this._status.textContent = name + (playing ? ", playing" : ", paused");
+    }
+
+    _updateVolume() {
+      this._volume.value = String(this._media.volume);
+      const muted = this._media.muted;
+      this._setGlyph(this._muteButton, muted ? "mute" : "volume", muted ? "Unmute" : "Mute");
+    }
+
+    _updateTime() {
+      if (this._failed) return;
+      const current = this._media.currentTime;
+      const duration = this._media.duration;
+      this._seek.max = Number.isFinite(duration) ? String(duration) : "0";
+      this._seek.value = String(current);
+      this._seek.setAttribute("aria-valuetext", formatTime(current) + " of " + formatTime(duration));
+      this._time.textContent = formatTime(current) + " / " + formatTime(duration);
+    }
+
+    _setControlsDisabled(disabled) {
+      [this._playButton, this._muteButton, this._fullscreenButton, this._seek, this._volume]
+        .forEach((control) => { control.disabled = disabled; });
+    }
+
+    _fail(text) {
+      this._failed = true;
+      this._media.hidden = true;
+      this._screen.classList.add("rs-media-player__screen--error");
+      this._status.hidden = false;
+      this._status.textContent = "Error: " + text;
+      this._time.textContent = "--:-- / --:--";
+      this._seek.value = "0";
+      this._setControlsDisabled(true);
+    }
+
+    _togglePlay() {
+      if (this._failed) return;
+      if (!this._media.paused) {
+        this._media.pause();
+        return;
+      }
+      this._media.play().catch((error) => {
+        // Other rejections (a pause during loading) are not errors of the file
+        if (error.name === "NotSupportedError") this._fail("this file cannot be played.");
+      });
+    }
+
+    _seekTo(seconds) {
+      // Before the metadata is loaded there is nothing to seek in; put the range back
+      if (this._media.readyState === 0) {
+        this._seek.value = String(this._media.currentTime);
+        return;
+      }
+      const duration = Number.isFinite(this._media.duration) ? this._media.duration : seconds;
+      this._media.currentTime = Math.min(Math.max(seconds, 0), duration);
+    }
+
+    _toggleFullscreen() {
+      // The whole player goes fullscreen, so the custom controls stay visible
+      const result = document.fullscreenElement === this ? document.exitFullscreen() : this.requestFullscreen();
+      // Older browsers return nothing instead of a promise
+      if (result && result.catch) result.catch(() => this._warnOnce("fullscreen", "rs-media-player: fullscreen refused"));
+    }
+
+    _updateFullscreenLabel() {
+      const label = document.fullscreenElement === this ? "Exit fullscreen" : "Fullscreen";
+      this._fullscreenButton.setAttribute("aria-label", label);
+    }
+
+    _onKeydown(event) {
+      if (this._failed || event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      // Space on a button is already a click; arrows on the volume range already change the volume
+      if (key === " " && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        this._togglePlay();
+      } else if ((key === "arrowleft" || key === "arrowright") && event.target !== this._volume) {
+        event.preventDefault();
+        const direction = key === "arrowleft" ? -1 : 1;
+        this._seekTo(this._media.currentTime + direction * SEEK_STEP_SECONDS);
+      } else if (key === "m") {
+        this.muted = !this.muted;
+      }
+    }
+  }
+
+  customElements.define("rs-media-player", RsMediaPlayer);
+})();

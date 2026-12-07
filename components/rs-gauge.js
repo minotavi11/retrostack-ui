@@ -193,7 +193,7 @@ rs-gauge .rs-gauge__note {
       const raw = this.getAttribute(name);
       if (raw === null) return fallback;
       const number = parseFloat(raw);
-      if (Number.isNaN(number)) {
+      if (!Number.isFinite(number)) {
         this._warnOnce(`${name} "${raw}" is not a number, ignoring it`);
         return fallback;
       }
@@ -219,7 +219,7 @@ rs-gauge .rs-gauge__note {
         zones = null;
       }
       const valid = Array.isArray(zones) && zones.every((zone) => {
-        return zone !== null && typeof zone.to === "number" && ZONE_COLORS.includes(zone.color);
+        return zone !== null && Number.isFinite(zone.to) && ZONE_COLORS.includes(zone.color);
       });
       if (valid) return zones;
       this._warnOnce("zones must be JSON like [{\"to\":60,\"color\":\"success\"}] with color success, warning or danger");
@@ -260,7 +260,8 @@ rs-gauge .rs-gauge__note {
       this._svg.setAttribute("aria-valuemax", max);
       if (hasValue) this._svg.setAttribute("aria-valuenow", shown);
       else this._svg.removeAttribute("aria-valuenow");
-      this._readout.textContent = hasValue ? shown + (this.unit ? " " + this.unit : "") : "No data.";
+      // The needle stops at the ends, but the text tells the real value
+      this._readout.textContent = hasValue ? value + (this.unit ? " " + this.unit : "") : "No data.";
 
       if (!this.label) this._warnOnce("the label attribute is required");
       this._svg.setAttribute("aria-label", this.label || "Label missing");

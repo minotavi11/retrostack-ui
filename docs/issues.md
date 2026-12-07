@@ -214,19 +214,19 @@ Open `docs/design/preview.html` → **Button and icon button** section. Shows al
 
 **Checklist**
 
-- [ ] File is `components/rs-button.js`, IIFE, header comment, double-define guard
+- [x] File is `components/rs-button.js`, IIFE, header comment, double-define guard
 - [ ] Three variants render correctly: `default`, `primary`, `danger`
-- [ ] Click ripple: SVG circle at pointer position, animates `r` and `opacity`, removed on `animationend`
-- [ ] No ripple under `prefers-reduced-motion: reduce`
-- [ ] Pressed state uses `--rs-frame-pressed`
-- [ ] Primary and danger underline label on hover; default button does not change on hover
-- [ ] Disabled: flat frame, grey embossed text, no interaction
+- [x] Click ripple: SVG circle at pointer position, animates `r` and `opacity`, removed on `animationend`
+- [x] No ripple under `prefers-reduced-motion: reduce`
+- [x] Pressed state uses `--rs-frame-pressed`
+- [x] Primary and danger underline label on hover; default button does not change on hover
+- [x] Disabled: flat frame, grey embossed text, no interaction
 - [ ] Real `<button>` inside; keyboard Enter/Space activates; focus-visible shows dotted ring
-- [ ] `type` attribute forwarded to the inner button
-- [ ] No hex colours in the file; tokens only
+- [x] `type` attribute forwarded to the inner button
+- [x] No hex colours in the file; tokens only
 - [ ] Works from `file://` and HTTPS
 - [ ] Console clean in all states
-- [ ] Added to demo page with live example, attribute table, and copyable code
+- [x] Added to demo page with live example, attribute table, and copyable code
 - [ ] Owner can explain every line
 
 ---
@@ -284,20 +284,20 @@ Open `docs/design/preview.html` → **Button and icon button** section. Shows ic
 
 **Checklist**
 
-- [ ] File is `components/rs-icon-button.js`, IIFE, header, guard
-- [ ] Icon built with `createElementNS`, not from the sprite
-- [ ] `menu-close` morph uses SMIL `<animate>`
-- [ ] `play-pause` morph uses CSS transition on `transform`
-- [ ] `plus-minus` morph uses JS `requestAnimationFrame`
-- [ ] `aria-pressed` reflects `active` attribute
-- [ ] `rs-toggle` event fires with `{ active: boolean }`
+- [x] File is `components/rs-icon-button.js`, IIFE, header, guard
+- [x] Icon built with `createElementNS`, not from the sprite
+- [x] `menu-close` morph uses SMIL `<animate>`
+- [x] `play-pause` morph uses CSS transition on `transform`
+- [x] `plus-minus` morph uses JS `requestAnimationFrame`
+- [x] `aria-pressed` reflects `active` attribute
+- [x] `rs-toggle` event fires with `{ active: boolean }`
 - [ ] Space and Enter toggle the state
-- [ ] Reduced motion: end state shown immediately, no animation
+- [x] Reduced motion: end state shown immediately, no animation
 - [ ] All five button states render correctly (default, hover, pressed, focus, disabled)
-- [ ] Sizes 16, 24, 32 work
-- [ ] No hex colours; tokens only
+- [x] Sizes 16, 24, 32 work
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -356,20 +356,20 @@ Open `docs/design/preview.html` → **Switch, input and slider** section. Shows 
 
 **Checklist**
 
-- [ ] File is `components/rs-switch.js`, IIFE, header, guard
-- [ ] `role="switch"` with `aria-checked`; Space toggles, Enter does not
+- [x] File is `components/rs-switch.js`, IIFE, header, guard
+- [x] `role="switch"` with `aria-checked`; Space toggles, Enter does not
 - [ ] Knob is SVG `<rect>`, animated with CSS transform and duration/ease tokens
 - [ ] ON: accent fill, check icon, "ON" text. OFF: white track, "OFF" text
-- [ ] `rs-change` event fires with `{ checked: boolean }`
-- [ ] `remember` + `id` saves to `rs:switch:<id>` in localStorage (try/catch)
-- [ ] `remember` without `id` logs one `console.warn`, does not save
-- [ ] Hidden `<input type="checkbox">` for form participation
-- [ ] Disabled state: flat frame, grey embossed text, no hover/press
-- [ ] Hover state: knob background changes to `--rs-surface-hover`
-- [ ] Focus-visible: dotted ring on the track
-- [ ] No hex colours; tokens only
+- [x] `rs-change` event fires with `{ checked: boolean }`
+- [x] `remember` + `id` saves to `rs:switch:<id>` in localStorage (try/catch)
+- [x] `remember` without `id` logs one `console.warn`, does not save
+- [x] Hidden `<input type="checkbox">` for form participation
+- [x] Disabled state: flat frame, grey embossed text, no hover/press
+- [x] Hover state: knob background changes to `--rs-surface-hover`
+- [x] Focus-visible: dotted ring on the track
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -431,19 +431,19 @@ Open `docs/design/preview.html` → **Switch, input and slider** section → **I
 
 **Checklist**
 
-- [ ] File is `components/rs-input.js`, IIFE, header, guard
-- [ ] Real `<label for>` and `<input>` elements; `aria-describedby` links the message
-- [ ] Validation uses Constraint Validation API; message shown after blur, not while first typing
-- [ ] Invalid: `aria-invalid="true"`, danger outline, error icon, text message (never colour alone)
-- [ ] `rs-input` event fires on every keystroke; `rs-change` fires on commit with `{ value, valid }`
-- [ ] `inputmode` matches `type`
-- [ ] Hint text shown below input in muted colour
-- [ ] Placeholder shown in muted colour
+- [x] File is `components/rs-input.js`, IIFE, header, guard
+- [x] Real `<label for>` and `<input>` elements; `aria-describedby` links the message
+- [x] Validation uses Constraint Validation API; message shown after blur, not while first typing
+- [x] Invalid: `aria-invalid="true"`, danger outline, error icon, text message (never colour alone)
+- [x] `rs-input` event fires on every keystroke; `rs-change` fires on commit with `{ value, valid }`
+- [x] `inputmode` matches `type`
+- [x] Hint text shown below input in muted colour
+- [x] Placeholder shown in muted colour
 - [ ] All states render: default, hover, focus-visible, disabled, invalid
-- [ ] Field uses `--rs-frame-inset` and `--rs-surface-alt`
-- [ ] No hex colours; tokens only
+- [x] Field uses `--rs-frame-inset` and `--rs-surface-alt`
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -498,18 +498,18 @@ Open `docs/design/preview.html` → **Switch, input and slider** section → **S
 
 **Checklist**
 
-- [ ] File is `components/rs-slider.js`, IIFE, header, guard
-- [ ] Native `<input type="range">` styled with vendor pseudo-elements and frame tokens
-- [ ] `<output for="…">` readout updates live with optional `unit` suffix
+- [x] File is `components/rs-slider.js`, IIFE, header, guard
+- [x] Native `<input type="range">` styled with vendor pseudo-elements and frame tokens
+- [x] `<output for="…">` readout updates live with optional `unit` suffix
 - [ ] `<datalist>` tick marks appear when `step > 1`
-- [ ] Track fill uses `--rs-accent`; thumb uses `--rs-frame-raised`
-- [ ] Pressed state: thumb uses `--rs-frame-pressed`
-- [ ] `rs-input` fires while dragging; `rs-change` fires on release
+- [x] Track fill uses `--rs-accent`; thumb uses `--rs-frame-raised`
+- [x] Pressed state: thumb uses `--rs-frame-pressed`
+- [x] `rs-input` fires while dragging; `rs-change` fires on release
 - [ ] Keyboard: arrows, Home, End, PageUp, PageDown all work
-- [ ] Disabled: flat frame, grey fill, grey embossed text
-- [ ] No hex colours; tokens only
+- [x] Disabled: flat frame, grey fill, grey embossed text
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -585,23 +585,23 @@ Open `docs/design/preview.html` → **Window and navbar area** section. Shows an
 
 **Checklist**
 
-- [ ] File is `components/rs-window.js`, IIFE, header, guard
-- [ ] Drag uses Pointer Events with `setPointerCapture`, not HTML5 `draggable`
-- [ ] Keyboard: arrow keys move by 8px when title bar is focused
-- [ ] Clicking raises the window (z-index increments)
-- [ ] Position clamped so title bar never leaves viewport
-- [ ] Active: teal gradient title, raised buttons. Inactive: grey gradient, flat buttons, "(inactive)"
-- [ ] Minimize collapses to the title bar; maximize fills the viewport and restores the previous size; resize grip and Shift+arrows resize
-- [ ] `rs-window-focus`, `rs-window-minimize`, `rs-window-maximize`, `rs-window-resize`, `rs-window-close` (cancelable), `rs-window-move` events fire
-- [ ] `--rs-frame-window` (includes 2px shadow) used for the outer frame
-- [ ] Window buttons and resize grip draw their own inline SVG glyphs (only `rs-icon` owns the sprite, tech doc §3)
+- [x] File is `components/rs-window.js`, IIFE, header, guard
+- [x] Drag uses Pointer Events with `setPointerCapture`, not HTML5 `draggable`
+- [x] Keyboard: arrow keys move by 8px when title bar is focused
+- [x] Clicking raises the window (z-index increments)
+- [x] Position clamped so title bar never leaves viewport
+- [x] Active: teal gradient title, raised buttons. Inactive: grey gradient, flat buttons, "(inactive)"
+- [x] Minimize collapses to the title bar; maximize fills the viewport and restores the previous size; resize grip and Shift+arrows resize
+- [x] `rs-window-focus`, `rs-window-minimize`, `rs-window-maximize`, `rs-window-resize`, `rs-window-close` (cancelable), `rs-window-move` events fire
+- [x] `--rs-frame-window` (includes 2px shadow) used for the outer frame
+- [x] Window buttons and resize grip draw their own inline SVG glyphs (only `rs-icon` owns the sprite, tech doc §3)
+- [x] `disconnectedCallback` removes all listeners
+- [x] No hex colours; tokens only
+- [ ] Console clean; works from `file://` and HTTPS
+- [x] Added to demo page
+- [ ] Owner can explain every line
 
 **Size note:** `rs-window.js` is allowed to exceed 400 lines (tech doc §5.1): drag, resize, minimize, maximize and close states plus their CSS live in one file.
-- [ ] `disconnectedCallback` removes all listeners
-- [ ] No hex colours; tokens only
-- [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
-- [ ] Owner can explain every line
 
 ---
 
@@ -652,18 +652,18 @@ The router has no visible UI of its own; it manages visibility of child sections
 
 **Checklist**
 
-- [ ] File is `components/rs-router.js`, IIFE, header, guard
-- [ ] Hash-based paths only (`#/about`); never pushes a file path
-- [ ] `history.pushState` on navigation, `popstate` listener for back/forward
-- [ ] Only the matching `<section data-route>` is visible; rest have `hidden`
-- [ ] `rs-route-change` event fires on `window` with `{ path, params }`
-- [ ] Links with `data-link` are intercepted
-- [ ] Unknown path shows `[data-route="*"]`
-- [ ] Focus moves to route heading on change; `document.title` updated from `data-title`
+- [x] File is `components/rs-router.js`, IIFE, header, guard
+- [x] Hash-based paths only (`#/about`); never pushes a file path
+- [x] `history.pushState` on navigation, `popstate` listener for back/forward
+- [x] Only the matching `<section data-route>` is visible; rest have `hidden`
+- [x] `rs-route-change` event fires on `window` with `{ path, params }`
+- [x] Links with `data-link` are intercepted
+- [x] Unknown path shows `[data-route="*"]`
+- [x] Focus moves to route heading on change; `document.title` updated from `data-title`
 - [ ] Works from `file://` (hash paths do not throw)
-- [ ] `disconnectedCallback` removes popstate listener
+- [x] `disconnectedCallback` removes popstate listener
 - [ ] Console clean
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -714,16 +714,16 @@ The theme switch is a standard select or button group styled with the win98 fram
 
 **Checklist**
 
-- [ ] File is `components/rs-theme-switch.js`, IIFE, header, guard
-- [ ] Sets `data-theme` on the target element
-- [ ] Saves to and reads from `localStorage` key `rs:theme` (try/catch)
-- [ ] Falls back to first theme if saved name is not in list
-- [ ] Supports `?theme=name` URL parameter (query beats storage)
-- [ ] `rs-theme-change` event fires on `document` with `{ theme }`
-- [ ] Both `select` and `buttons` styles work
+- [x] File is `components/rs-theme-switch.js`, IIFE, header, guard
+- [x] Sets `data-theme` on the target element
+- [x] Saves to and reads from `localStorage` key `rs:theme` (try/catch)
+- [x] Falls back to first theme if saved name is not in list
+- [x] Supports `?theme=name` URL parameter (query beats storage)
+- [x] `rs-theme-change` event fires on `document` with `{ theme }`
+- [x] Both `select` and `buttons` styles work
 - [ ] With only "win98" in themes, the control is functional but changes nothing visible
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -769,17 +769,17 @@ Open `docs/design/preview.html` → **Icon sheet** section. All icons shown at 1
 
 **Checklist**
 
-- [ ] File is `components/rs-icon.js`, IIFE, header, guard
-- [ ] Sprite injected once as hidden `<svg>` block at `<body>` start
-- [ ] All 32 icons included in the sprite string
-- [ ] `<use href="#rs-i-name">` renders the icon
-- [ ] Sizes 16, 24, 32 work
-- [ ] With `label`: `role="img"` + `aria-label`. Without: `aria-hidden="true"`
-- [ ] Unknown name: visible placeholder square + one `console.warn`
-- [ ] `crispEdges`, `currentColor` only, no hex in the sprite
+- [x] File is `components/rs-icon.js`, IIFE, header, guard
+- [x] Sprite injected once as hidden `<svg>` block at `<body>` start
+- [x] All 32 icons included in the sprite string
+- [x] `<use href="#rs-i-name">` renders the icon
+- [x] Sizes 16, 24, 32 work
+- [x] With `label`: `role="img"` + `aria-label`. Without: `aria-hidden="true"`
+- [x] Unknown name: visible placeholder square + one `console.warn`
+- [x] `crispEdges`, `currentColor` only, no hex in the sprite
 - [ ] Works from `file://` (no external sprite reference)
 - [ ] Console clean
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -837,17 +837,17 @@ Open `docs/design/preview.html` → **Progress ring and gauge** section → **Ga
 
 **Checklist**
 
-- [ ] File is `components/rs-gauge.js`, IIFE, header, guard
-- [ ] Tick marks and zones built with `createElementNS`
-- [ ] Zones differ by colour AND dash pattern (solid, dashed, dotted)
-- [ ] LOW and HIGH labels at dial ends
-- [ ] Needle animated with CSS transform, duration-slow, ease tokens
-- [ ] Hub is a square, not a circle
-- [ ] `role="meter"` with `aria-valuenow/min/max`; text readout
+- [x] File is `components/rs-gauge.js`, IIFE, header, guard
+- [x] Tick marks and zones built with `createElementNS`
+- [x] Zones differ by colour AND dash pattern (solid, dashed, dotted)
+- [x] LOW and HIGH labels at dial ends
+- [x] Needle animated with CSS transform, duration-slow, ease tokens
+- [x] Hub is a square, not a circle
+- [x] `role="meter"` with `aria-valuenow/min/max`; text readout
 - [ ] Reads colours from tokens; redraws on `rs-theme-change`
-- [ ] No hex colours; tokens only
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -896,16 +896,16 @@ Open `docs/design/preview.html` → **Progress ring and gauge** section → **Pr
 
 **Checklist**
 
-- [ ] File is `components/rs-progress-ring.js`, IIFE, header, guard
-- [ ] 20 square segments built with `createElementNS`
-- [ ] Filled: solid `--rs-accent`. Empty: outline only `--rs-line`
-- [ ] No gradient, no blur, no shadow on the ring (flat fills only)
-- [ ] Centre text shows percentage when `show-value` is set
-- [ ] `role="progressbar"` with `aria-valuenow/min/max`
+- [x] File is `components/rs-progress-ring.js`, IIFE, header, guard
+- [x] 20 square segments built with `createElementNS`
+- [x] Filled: solid `--rs-accent`. Empty: outline only `--rs-line`
+- [x] No gradient, no blur, no shadow on the ring (flat fills only)
+- [x] Centre text shows percentage when `show-value` is set
+- [x] `role="progressbar"` with `aria-valuenow/min/max`
 - [ ] Value changes animate smoothly
-- [ ] No hex colours; tokens only
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -956,17 +956,17 @@ Open `docs/design/preview.html` → **Charts** section. Shows a live line chart 
 
 **Checklist**
 
-- [ ] File is `components/rs-chart-canvas.js`, IIFE, header, guard
-- [ ] Canvas drawing uses `beginPath`, `moveTo`, `lineTo`, `stroke`, `fillRect`, `fillText`, `clearRect`
-- [ ] Handles `devicePixelRatio`; redraws on resize via `ResizeObserver`
-- [ ] Colours from tokens; redraws on `rs-theme-change`
-- [ ] Series differ by line dash pattern AND marker shape (not colour alone)
-- [ ] `requestAnimationFrame` loop; pauses when hidden
-- [ ] `role="img"` with `aria-label` showing latest value
-- [ ] `disconnectedCallback` cancels rAF, removes observers
-- [ ] No hex colours; tokens only
+- [x] File is `components/rs-chart-canvas.js`, IIFE, header, guard
+- [x] Canvas drawing uses `beginPath`, `moveTo`, `lineTo`, `stroke`, `fillRect`, `fillText`, `clearRect`
+- [x] Handles `devicePixelRatio`; redraws on resize via `ResizeObserver`
+- [x] Colours from tokens; redraws on `rs-theme-change`
+- [x] Series differ by line dash pattern AND marker shape (not colour alone)
+- [x] `requestAnimationFrame` loop; pauses when hidden
+- [x] `role="img"` with `aria-label` showing latest value
+- [x] `disconnectedCallback` cancels rAF, removes observers
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -1018,17 +1018,17 @@ Open `docs/design/preview.html` → **Charts** section → **Worker chart** card
 
 **Checklist**
 
-- [ ] File is `components/rs-chart-worker.js`, IIFE, header, guard
-- [ ] Worker created from inline `Blob` + `URL.createObjectURL`
-- [ ] Worker generates data and aggregates min/avg/max per bucket
+- [x] File is `components/rs-chart-worker.js`, IIFE, header, guard
+- [x] Worker created from inline `Blob` + `URL.createObjectURL`
+- [x] Worker generates data and aggregates min/avg/max per bucket
 - [ ] Shows loading state while worker runs; UI stays responsive
-- [ ] `rs-chart-ready` fires with `{ ms }`
-- [ ] `disconnectedCallback` terminates worker and revokes Blob URL
-- [ ] Fallback: computes on main thread if `Worker` is unavailable, shows a note
-- [ ] Canvas drawing handles `devicePixelRatio` and redraws on theme change
-- [ ] No hex colours; tokens only
+- [x] `rs-chart-ready` fires with `{ ms }`
+- [x] `disconnectedCallback` terminates worker and revokes Blob URL
+- [x] Fallback: computes on main thread if `Worker` is unavailable, shows a note
+- [x] Canvas drawing handles `devicePixelRatio` and redraws on theme change
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -1079,18 +1079,18 @@ The live feed renders as an inset-framed list showing timestamped entries with a
 
 **Checklist**
 
-- [ ] File is `components/rs-live-feed.js`, IIFE, header, guard
-- [ ] With `src`: uses `EventSource`; without: simulated feed with `setInterval`
-- [ ] Both paths share one `handleMessage` function
-- [ ] Shows connection status text (open, error, closed)
-- [ ] `role="log"` with `aria-live="polite"`; newest first
-- [ ] Pause button stops/resumes the feed
-- [ ] `rs-feed-item` and `rs-feed-status` events fire correctly
-- [ ] `disconnectedCallback` closes EventSource and clears timer
+- [x] File is `components/rs-live-feed.js`, IIFE, header, guard
+- [x] With `src`: uses `EventSource`; without: simulated feed with `setInterval`
+- [x] Both paths share one `handleMessage` function
+- [x] Shows connection status text (open, error, closed)
+- [x] `role="log"` with `aria-live="polite"`; newest first
+- [x] Pause button stops/resumes the feed
+- [x] `rs-feed-item` and `rs-feed-status` events fire correctly
+- [x] `disconnectedCallback` closes EventSource and clears timer
 - [ ] `server/feed.js` sends `Access-Control-Allow-Origin: *`
-- [ ] No hex colours; tokens only
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` (simulated) and HTTPS
-- [ ] Added to demo page
+- [x] Added to demo page
 - [ ] Owner can explain every line
 
 ---
@@ -1169,6 +1169,8 @@ The sortable list renders as a column of raised-frame items with grip icons. Whi
 - [ ] Console clean; works from `file://` and HTTPS
 - [ ] Added to demo page
 - [ ] Owner can explain every line
+
+**Size note:** `rs-sortable.js` is allowed to exceed 400 lines (tech doc §5.1): mouse drag, keyboard pick-up and move, cross-list groups, storage and their CSS live in one file.
 
 ---
 
@@ -1294,6 +1296,8 @@ The media player renders as a window-framed box with a video/audio area and a co
 - [ ] Console clean; works from `file://` and HTTPS
 - [ ] Added to demo page
 - [ ] Owner can explain every line
+
+**Size note:** `rs-media-player.js` is allowed to exceed 400 lines (tech doc §5.1): audio and video, custom controls, keyboard, fullscreen and error states plus their CSS live in one file.
 
 ---
 
@@ -2225,7 +2229,7 @@ The demo site should look and feel like a win98 desktop: Teal background, Grey s
 - [ ] Each component has a live example, attribute table, copyable code, and source link
 - [ ] `rs-navbar` at top, `rs-router` manages sections, `rs-taskbar` at bottom
 - [ ] `rs-theme-switch` present on the intro page
-- [ ] Page is semantic HTML5; one `<h1>` per route
+- [x] Page is semantic HTML5; one `<h1>` per route
 - [ ] Works from `file://` and HTTPS (GitHub Pages)
 - [ ] Console clean
 - [ ] Fast initial load; no layout shift
