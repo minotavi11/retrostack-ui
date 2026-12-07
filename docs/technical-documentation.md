@@ -1260,6 +1260,8 @@ Audio and video player with custom retro controls.
 | `type` | `audio` \| `video` (default: guessed from extension) |
 | `poster` | URL for video |
 | `loop / muted` | booleans |
+| `picker` | boolean, default true (`"false"` hides it): folder button that opens a local audio or video file |
+| `resizable` | boolean, default true (`"false"` hides it): Win98 grip to resize the player |
 
 **Events** (all `CustomEvent`, bubbling, `detail` as shown)
 
@@ -1275,6 +1277,8 @@ Audio and video player with custom retro controls.
 - Controls: play/pause, seek (`input type=range` bound to `currentTime`), time readout, volume, mute, fullscreen (video, `requestFullscreen`).
 - Listens to `timeupdate`, `loadedmetadata`, `ended`, `error`; shows an error message if the file cannot play.
 - Keyboard: Space play/pause, arrows seek 5s, M mute. Never autoplays.
+- Folder button: a hidden `<input type="file" accept="audio/*,video/*">`; the picked file plays through `URL.createObjectURL` (never uploaded) and `type` follows the file.
+- Resize grip (bottom-right): pointer drag or arrow keys on the focused grip; the video scales to fit.
 - Uses media files we recorded ourselves, in `assets/` (see asset issue).
 
 #### 7.5.6 `rs-location-card` ★

@@ -7,6 +7,8 @@
 // a time readout, volume, mute and fullscreen (video only). The media events timeupdate,
 // loadedmetadata, volumechange, ended and error keep the controls in step. If the file cannot be
 // played an error message replaces the picture and the controls are disabled.
+// A folder button opens a file from the visitor's computer (it is only played, never uploaded),
+// and a grip in the bottom-right corner resizes the player by pointer or by arrow keys.
 
 (() => {
   if (customElements.get("rs-media-player")) return;
@@ -21,7 +23,14 @@
     volume: "M2 6h3l3-3v10l-3-3H2zM10 6h2v4h-2zM13 4h2v8h-2z",
     mute: "M2 6h3l3-3v10l-3-3H2zM10 6h2v2h-2zM14 6h2v2h-2zM12 8h2v2h-2zM10 10h2v2h-2zM14 10h2v2h-2z",
     fullscreen: "M2 2h12v12H2zM4 6v6h8V6z",
+    // Same shapes as the folder icon in rs-icon and the grip in rs-window (copied: components never load each other)
+    folder: "M1 3h5l2 2h7v9H1zM3 7v5h10V7z",
+    grip: "M4 3h3v3H4zM9 3h3v3H9zM4 7h3v3H4zM9 7h3v3H9zM4 11h3v3H4zM9 11h3v3H9z",
   };
+  const KEY_STEP = 8;
+  const KEY_STEP_SHIFT = 32;
+  // Arrow key to [width change, height change] of the grip
+  const KEY_DIRECTIONS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds)) return "--:--";
@@ -41,8 +50,17 @@
     return element;
   };
 
+  const makeSvg = () => {
+    const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(document.createElementNS(SVG_NAMESPACE, "path"));
+    return svg;
+  };
+
   const CSS = `
 rs-media-player {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--rs-space-2);
@@ -58,8 +76,13 @@ rs-media-player [hidden] {
 rs-media-player .rs-media-player__screen {
   position: relative;
   display: grid;
+  /* One cell that may shrink below its content, so a resized player squeezes the picture */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  flex: 1 1 auto;
   min-height: calc(var(--rs-control-h) * 3);
+  /* A very short player crops the bars instead of letting them spill out */
+  overflow: hidden;
   padding: var(--rs-space-2);
   background: var(--rs-surface-alt);
   box-shadow: var(--rs-frame-inset);
@@ -73,10 +96,14 @@ rs-media-player .rs-media-player__bars {
   display: flex;
   align-items: flex-end;
   gap: var(--rs-space-1);
+  /* Fills the screen width, so the bars shrink with a narrow player instead of spilling out */
+  width: 100%;
+  justify-content: center;
   height: calc(var(--rs-space-2) * 10);
 }
 rs-media-player .rs-media-player__bar {
-  width: var(--rs-space-4);
+  flex: 0 1 var(--rs-space-4);
+  min-width: var(--rs-border-width);
   height: calc(var(--rs-space-2) * var(--rs-eq-rest));
   background: repeating-linear-gradient(to top, var(--rs-fg) 0 calc(var(--rs-space-2) - var(--rs-border-width)), transparent 0 var(--rs-space-2));
   animation: rs-media-player-eq var(--rs-eq-speed) steps(1, end) infinite paused;
@@ -98,11 +125,16 @@ rs-media-player .rs-media-player__status--hidden {
 }
 rs-media-player .rs-media-player__video {
   width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 rs-media-player .rs-media-player__row {
   display: flex;
   align-items: center;
   gap: var(--rs-space-2);
+}
+rs-media-player .rs-media-player__row--grip {
+  padding-right: var(--rs-space-4);
 }
 rs-media-player .rs-media-player__time {
   font-family: var(--rs-font-mono);
@@ -143,6 +175,7 @@ rs-media-player .rs-media-player__button:active:enabled {
   box-shadow: var(--rs-frame-pressed);
 }
 rs-media-player .rs-media-player__range:focus-visible,
+rs-media-player .rs-media-player__grip:focus-visible,
 rs-media-player .rs-media-player__button:focus-visible {
   outline: var(--rs-focus-outline);
   outline-offset: var(--rs-focus-offset);
@@ -152,16 +185,28 @@ rs-media-player .rs-media-player__button:disabled {
   box-shadow: var(--rs-frame-flat);
   cursor: not-allowed;
 }
-rs-media-player .rs-media-player__button svg {
+rs-media-player .rs-media-player__button svg,
+rs-media-player .rs-media-player__grip svg {
   width: var(--rs-space-4);
   height: var(--rs-space-4);
   fill: currentColor;
+  fill-rule: evenodd;
   shape-rendering: crispEdges;
+}
+rs-media-player .rs-media-player__grip {
+  position: absolute;
+  right: var(--rs-border-width);
+  bottom: var(--rs-border-width);
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
+  color: var(--rs-fg-muted);
+  cursor: nwse-resize;
+  touch-action: none;
 }
 `;
 
   class RsMediaPlayer extends HTMLElement {
-    static observedAttributes = ["src", "type", "poster", "loop", "muted"];
+    static observedAttributes = ["src", "type", "poster", "loop", "muted", "picker", "resizable"];
 
     constructor() {
       super();
@@ -171,7 +216,15 @@ rs-media-player .rs-media-player__button svg {
       this._failed = false;
       this._stale = false;
       this._warned = new Set();
-      this._onFullscreenChange = () => this._updateFullscreenLabel();
+      // Object URL made for a picked file (kept to revoke it later) and the file's name
+      this._objectUrl = "";
+      this._fileName = "";
+      // The running grip drag: { pointerId, startX, startY, rect } or null
+      this._resize = null;
+      this._onFullscreenChange = () => {
+        this._updateFullscreenLabel();
+        this._updateGrip();
+      };
       // Media events are added on every connect and removed on every disconnect
       this._mediaHandlers = {
         play: () => this._onPlayState("rs-play"),
@@ -237,16 +290,38 @@ rs-media-player .rs-media-player__button svg {
       this._fullscreenButton = this._makeButton("rs-media-player__fullscreen");
       this._setGlyph(this._fullscreenButton, "fullscreen", "Fullscreen");
       this._fullscreenButton.addEventListener("click", () => this._toggleFullscreen());
-      const buttonRow = make("div", "rs-media-player__row");
-      buttonRow.append(this._playButton, this._muteButton, this._volume, this._fullscreenButton);
+      this._pickButton = this._makeButton("rs-media-player__picker");
+      this._setGlyph(this._pickButton, "folder", "Open file");
+      this._pickButton.addEventListener("click", () => this._input.click());
+      // Hidden file input, opened by the folder button
+      this._input = make("input", "rs-media-player__input", { type: "file", accept: "audio/*,video/*", hidden: "" });
+      this._input.addEventListener("change", () => this._onFilePicked());
+      this._buttonRow = make("div", "rs-media-player__row");
+      this._buttonRow.append(this._playButton, this._muteButton, this._volume, this._pickButton, this._fullscreenButton);
 
-      this.append(this._screen, seekRow, buttonRow);
+      this._grip = make("span", "rs-media-player__grip", { tabindex: "0", "aria-label": "Resize player" });
+      const gripSvg = makeSvg();
+      gripSvg.querySelector("path").setAttribute("d", GLYPHS.grip);
+      this._grip.append(gripSvg);
+      this._grip.addEventListener("pointerdown", (event) => this._startResize(event));
+      this._grip.addEventListener("pointermove", (event) => this._onResizeMove(event));
+      // pointerup and pointercancel both end in lostpointercapture
+      this._grip.addEventListener("lostpointercapture", (event) => this._endResize(event));
+      this._grip.addEventListener("keydown", (event) => this._onGripKey(event));
+
+      this.append(this._screen, seekRow, this._buttonRow, this._input, this._grip);
+      this._updatePicker();
+      this._updateGrip();
       this.addEventListener("keydown", (event) => this._onKeydown(event));
       this._setUpMedia();
     }
 
     attributeChangedCallback(name) {
       if (!this._built) return;
+      if (name === "picker") return this._updatePicker();
+      if (name === "resizable") return this._updateGrip();
+      // A src that is not our picked file means the file is no longer needed
+      if (name === "src") this._releaseFile();
       if (name === "loop") this._media.loop = this.loop;
       else if (name === "muted") this._media.muted = this.muted;
       else if (name === "poster" && this._media.localName === "video") this._media.poster = this.poster;
@@ -256,6 +331,8 @@ rs-media-player .rs-media-player__button svg {
 
     disconnectedCallback() {
       document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+      // The object URL stays alive here: a DOM move disconnects and reconnects, and the player must still work
+      this._resize = null;
       if (!this._media) return;
       this._media.pause();
       this._listenToMedia(false);
@@ -271,14 +348,15 @@ rs-media-player .rs-media-player__button svg {
     set loop(value) { this.toggleAttribute("loop", Boolean(value)); }
     get muted() { return this.hasAttribute("muted"); }
     set muted(value) { this.toggleAttribute("muted", Boolean(value)); }
+    // Only the text "false" turns these two off
+    get picker() { return this.getAttribute("picker") !== "false"; }
+    set picker(value) { this.setAttribute("picker", String(Boolean(value))); }
+    get resizable() { return this.getAttribute("resizable") !== "false"; }
+    set resizable(value) { this.setAttribute("resizable", String(Boolean(value))); }
 
     _makeButton(className) {
       const button = make("button", "rs-media-player__button " + className, { type: "button" });
-      const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-      svg.setAttribute("viewBox", "0 0 16 16");
-      svg.setAttribute("aria-hidden", "true");
-      svg.append(document.createElementNS(SVG_NAMESPACE, "path"));
-      button.append(svg);
+      button.append(makeSvg());
       return button;
     }
 
@@ -372,7 +450,8 @@ rs-media-player .rs-media-player__button svg {
       // The file name and state stay in the status text for screen readers only
       this._status.hidden = !audio;
       this._status.classList.add("rs-media-player__status--hidden");
-      const name = pathOf(this.src).split("/").pop();
+      // A picked file shows its own name, not the blob URL
+      const name = this._fileName || pathOf(this.src).split("/").pop();
       this._status.textContent = name + (playing ? ", playing" : ", paused");
     }
 
@@ -454,13 +533,96 @@ rs-media-player .rs-media-player__button svg {
       if (result && result.catch) result.catch(() => this._warnOnce("fullscreen", "rs-media-player: fullscreen refused"));
     }
 
+    _updatePicker() {
+      this._pickButton.hidden = !this.picker;
+    }
+
+    // The grip is hidden when switched off and in fullscreen; the button row then needs no room for it
+    _updateGrip() {
+      this._grip.hidden = !this.resizable || document.fullscreenElement === this;
+      this._buttonRow.classList.toggle("rs-media-player__row--grip", !this._grip.hidden);
+    }
+
+    // The file stays on this computer: it is only played through an object URL, never uploaded
+    _onFilePicked() {
+      const file = this._input.files[0];
+      // Empty the input so the same file can be picked again
+      this._input.value = "";
+      if (!file) return;
+      const kind = file.type.split("/")[0];
+      if (kind !== "audio" && kind !== "video") {
+        this._warnOnce("picker", "rs-media-player: the picked file is not audio or video");
+        return;
+      }
+      const oldUrl = this._objectUrl;
+      this._objectUrl = URL.createObjectURL(file);
+      this._fileName = file.name;
+      this.setAttribute("type", kind);
+      // Changing src rebuilds the media; it does not play by itself
+      this.setAttribute("src", this._objectUrl);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+    }
+
+    // Called when src changed: frees the picked file's URL unless src still points at it
+    _releaseFile() {
+      if (!this._objectUrl || this.src === this._objectUrl) return;
+      URL.revokeObjectURL(this._objectUrl);
+      this._objectUrl = "";
+      this._fileName = "";
+    }
+
+    // Clamps to a minimum (room for the controls plus a small screen) and to the viewport
+    _resizeTo(width, height) {
+      const rect = this.getBoundingClientRect();
+      const screenMin = parseFloat(getComputedStyle(this._screen).minHeight);
+      const chrome = rect.height - this._screen.getBoundingClientRect().height;
+      const minWidth = parseFloat(getComputedStyle(this).getPropertyValue("--rs-space-4")) * 16;
+      const maxWidth = document.documentElement.clientWidth - rect.left;
+      const maxHeight = document.documentElement.clientHeight - rect.top;
+      // The minimum wins over the viewport limit, so a player low on the page never collapses
+      this.style.width = Math.max(Math.min(width, maxWidth), minWidth) + "px";
+      this.style.height = Math.max(Math.min(height, maxHeight), chrome + screenMin) + "px";
+    }
+
+    _startResize(event) {
+      // Mouse: left button only. Ignore a second pointer while a drag runs
+      if (event.button !== 0 || this._resize) return;
+      this._resize = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        rect: this.getBoundingClientRect(),
+      };
+      this._grip.setPointerCapture(event.pointerId);
+    }
+
+    _onResizeMove(event) {
+      const drag = this._resize;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      this._resizeTo(drag.rect.width + event.clientX - drag.startX, drag.rect.height + event.clientY - drag.startY);
+    }
+
+    _endResize(event) {
+      if (this._resize && event.pointerId === this._resize.pointerId) this._resize = null;
+    }
+
+    _onGripKey(event) {
+      const direction = KEY_DIRECTIONS[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const step = event.shiftKey ? KEY_STEP_SHIFT : KEY_STEP;
+      const rect = this.getBoundingClientRect();
+      this._resizeTo(rect.width + direction[0] * step, rect.height + direction[1] * step);
+    }
+
     _updateFullscreenLabel() {
       const label = document.fullscreenElement === this ? "Exit fullscreen" : "Fullscreen";
       this._fullscreenButton.setAttribute("aria-label", label);
     }
 
     _onKeydown(event) {
-      if (this._failed || event.ctrlKey || event.metaKey || event.altKey) return;
+      // The grip handles its own keys
+      if (event.target === this._grip || this._failed || event.ctrlKey || event.metaKey || event.altKey) return;
       const key = event.key.toLowerCase();
       // Space on a button is already a click; arrows on the volume range already change the volume
       if (key === " " && event.target.tagName !== "BUTTON") {

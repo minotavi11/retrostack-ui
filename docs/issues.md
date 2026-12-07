@@ -1257,6 +1257,8 @@ Implement the `rs-media-player` custom element: an audio and video player with c
 | `type` | `audio` \| `video` | (guessed) | Media type |
 | `poster` | string | — | Video poster image |
 | `loop` / `muted` | boolean | `false` | Playback options |
+| `picker` | boolean | `true` | Folder button to open a local audio or video file (`"false"` hides it) |
+| `resizable` | boolean | `true` | Win98 resize grip (`"false"` hides it) |
 
 **Events:**
 
@@ -1296,6 +1298,8 @@ The media player renders as a window-framed box with a video/audio area and a co
 - [ ] Console clean; works from `file://` and HTTPS
 - [x] Added to demo page
 - [ ] Owner can explain every line
+- [ ] Folder button opens a file picker (audio or video); the file plays locally via `URL.createObjectURL`, old URLs are revoked
+- [ ] Resize grip: pointer drag and arrow keys; video scales to fit; `resizable="false"` hides it
 
 **Size note:** `rs-media-player.js` is allowed to exceed 400 lines (tech doc §5.1): audio and video, custom controls, keyboard, fullscreen and error states plus their CSS live in one file.
 

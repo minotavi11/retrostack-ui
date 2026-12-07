@@ -1578,7 +1578,7 @@ RsToast.show({ message: "Upload failed. Try again.", type: "danger", duration: 0
         <article class="demo-panel">
           <h2>rs-media-player</h2>
           <p>Audio and video player with custom retro controls.</p>
-          <p>Both players use our own recordings from <code>assets/</code>.</p>
+          <p>Both players use our own recordings from <code>assets/</code>. The folder button plays a file from your computer (it is never uploaded), and the corner grip resizes the player.</p>
           <div class="demo-stack">
             <rs-media-player src="assets/audio/clip.ogg" type="audio"></rs-media-player>
             <rs-media-player src="assets/video/clip.webm" type="video" loop muted></rs-media-player>
@@ -1592,6 +1592,8 @@ RsToast.show({ message: "Upload failed. Try again.", type: "danger", duration: 0
               <tr><th scope="row"><code>type</code></th><td><code>audio</code> | <code>video</code> (default: guessed from extension)</td></tr>
               <tr><th scope="row"><code>poster</code></th><td>URL for video</td></tr>
               <tr><th scope="row"><code>loop / muted</code></th><td>booleans</td></tr>
+              <tr><th scope="row"><code>picker</code></th><td>default on; folder button to play a file from your computer. <code>"false"</code> hides it</td></tr>
+              <tr><th scope="row"><code>resizable</code></th><td>default on; drag the corner grip or use the arrow keys on it. <code>"false"</code> hides it</td></tr>
             </tbody>
           </table>
           <h3>Events</h3>
