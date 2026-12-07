@@ -6,13 +6,92 @@
   <title>RetroStack</title>
   <link rel="stylesheet" href="retrostack.css">
   <link rel="stylesheet" href="themes/win98.css">
+  <script defer src="components/rs-button.js"></script>
+  <script defer src="components/rs-icon-button.js"></script>
+  <script defer src="components/rs-switch.js"></script>
+  <script defer src="components/rs-input.js"></script>
+  <script defer src="components/rs-slider.js"></script>
+  <style>
+    .demo-panel {
+      background: var(--rs-surface);
+      color: var(--rs-fg);
+      box-shadow: var(--rs-frame-window);
+      padding: var(--rs-space-4);
+      margin: 0 var(--rs-border-width) var(--rs-space-5) 0;
+      max-width: 720px;
+    }
+    .demo-panel h1,
+    .demo-panel h2,
+    .demo-panel h3 {
+      margin: 0 0 var(--rs-space-2);
+      font-weight: var(--rs-heading-weight);
+    }
+    .demo-panel h1 { font-size: var(--rs-text-xl); }
+    .demo-panel h2 { font-size: var(--rs-text-lg); }
+    .demo-panel h3 { font-size: var(--rs-text-md); margin-top: var(--rs-space-4); }
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--rs-space-3);
+    }
+    .demo-stack {
+      display: grid;
+      gap: var(--rs-space-3);
+    }
+  </style>
 </head>
 <body>
   <main style="padding: var(--rs-space-5);">
-    <div style="background: var(--rs-surface); color: var(--rs-fg); box-shadow: var(--rs-frame-window); padding: var(--rs-space-4); margin: 0 var(--rs-border-width) var(--rs-border-width) 0; max-width: 480px;">
-      <h1 style="margin: 0 0 var(--rs-space-2); font-size: var(--rs-text-xl); font-weight: var(--rs-heading-weight);">RetroStack</h1>
+    <section class="demo-panel">
+      <h1>RetroStack</h1>
       <p style="margin: 0;">Retro UI components in raw HTML, CSS, JavaScript and SVG. No libraries, no build step.</p>
-    </div>
+    </section>
+
+    <section class="demo-panel" aria-labelledby="buttons-heading">
+      <h2 id="buttons-heading">Buttons and inputs</h2>
+
+      <h3>rs-button</h3>
+      <div class="demo-row">
+        <rs-button>Open</rs-button>
+        <rs-button variant="primary">Save</rs-button>
+        <rs-button variant="danger">Delete</rs-button>
+        <rs-button disabled>Disabled</rs-button>
+        <rs-button href="#buttons-heading">Link button</rs-button>
+      </div>
+
+      <h3>rs-icon-button</h3>
+      <div class="demo-row">
+        <rs-icon-button morph="menu-close" label="Menu"></rs-icon-button>
+        <rs-icon-button morph="play-pause" label="Play" size="32"></rs-icon-button>
+        <rs-icon-button morph="plus-minus" label="Expand" size="16" active></rs-icon-button>
+        <rs-icon-button morph="menu-close" label="Menu" disabled></rs-icon-button>
+      </div>
+
+      <h3>rs-switch</h3>
+      <div class="demo-stack">
+        <rs-switch label="Sound"></rs-switch>
+        <rs-switch label="Notifications" checked name="notify"></rs-switch>
+        <rs-switch id="demo-remember" label="Remember me" remember></rs-switch>
+        <rs-switch label="Locked" disabled checked></rs-switch>
+      </div>
+
+      <h3>rs-input</h3>
+      <form class="demo-stack" onsubmit="event.preventDefault();">
+        <rs-input label="Name" placeholder="Ana" hint="We never share it."></rs-input>
+        <rs-input label="Email" type="email" name="email" required hint="Needed to reply."></rs-input>
+        <rs-input label="Code" pattern="[0-9]{4}" maxlength="4" value="12"></rs-input>
+        <rs-input label="Locked" value="locked@retro.dev" disabled></rs-input>
+        <div><rs-button type="submit" variant="primary">Send</rs-button></div>
+      </form>
+
+      <h3>rs-slider</h3>
+      <div class="demo-stack">
+        <rs-slider label="Volume" value="40" unit="%"></rs-slider>
+        <rs-slider label="Level" min="0" max="100" step="10" value="30"></rs-slider>
+        <rs-slider label="Locked" value="40" disabled></rs-slider>
+      </div>
+    </section>
   </main>
 </body>
 </html>
