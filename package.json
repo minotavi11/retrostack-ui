@@ -1,0 +1,27 @@
+{
+  "name": "retrostack",
+  "version": "0.1.0",
+  "description": "UI components with a Windows 98 look — raw HTML, CSS, JS, SVG",
+  "keywords": [
+    "web-components",
+    "retro",
+    "win98",
+    "ui"
+  ],
+  "homepage": "https://github.com/minotavi11/retrostack-ui#readme",
+  "bugs": {
+    "url": "https://github.com/minotavi11/retrostack-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/minotavi11/retrostack-ui.git"
+  },
+  "license": "MIT",
+  "author": "minotavi",
+  "files": [
+    "components/rs-*.js",
+    "themes/",
+    "retrostack.css",
+    "README.md"
+  ]
+}
