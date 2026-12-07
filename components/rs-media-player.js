@@ -31,6 +31,9 @@
 
   const pathOf = (url) => url.split(/[?#]/)[0];
 
+  // Resting height of each equalizer bar, in segments (the screen is 10 segments tall)
+  const BAR_HEIGHTS = [4, 6, 5, 8, 9, 7, 7, 5, 6, 7, 4, 6, 9, 7, 6, 3];
+
   const make = (tag, className, attributes = {}) => {
     const element = document.createElement(tag);
     element.className = className;
@@ -53,6 +56,7 @@ rs-media-player [hidden] {
   display: none !important;
 }
 rs-media-player .rs-media-player__screen {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: calc(var(--rs-control-h) * 3);
@@ -64,6 +68,33 @@ rs-media-player .rs-media-player__screen {
 }
 rs-media-player .rs-media-player__screen--error {
   color: var(--rs-danger);
+}
+rs-media-player .rs-media-player__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--rs-space-1);
+  height: calc(var(--rs-space-2) * 10);
+}
+rs-media-player .rs-media-player__bar {
+  width: var(--rs-space-4);
+  height: calc(var(--rs-space-2) * var(--rs-eq-rest));
+  background: repeating-linear-gradient(to top, var(--rs-fg) 0 calc(var(--rs-space-2) - var(--rs-border-width)), transparent 0 var(--rs-space-2));
+  animation: rs-media-player-eq var(--rs-eq-speed) steps(1, end) infinite paused;
+}
+rs-media-player .rs-media-player__bars--playing .rs-media-player__bar {
+  animation-play-state: running;
+}
+@keyframes rs-media-player-eq {
+  25% { height: calc(var(--rs-space-2) * var(--rs-eq-a)); }
+  50% { height: calc(var(--rs-space-2) * var(--rs-eq-b)); }
+  75% { height: calc(var(--rs-space-2) * var(--rs-eq-c)); }
+}
+rs-media-player .rs-media-player__status--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 rs-media-player .rs-media-player__video {
   width: 100%;
@@ -180,7 +211,8 @@ rs-media-player .rs-media-player__button svg {
 
       this._screen = make("div", "rs-media-player__screen");
       this._status = make("span", "rs-media-player__status", { role: "status" });
-      this._screen.append(this._status);
+      this._bars = this._makeBars();
+      this._screen.append(this._bars, this._status);
       this._seek = make("input", "rs-media-player__range", {
         type: "range", min: "0", step: "any", "aria-label": "Seek",
       });
@@ -333,10 +365,30 @@ rs-media-player .rs-media-player__button svg {
       const playing = !this._media.paused;
       this._setGlyph(this._playButton, playing ? "pause" : "play", playing ? "Pause" : "Play");
       if (this._failed) return;
-      // Audio has no picture, so its screen says which file it is and what it is doing
-      this._status.hidden = this.type !== "audio";
+      // Audio has no picture, so its screen shows equalizer bars that move while it plays
+      const audio = this.type === "audio";
+      this._bars.hidden = !audio;
+      this._bars.classList.toggle("rs-media-player__bars--playing", playing);
+      // The file name and state stay in the status text for screen readers only
+      this._status.hidden = !audio;
+      this._status.classList.add("rs-media-player__status--hidden");
       const name = pathOf(this.src).split("/").pop();
       this._status.textContent = name + (playing ? ", playing" : ", paused");
+    }
+
+    // Each bar gets three other heights and its own speed, so the bars do not move together
+    _makeBars() {
+      const bars = make("div", "rs-media-player__bars", { "aria-hidden": "true" });
+      BAR_HEIGHTS.forEach((rest, index) => {
+        const bar = make("span", "rs-media-player__bar");
+        bar.style.setProperty("--rs-eq-rest", rest);
+        bar.style.setProperty("--rs-eq-a", ((rest + 3) % 10) + 1);
+        bar.style.setProperty("--rs-eq-b", ((rest + 6) % 10) + 1);
+        bar.style.setProperty("--rs-eq-c", ((rest + 8) % 10) + 1);
+        bar.style.setProperty("--rs-eq-speed", 600 + (index % 4) * 150 + "ms");
+        bars.append(bar);
+      });
+      return bars;
     }
 
     _updateVolume() {
@@ -364,7 +416,9 @@ rs-media-player .rs-media-player__button svg {
       this._failed = true;
       this._media.hidden = true;
       this._screen.classList.add("rs-media-player__screen--error");
+      this._bars.hidden = true;
       this._status.hidden = false;
+      this._status.classList.remove("rs-media-player__status--hidden");
       this._status.textContent = "Error: " + text;
       this._time.textContent = "--:-- / --:--";
       this._seek.value = "0";

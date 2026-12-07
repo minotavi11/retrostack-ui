@@ -71,17 +71,17 @@ Ticked = covered by a component whose code is written (browser check still pendi
 
 ### Confirmed items (from the course schedule)
 
-- [ ] Semantic HTML5 elements, no abandoned elements
+- [x] Semantic HTML5 elements, no abandoned elements
 - [x] Canvas (drawing commands)
 - [x] Drag&Drop
 - [x] JS + HTML5 + CSS3 working together
 - [x] New HTML5 form elements, used well
 - [x] Editable elements (`contenteditable`) and editing modes
 - [x] History API (`pushState`, `popstate`)
-- [ ] Audio and video
-- [ ] Web storage (`localStorage`, `sessionStorage`) and sessions
+- [x] Audio and video
+- [x] Web storage (`localStorage`, `sessionStorage`) and sessions
 - [x] SVG basics (`viewBox`, shapes, paths, text, gradients)
-- [ ] Advanced SVG (clip paths, masks, filters, transforms, `<use>`/`<symbol>`)
+- [x] Advanced SVG (clip paths, masks, filters, transforms, `<use>`/`<symbol>`)
 - [x] SVG integrated in HTML5 (inline, controlled from JS and CSS)
 - [x] **Animated SVG** (the one explicitly required item)
 - [x] Geolocation
@@ -92,10 +92,10 @@ Ticked = covered by a component whose code is written (browser check still pendi
 
 - [x] SVG animation by several methods: SMIL, CSS, and JS with `requestAnimationFrame`
 - [x] Creating and changing SVG from JS (`createElementNS`, setting attributes)
-- [ ] SVG interactivity: click, hover and drag handlers, tooltips
+- [x] SVG interactivity: click, hover and drag handlers, tooltips
 - [x] Data-driven SVG: charts and gauges built from data
-- [ ] `fetch` with JSON
-- [ ] Timers and `Date`
+- [x] `fetch` with JSON
+- [x] Timers and `Date`
 - [x] Modern ES6 JavaScript (classes, arrow functions, template literals)
 
 ---
@@ -111,15 +111,15 @@ Ticked = covered by a component whose code is written (browser check still pendi
 | ~~★ `rs-button`~~      | Retro button with variants and a click ripple.                    | SVG animated, SVG interactivity                                         |
 | ~~★ `rs-icon-button`~~ | Button whose SVG icon morphs on click (menu to X, play to pause). | SVG basics, SVG animated (SMIL, CSS, JS), inline SVG, `createElementNS` |
 | ~~★ `rs-switch`~~      | On/off toggle with an animated knob that remembers its state.     | SVG animated, `localStorage`                                            |
-| `rs-checkbox`      | Checkbox whose checkmark draws itself.                            | SVG animated, advanced SVG                                              |
-| `rs-radio`         | Radio button with an animated dot.                                | SVG animated                                                            |
+| ~~`rs-checkbox`~~      | Checkbox whose checkmark draws itself.                            | SVG animated, advanced SVG                                              |
+| ~~`rs-radio`~~         | Radio button with an animated dot.                                | SVG animated                                                            |
 | ~~★ `rs-input`~~       | Text input with label and validation message.                     | New form elements, forms best practices                                 |
-| `rs-textarea`      | Multi-line input with a character counter.                        | New form elements                                                       |
+| ~~`rs-textarea`~~      | Multi-line input with a character counter.                        | New form elements                                                       |
 | ~~★ `rs-slider`~~      | Range input with a live value readout.                            | New form elements (`range`, `output`)                                   |
-| `rs-select`        | Dropdown with `datalist` autocomplete.                            | New form elements (`datalist`)                                          |
-| `rs-date-picker`   | Date input in the retro style.                                    | New form elements (`date`), `Date`                                      |
-| `rs-color-picker`  | Color input with a palette preview.                               | New form elements (`color`)                                             |
-| `rs-rating`        | Clickable stars that fill with an animation.                      | SVG interactivity, SVG animated                                         |
+| ~~`rs-select`~~        | Dropdown with `datalist` autocomplete.                            | New form elements (`datalist`)                                          |
+| ~~`rs-date-picker`~~   | Date input in the retro style.                                    | New form elements (`date`), `Date`                                      |
+| ~~`rs-color-picker`~~  | Color input with a palette preview.                               | New form elements (`color`)                                             |
+| ~~`rs-rating`~~        | Clickable stars that fill with an animation.                      | SVG interactivity, SVG animated                                         |
 
 ### Layout and navigation
 
@@ -127,46 +127,46 @@ Ticked = covered by a component whose code is written (browser check still pendi
 | -------------- | -------------------------------------------------------------- | -------------------------- |
 | ~~★ `rs-window`~~  | Draggable window with a title bar and close/minimize buttons.  | Drag&Drop, JS+HTML5+CSS3   |
 | ~~★ `rs-router`~~  | Changes the view without reloading, and the back button works. | History API                |
-| `rs-navbar`    | Top menu that works with the router.                           | History API, semantic HTML |
-| `rs-taskbar`   | Bottom bar listing open windows and a clock.                   | JS+HTML5+CSS3, timers      |
-| `rs-tabs`      | Tabs that remember the open tab for the session.               | `sessionStorage`, sessions |
-| `rs-accordion` | Panels that open with an animated SVG arrow.                   | SVG animated               |
-| `rs-modal`     | Dialog that opens and closes with animation, Esc to close.     | JS+HTML5+CSS3              |
-| `rs-card`      | Boxed content with image and title.                            | Semantic HTML, SVG basics  |
-| `rs-tooltip`   | Hover and focus bubble with an SVG arrow.                      | SVG interactivity          |
+| ~~`rs-navbar`~~    | Top menu that works with the router.                           | History API, semantic HTML |
+| ~~`rs-taskbar`~~   | Bottom bar listing open windows and a clock.                   | JS+HTML5+CSS3, timers      |
+| ~~`rs-tabs`~~      | Tabs that remember the open tab for the session.               | `sessionStorage`, sessions |
+| ~~`rs-accordion`~~ | Panels that open with an animated SVG arrow.                   | SVG animated               |
+| ~~`rs-modal`~~     | Dialog that opens and closes with animation, Esc to close.     | JS+HTML5+CSS3              |
+| ~~`rs-card`~~      | Boxed content with image and title.                            | Semantic HTML, SVG basics  |
+| ~~`rs-tooltip`~~   | Hover and focus bubble with an SVG arrow.                      | SVG interactivity          |
 
 ### Feedback
 
 | Component            | What it does                                               | Covers                                       |
 | -------------------- | ---------------------------------------------------------- | -------------------------------------------- |
-| `rs-toast`           | Slide-in message with an animated icon and optional sound. | SVG animated, audio                          |
-| `rs-spinner`         | Loader in three versions: SMIL, CSS and JS.                | SVG animated (all three methods)             |
+| ~~`rs-toast`~~           | Slide-in message with an animated icon and optional sound. | SVG animated, audio                          |
+| ~~`rs-spinner`~~         | Loader in three versions: SMIL, CSS and JS.                | SVG animated (all three methods)             |
 | ~~★ `rs-progress-ring`~~ | Circular progress that animates to a value.                | SVG basics, advanced SVG, `progress`/`meter` |
-| `rs-progress-bar`    | Linear progress with pixel segments.                       | SVG animated, `progress`                     |
+| ~~`rs-progress-bar`~~    | Linear progress with pixel segments.                       | SVG animated, `progress`                     |
 
 ### Data and graphics
 
 | Component           | What it does                                            | Covers                                                |
 | ------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
 | ~~★ `rs-gauge`~~        | Dial with an animated needle.                           | SVG animated, data-driven SVG, SVG transforms         |
-| `rs-chart-svg`      | Bar, line and pie chart built from data, with tooltips. | Data-driven SVG, `createElementNS`, SVG interactivity |
+| ~~`rs-chart-svg`~~      | Bar, line and pie chart built from data, with tooltips. | Data-driven SVG, `createElementNS`, SVG interactivity |
 | ~~★ `rs-chart-canvas`~~ | Live line chart drawn on a canvas.                      | Canvas                                                |
 | ~~★ `rs-chart-worker`~~ | Chart that aggregates a large dataset in a web worker.  | Web workers, Canvas                                   |
-| `rs-table`          | Sortable table filled from JSON.                        | `fetch` + JSON                                        |
+| ~~`rs-table`~~          | Sortable table filled from JSON.                        | `fetch` + JSON                                        |
 | ~~★ `rs-live-feed`~~    | List of live updates that arrive as events.             | Server-sent events, timers                            |
-| `rs-clock`          | Analog SVG clock driven by `Date` and a timer.          | Timers, `Date`, SVG animated                          |
+| ~~`rs-clock`~~          | Analog SVG clock driven by `Date` and a timer.          | Timers, `Date`, SVG animated                          |
 
 ### Interaction and content
 
 | Component            | What it does                                              | Covers                           |
 | -------------------- | --------------------------------------------------------- | -------------------------------- |
 | ~~★ `rs-sortable`~~      | List where items are dragged to reorder or change column. | Drag&Drop, `localStorage`        |
-| `rs-dropzone`        | Area where a file is dropped and previewed.               | Drag&Drop                        |
-| `rs-draggable-svg`   | SVG shapes that can be dragged inside an SVG canvas.      | SVG interactivity, drag handlers |
+| ~~`rs-dropzone`~~        | Area where a file is dropped and previewed.               | Drag&Drop                        |
+| ~~`rs-draggable-svg`~~   | SVG shapes that can be dragged inside an SVG canvas.      | SVG interactivity, drag handlers |
 | ~~★ `rs-editable`~~      | Text that is edited in place, with an edit-mode toggle.   | Editable elements                |
 | ~~★ `rs-media-player`~~  | Audio and video player with custom retro controls.        | Audio and video                  |
 | ~~★ `rs-location-card`~~ | "You are here" card with an animated pin and a fallback.  | Geolocation, SVG animated        |
-| `rs-terminal`        | Command-line style box that runs a few commands.          | Editable elements, `fetch`       |
+| ~~`rs-terminal`~~        | Command-line style box that runs a few commands.          | Editable elements, `fetch`       |
 
 ### Theme and system
 

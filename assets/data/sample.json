@@ -1,0 +1,12 @@
+[
+  { "part": "Floppy drive 3.5 in", "type": "Storage", "year": 1987, "price": 25, "stock": 14 },
+  { "part": "Sound card 16-bit", "type": "Audio", "year": 1992, "price": 60, "stock": 6 },
+  { "part": "VGA graphics card", "type": "Video", "year": 1990, "price": 90, "stock": 9 },
+  { "part": "Serial mouse", "type": "Input", "year": 1985, "price": 12, "stock": 40 },
+  { "part": "Keyboard AT", "type": "Input", "year": 1984, "price": 30, "stock": 22 },
+  { "part": "Hard disk 40 MB", "type": "Storage", "year": 1991, "price": 150, "stock": 3 },
+  { "part": "Modem 14.4k", "type": "Network", "year": 1993, "price": 75, "stock": 11 },
+  { "part": "CRT monitor 14 in", "type": "Video", "year": 1989, "price": 120, "stock": 5 },
+  { "part": "Memory module 4 MB", "type": "Memory", "year": 1990, "price": 45, "stock": 30 },
+  { "part": "Joystick port card", "type": "Input", "year": 1988, "price": 18, "stock": 0 }
+]
