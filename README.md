@@ -1,6 +1,6 @@
 # RetroStack
 
-A copy-paste UI component framework with a retro look, written in raw HTML, CSS, JavaScript and SVG. No libraries, no build step.
+A UI component framework with a retro look, written in raw HTML, CSS, JavaScript and SVG. Copy the files or install from npm. No libraries, no build step.
 
 Made for the course _Aplicații Informatice și Tehnologii Integrate_ (Master IE, Universitatea Româno-Americană).
 
@@ -43,9 +43,10 @@ retrostack/
     rs-icon-button.js
     rs-gauge.js
     ...
-  assets/               audio, video, images, icon sprite
+  assets/               audio, video and sample data for the demo site
   server/
     feed.js             optional Node script for the live feed (see Usage)
+  docs/                 technical documentation, design system, issues, AGENTS.md
   README.md
 ```
 
