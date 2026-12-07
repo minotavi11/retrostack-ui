@@ -13,6 +13,8 @@
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
   let tooltipCount = 0;
 
+  // Smallest gap between the bubble and the window edge, in px
+  const EDGE_GAP = 4;
   const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" };
   // Stepped arrows. width/height first, then polygon points. "top" means the bubble is above the target.
   const ARROWS = {
@@ -106,6 +108,9 @@ rs-tooltip [data-placement="right"] .rs-tooltip__arrow {
       this._built = false;
       this._warned = new Set();
       this._shown = false;
+      // The bubble stays while the pointer is over the target OR focus is inside it
+      this._hovered = false;
+      this._focused = false;
       this._onKeyDown = (event) => {
         if (event.key === "Escape") this._hide();
       };
@@ -147,14 +152,22 @@ rs-tooltip [data-placement="right"] .rs-tooltip__arrow {
       }
 
       // These listeners sit on our own element, so they go away with it
-      this.addEventListener("pointerenter", () => this._show());
-      this.addEventListener("focusin", () => this._show());
-      this.addEventListener("pointerleave", () => this._hide());
-      this.addEventListener("focusout", () => this._hide());
+      this.addEventListener("pointerenter", () => { this._hovered = true; this._show(); });
+      this.addEventListener("focusin", () => { this._focused = true; this._show(); });
+      this.addEventListener("pointerleave", () => {
+        this._hovered = false;
+        if (!this._focused) this._hide();
+      });
+      this.addEventListener("focusout", () => {
+        this._focused = false;
+        if (!this._hovered) this._hide();
+      });
       this._updateText();
     }
 
     disconnectedCallback() {
+      this._hovered = false;
+      this._focused = false;
       this._hide();
     }
 
@@ -184,6 +197,7 @@ rs-tooltip [data-placement="right"] .rs-tooltip__arrow {
     _updateText() {
       if (!this.text) this._warnOnce("text", "the text attribute is required");
       this._textNode.textContent = this.text;
+      if (!this.text) this._hide();
     }
 
     _show() {
@@ -202,22 +216,49 @@ rs-tooltip [data-placement="right"] .rs-tooltip__arrow {
       document.removeEventListener("keydown", this._onKeyDown);
     }
 
-    // Try the wanted side; flip to the opposite one if the bubble leaves the window
+    // Try the wanted side; flip only if the opposite side has more room; then slide back into the window
     _place() {
       const wanted = this.placement;
       this._setSide(wanted);
+      if (this._room(wanted) < 0) {
+        const other = OPPOSITE[wanted];
+        this._setSide(other);
+        if (this._room(other) < this._room(wanted)) this._setSide(wanted);
+      }
+      this._clamp();
+    }
+
+    // Free space between the bubble and the window edge on the given side (negative = sticking out)
+    _room(side) {
       const box = this._bubble.getBoundingClientRect();
-      const outside = {
-        top: box.top < 0,
-        bottom: box.bottom > document.documentElement.clientHeight,
-        left: box.left < 0,
-        right: box.right > document.documentElement.clientWidth,
+      const room = {
+        top: box.top,
+        bottom: document.documentElement.clientHeight - box.bottom,
+        left: box.left,
+        right: document.documentElement.clientWidth - box.right,
       };
-      if (outside[wanted]) this._setSide(OPPOSITE[wanted]);
+      return room[side];
+    }
+
+    // Top/bottom bubbles slide sideways, left/right bubbles slide up or down. The arrow stays on the bubble.
+    _clamp() {
+      const box = this._bubble.getBoundingClientRect();
+      const side = this._bubble.getAttribute("data-placement");
+      const sideways = side === "top" || side === "bottom";
+      const start = sideways ? box.left : box.top;
+      const end = sideways ? box.right : box.bottom;
+      const limit = sideways ? document.documentElement.clientWidth : document.documentElement.clientHeight;
+      let shift = 0;
+      if (start < EDGE_GAP) shift = EDGE_GAP - start;
+      else if (end > limit - EDGE_GAP) shift = limit - EDGE_GAP - end;
+      if (sideways) this._bubble.style.marginLeft = shift + "px";
+      else this._bubble.style.marginTop = shift + "px";
     }
 
     _setSide(side) {
       this._bubble.setAttribute("data-placement", side);
+      this._bubble.style.marginLeft = "";
+      this._bubble.style.marginTop = "";
       this._arrow.setAttribute("width", ARROWS[side].size[0]);
       this._arrow.setAttribute("height", ARROWS[side].size[1]);
       this._arrow.setAttribute("viewBox", "0 0 " + ARROWS[side].size[0] + " " + ARROWS[side].size[1]);

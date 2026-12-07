@@ -99,6 +99,10 @@ rs-clock .rs-clock__time {
       this._warned = new Set();
       this._timer = 0;
       this._formatter = null;
+      this._onVisibility = () => {
+        if (document.hidden) this._stop();
+        else this._tick();
+      };
     }
 
     connectedCallback() {
@@ -119,7 +123,8 @@ rs-clock .rs-clock__time {
         this._applyLabel();
         this._makeFormatter();
       }
-      this._tick();
+      document.addEventListener("visibilitychange", this._onVisibility);
+      if (!document.hidden) this._tick();
     }
 
     attributeChangedCallback(name) {
@@ -130,8 +135,8 @@ rs-clock .rs-clock__time {
     }
 
     disconnectedCallback() {
-      clearTimeout(this._timer);
-      this._timer = 0;
+      document.removeEventListener("visibilitychange", this._onVisibility);
+      this._stop();
     }
 
     get timezone() { return this.getAttribute("timezone") || ""; }
@@ -219,11 +224,17 @@ rs-clock .rs-clock__time {
       this._time.setAttribute("datetime", `${parts.hour}:${parts.minute}:${parts.second}`);
     }
 
-    // Draw now, then wait until the start of the next second so the hands never drift
-    _tick() {
+    _stop() {
       clearTimeout(this._timer);
+      this._timer = 0;
+    }
+
+    // Draw now, then wait for the start of the next second; the extra 5 ms keeps the timer
+    // from firing a hair early and drawing the same second twice
+    _tick() {
+      this._stop();
       this._showTime();
-      this._timer = setTimeout(() => this._tick(), 1000 - (Date.now() % 1000));
+      this._timer = setTimeout(() => this._tick(), 1000 - (Date.now() % 1000) + 5);
     }
   }
 

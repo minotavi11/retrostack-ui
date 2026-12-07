@@ -74,12 +74,14 @@ rs-navbar .rs-navbar__link:hover {
   text-decoration: underline;
 }
 rs-navbar .rs-navbar__link[aria-current="page"],
+rs-navbar .rs-navbar__link.is-current,
 rs-navbar .rs-navbar__link[aria-expanded="true"] {
   background: var(--rs-surface-active);
   color: var(--rs-on-surface-active);
   box-shadow: var(--rs-frame-pressed);
 }
-rs-navbar .rs-navbar__link[aria-current="page"]::before {
+rs-navbar .rs-navbar__link[aria-current="page"]::before,
+rs-navbar .rs-navbar__link.is-current::before {
   content: ">";
 }
 rs-navbar .rs-navbar__toggle:focus-visible,
@@ -130,6 +132,8 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
 }
 `;
 
+  let navbarCount = 0;
+
   class RsNavbar extends HTMLElement {
     static observedAttributes = ["items", "label"];
 
@@ -138,6 +142,9 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
       this._built = false;
       this._warned = new Set();
       this._anchorItems = [];
+      this._menuCount = 0;
+      navbarCount += 1;
+      this._uid = "rs-navbar-" + navbarCount;
       this._openButton = null;
       this._onRouteChange = (event) => this._markCurrent(event.detail.path);
       this._onDocumentClick = (event) => {
@@ -241,6 +248,7 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
 
     _renderItems() {
       this._closeMenu(false);
+      this._menuCount = 0;
       this._list.replaceChildren();
       this._readItems().forEach((item) => {
         if (!item || typeof item.label !== "string") {
@@ -269,14 +277,20 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "rs-navbar__link";
-      button.setAttribute("aria-haspopup", "true");
       button.setAttribute("aria-expanded", "false");
       button.textContent = item.label;
 
       const menu = document.createElement("ul");
       menu.className = "rs-navbar__menu";
+      menu.id = this._uid + "-menu-" + this._menuCount;
+      this._menuCount += 1;
+      button.setAttribute("aria-controls", menu.id);
       menu.hidden = true;
       item.children.forEach((child) => {
+        if (!child || typeof child !== "object" || typeof child.label !== "string") {
+          this._warnOnce("child", "every child needs a label");
+          return;
+        }
         const entry = document.createElement("li");
         entry.append(this._makeLink(child));
         menu.append(entry);
@@ -294,9 +308,18 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
       this._path = path;
       this._list.querySelectorAll("a").forEach((link) => {
         const href = link.getAttribute("href");
-        const isCurrent = href.startsWith("#/") && href.slice(1).split("?")[0] === path;
-        if (isCurrent) link.setAttribute("aria-current", "page");
+        let target = href.startsWith("#/") ? href.slice(1).split("?")[0] : null;
+        try {
+          if (target !== null) target = decodeURIComponent(target);
+        } catch (error) {
+          // A broken % sequence: compare the raw text instead
+        }
+        if (target === path) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
+      });
+      // aria-current is for links, so a dropdown button gets a class with the same look
+      this._list.querySelectorAll("button.rs-navbar__link").forEach((button) => {
+        button.classList.toggle("is-current", button.nextElementSibling.querySelector("[aria-current]") !== null);
       });
     }
 
@@ -318,6 +341,8 @@ rs-navbar .rs-navbar__menu .rs-navbar__link:focus-visible::after {
       if (!link) return;
       // The router (if present) handles the navigation itself; we only report it
       this._closeMenu(false);
+      this.classList.remove("is-open");
+      this._toggle.setAttribute("aria-expanded", "false");
       this.dispatchEvent(new CustomEvent("rs-navigate", {
         bubbles: true,
         composed: true,

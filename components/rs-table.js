@@ -83,11 +83,11 @@ rs-table .rs-table__row:focus-visible {
   outline: var(--rs-focus-outline);
   outline-offset: var(--rs-focus-offset);
 }
-rs-table .rs-table__row[aria-selected="true"] {
+rs-table .rs-table__row[aria-current="true"] {
   background: var(--rs-select-bg);
   color: var(--rs-select-fg);
 }
-rs-table .rs-table__row[aria-selected="true"] .rs-table__cell:first-child::before {
+rs-table .rs-table__row[aria-current="true"] .rs-table__cell:first-child::before {
   content: "* ";
 }
 rs-table .rs-table__message {
@@ -203,7 +203,9 @@ rs-table .rs-table__message--error {
         this._fail(failure ? "could not read " + (this.src || "data") + " (" + failure + ")" : "JSON must be an array of objects");
         return;
       }
-      this._rows = rows;
+      // Rows must be objects; null, numbers and texts are skipped
+      this._rows = rows.filter((row) => row !== null && typeof row === "object");
+      if (this._rows.length < rows.length) this._warnOnce("skipped rows that are not objects");
       this._state = "ready";
       this._sortKey = "";
       this._selectedRow = null;
@@ -249,8 +251,11 @@ rs-table .rs-table__message--error {
       rows.sort((a, b) => {
         const left = a[key];
         const right = b[key];
-        if (typeof left === "number" && typeof right === "number") return (left - right) * direction;
-        return String(left ?? "").localeCompare(String(right ?? "")) * direction;
+        // Numbers sort before texts, so a mixed column still has one fixed order
+        const leftIsNumber = typeof left === "number";
+        if (leftIsNumber !== (typeof right === "number")) return (leftIsNumber ? -1 : 1) * direction;
+        if (leftIsNumber) return (left - right) * direction;
+        return String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric: true }) * direction;
       });
       return rows;
     }
@@ -296,7 +301,7 @@ rs-table .rs-table__message--error {
         const tr = document.createElement("tr");
         tr.className = "rs-table__row";
         tr.tabIndex = 0;
-        tr.setAttribute("aria-selected", row === this._selectedRow ? "true" : "false");
+        if (row === this._selectedRow) tr.setAttribute("aria-current", "true");
         tr._row = row;
         columns.forEach((key) => {
           const td = document.createElement("td");
@@ -355,7 +360,8 @@ rs-table .rs-table__message--error {
       if (!tr) return;
       this._selectedRow = tr._row === this._selectedRow ? null : tr._row;
       this._body.querySelectorAll(".rs-table__row").forEach((item) => {
-        item.setAttribute("aria-selected", item._row === this._selectedRow ? "true" : "false");
+        if (item._row === this._selectedRow) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
       });
     }
   }

@@ -14,6 +14,9 @@
   const DEFAULT_PROMPT = "C:\\>";
   const THEMES = ["win98"];
   const FETCH_CHARACTERS = 200;
+  const FETCH_TIMEOUT = 10000;
+  const HISTORY_LIMIT = 50;
+  const PASTE_LIMIT = 500;
 
   const CSS = `
 rs-terminal {
@@ -92,6 +95,8 @@ rs-terminal .rs-terminal__screen:focus-within .rs-terminal__caret {
       this._historyIndex = 0;
       this._busy = false;
       this._abort = null;
+      this._timer = null;
+      this._timedOut = false;
     }
 
     connectedCallback() {
@@ -148,6 +153,7 @@ rs-terminal .rs-terminal__screen:focus-within .rs-terminal__caret {
 
     disconnectedCallback() {
       // Stops a running fetch; its answer must not arrive after the element is gone
+      clearTimeout(this._timer);
       if (this._abort) this._abort.abort();
     }
 
@@ -213,78 +219,104 @@ rs-terminal .rs-terminal__screen:focus-within .rs-terminal__caret {
     _onPaste(event) {
       event.preventDefault();
       const text = event.clipboardData.getData("text/plain").replace(/\s*\n\s*/g, " ");
-      this._setInput(this._input.textContent + text);
+      this._setInput((this._input.textContent + text).slice(0, PASTE_LIMIT));
     }
 
     async _submit() {
-      if (this._busy) return;
+      if (this._busy) {
+        this._print("Busy, please wait.", "muted");
+        return;
+      }
       const command = this._input.textContent.trim();
       this._input.textContent = "";
+      // Reset first: an empty Enter also ends history browsing
+      this._historyIndex = this._history.length;
       this._print(this.prompt + " " + command);
       if (command === "") return;
 
-      this._history.push(command);
+      if (command !== this._history[this._history.length - 1]) this._history.push(command);
+      if (this._history.length > HISTORY_LIMIT) this._history.shift();
       this._historyIndex = this._history.length;
-      const space = command.indexOf(" ");
+      const space = command.search(/\s/);
       const name = (space === -1 ? command : command.slice(0, space)).toLowerCase();
       const argument = space === -1 ? "" : command.slice(space + 1).trim();
 
-      let output;
+      let result;
       this._busy = true;
       try {
-        output = await this._run(name, argument);
+        result = await this._run(name, argument);
       } finally {
         this._busy = false;
       }
-      if (output === null || !this.isConnected) return;
-      if (output !== "") this._print(output, output.startsWith("Error:") ? "error" : "");
+      if (result === null || !this.isConnected) return;
+      if (result.text !== "") this._print(result.text, result.error ? "error" : "");
       this.dispatchEvent(new CustomEvent("rs-command", {
         bubbles: true,
         composed: true,
-        detail: { command, output },
+        detail: { command, output: result.text },
       }));
     }
 
-    // Returns the output text, or null when the run was cancelled
+    // Returns { text, error }, or null when the run was cancelled
     _run(name, argument) {
-      if (name === "help") return "help            list the commands\nclear           clear the screen\ntheme <name>    list or choose a theme\ndate            show date and time\necho <text>     print the text\nfetch <url>     get an https address";
+      const ok = (text) => ({ text, error: false });
+      if (name === "help") return ok("help            list the commands\nclear           clear the screen\ntheme <name>    list or choose a theme\ndate            show date and time\necho <text>     print the text\nfetch <url>     get an https address");
       if (name === "clear") {
         this._log.replaceChildren();
-        return "";
+        return ok("");
       }
-      if (name === "date") return new Date().toLocaleString();
-      if (name === "echo") return argument;
+      if (name === "date") return ok(new Date().toLocaleString());
+      if (name === "echo") return ok(argument);
       if (name === "theme") return this._theme(argument);
       if (name === "fetch") return this._fetch(argument);
-      return 'Error: unknown command "' + name + '". Type help.';
+      return { text: 'Error: unknown command "' + name + '". Type help.', error: true };
     }
 
     _theme(name) {
-      if (name === "") return "Installed themes: " + THEMES.join(", ");
-      if (THEMES.includes(name)) return "Theme " + name + " is active.";
-      return 'Error: unknown theme "' + name + '". Installed: ' + THEMES.join(", ");
+      if (name === "") return { text: "Installed themes: " + THEMES.join(", "), error: false };
+      if (THEMES.includes(name)) return { text: "Theme " + name + " is active.", error: false };
+      return { text: 'Error: unknown theme "' + name + '". Installed: ' + THEMES.join(", "), error: true };
     }
 
     async _fetch(address) {
+      const fail = (text) => ({ text: "Error: " + text, error: true });
       let url;
       try {
         url = new URL(address);
       } catch (error) {
-        return "Error: usage is fetch <url>. Only https: addresses work.";
+        return fail("usage is fetch <url>. Only https: addresses work.");
       }
-      if (url.protocol !== "https:") return "Error: only https: addresses are allowed.";
+      if (url.protocol !== "https:") return fail("only https: addresses are allowed.");
 
       this._abort = new AbortController();
+      this._timedOut = false;
+      this._timer = setTimeout(() => {
+        this._timedOut = true;
+        this._abort.abort();
+      }, FETCH_TIMEOUT);
       try {
-        const response = await fetch(url.href, { signal: this._abort.signal });
-        if (!response.ok) return "Error: the server answered " + response.status + " " + response.statusText;
+        // No cookies, no referrer, no redirects: the terminal only asks for the one address
+        const response = await fetch(url.href, {
+          signal: this._abort.signal,
+          redirect: "error",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+        });
+        if (!response.ok) return fail("the server answered " + response.status + " " + response.statusText);
+        const status = "Status: " + response.status + " " + response.statusText + "\n";
         const text = await response.text();
-        return "Status: " + response.status + " " + response.statusText + "\n" + text.slice(0, FETCH_CHARACTERS);
+        try {
+          const pretty = JSON.stringify(JSON.parse(text), null, 2);
+          return { text: status + "JSON, first " + FETCH_CHARACTERS + " characters:\n" + pretty.slice(0, FETCH_CHARACTERS), error: false };
+        } catch (parseError) {
+          return { text: status + text.slice(0, FETCH_CHARACTERS), error: false };
+        }
       } catch (error) {
-        if (error.name === "AbortError") return null;
+        if (error.name === "AbortError") return this._timedOut ? fail("timed out after 10 seconds.") : null;
         // The browser hides whether it was CORS or the network, so the message names both
-        return "Error: could not load " + url.host + ". Network problem or blocked by CORS.";
+        return fail("could not load " + url.host + ". Network problem or blocked by CORS.");
       } finally {
+        clearTimeout(this._timer);
         this._abort = null;
       }
     }

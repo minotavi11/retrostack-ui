@@ -149,7 +149,7 @@ Open `docs/design/preview.html` and scroll to the **Icon sheet** section. All 28
 - [ ] Sound effects are `.wav`, under 20 KB each, recorded by us
 - [ ] Audio clip is about 20 s, recorded by us
 - [ ] Video clip is about 8 s, 320x240, recorded by us
-- [ ] Sample JSON in `assets/data/` with both a file and an inline JSON variant
+- [x] Sample JSON in `assets/data/` with both a file and an inline JSON variant
 - [ ] SVG favicon in the root
 - [ ] All assets play/display correctly when `index.html` is opened from `file://`
 
@@ -1393,12 +1393,12 @@ Open `docs/design/preview.html` → **Forms** section → Checkbox card. Shows u
 
 **Checklist**
 
-- [ ] 20px inset box; checkmark SVG `<path>` animated with `stroke-dasharray`/`stroke-dashoffset` (160 ms)
-- [ ] Indeterminate: a dash. Uses `<clipPath>` for the box interior
-- [ ] Invalid: 2px danger outline + message text with error icon
-- [ ] Native `<input type="checkbox">` visually hidden for forms and keyboard
-- [ ] `rs-change` event fires with `{ checked }`
-- [ ] No hex colours; tokens only
+- [x] 20px inset box; checkmark SVG `<path>` animated with `stroke-dasharray`/`stroke-dashoffset` (160 ms)
+- [x] Indeterminate: a dash. Uses `<clipPath>` for the box interior
+- [x] Invalid: 2px danger outline + message text with error icon
+- [x] Native `<input type="checkbox">` visually hidden for forms and keyboard
+- [x] `rs-change` event fires with `{ checked }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1425,11 +1425,11 @@ Open `docs/design/preview.html` → **Forms** section → Radio card. Shows unse
 
 **Checklist**
 
-- [ ] 20px square box; dot is a stepped octagon SVG that scales in (160 ms CSS transition)
+- [x] 20px square box; dot is a stepped octagon SVG that scales in (160 ms CSS transition)
 - [ ] Groups by `name` attribute; arrow keys cycle within group
-- [ ] Native `<input type="radio">` kept for grouping
-- [ ] `rs-change` event fires with `{ value }`
-- [ ] No hex colours; tokens only
+- [x] Native `<input type="radio">` kept for grouping
+- [x] `rs-change` event fires with `{ value }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1456,12 +1456,12 @@ Open `docs/design/preview.html` → **Forms** section → Textarea card. Shows d
 
 **Checklist**
 
-- [ ] Field frame (`--rs-frame-inset`), 88px default height set by `rows`
-- [ ] Counter is `<output>` with `aria-live="polite"`, throttled; shows `n / max` in mono font
-- [ ] Over limit: counter turns `--rs-danger`, error message with icon appears
-- [ ] Resize handle disabled
-- [ ] `rs-input` event fires with `{ value }`
-- [ ] No hex colours; tokens only
+- [x] Field frame (`--rs-frame-inset`), 88px default height set by `rows`
+- [x] Counter is `<output>` with `aria-live="polite"`, throttled; shows `n / max` in mono font
+- [x] Over limit: counter turns `--rs-danger`, error message with icon appears
+- [x] Resize handle disabled
+- [x] `rs-input` event fires with `{ value }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1488,11 +1488,11 @@ Open `docs/design/preview.html` → **Forms** section → Select card. Shows clo
 
 **Checklist**
 
-- [ ] `<input list>` + `<datalist>` for filtering
-- [ ] Options from `options` attribute (comma list) or child `<option>` elements
-- [ ] `strict` mode: value not in list sets custom validity
-- [ ] `rs-change` event fires with `{ value, valid }`
-- [ ] No hex colours; tokens only
+- [x] `<input list>` + `<datalist>` for filtering
+- [x] Options from `options` attribute (comma list) or child `<option>` elements
+- [x] `strict` mode: value not in list sets custom validity
+- [x] `rs-change` event fires with `{ value, valid }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1520,11 +1520,11 @@ Open `docs/design/preview.html` → **Forms** section → Date picker card. Show
 
 **Checklist**
 
-- [ ] Native `<input type="date">` with min/max support
-- [ ] Readout shows weekday name and "in N days" using `Date`
-- [ ] Invalid or out-of-range dates show inline message
-- [ ] `rs-change` event fires with `{ value, date }` where date is `Date` or `null`
-- [ ] No hex colours; tokens only
+- [x] Native `<input type="date">` with min/max support
+- [x] Readout shows weekday name and "in N days" using `Date`
+- [x] Invalid or out-of-range dates show inline message
+- [x] `rs-change` event fires with `{ value, date }` where date is `Date` or `null`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1551,12 +1551,12 @@ Open `docs/design/preview.html` → **Forms** section → Colour picker card. Sh
 
 **Checklist**
 
-- [ ] Native `<input type="color">` plus clickable swatch buttons
-- [ ] Default palette from `--rs-series-*` tokens
-- [ ] Swatches are buttons with `aria-label` of the hex value
-- [ ] Selected swatch: pressed frame and check icon
-- [ ] `rs-change` event fires with `{ value }`
-- [ ] No hex colours in component CSS; tokens only
+- [x] Native `<input type="color">` plus clickable swatch buttons
+- [x] Default palette from `--rs-series-*` tokens
+- [x] Swatches are buttons with `aria-label` of the hex value
+- [x] Selected swatch: pressed frame and check icon
+- [x] `rs-change` event fires with `{ value }`
+- [x] No hex colours in component CSS; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1583,14 +1583,14 @@ Open `docs/design/preview.html` → **Forms** section → Rating card. Shows emp
 
 **Checklist**
 
-- [ ] 5 SVG `<polygon>` stars; filled stars use `--rs-accent`
-- [ ] Number `n / 5` always shown
-- [ ] Hover preview with flat frame on the star
-- [ ] `role="slider"` with arrow keys
-- [ ] Fill animation via CSS transition on `fill`/`transform`
-- [ ] `rs-change` event fires with `{ value }`
-- [ ] `readonly` attribute disables interaction
-- [ ] No hex colours; tokens only
+- [x] 5 SVG `<polygon>` stars; filled stars use `--rs-accent`
+- [x] Number `n / 5` always shown
+- [x] Hover preview with flat frame on the star
+- [x] `role="slider"` with arrow keys
+- [x] Fill animation via CSS transition on `fill`/`transform`
+- [x] `rs-change` event fires with `{ value }`
+- [x] `readonly` attribute disables interaction
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1626,12 +1626,12 @@ Open `docs/design/preview.html` → **Window and navbar area** → Navbar card. 
 
 **Checklist**
 
-- [ ] `<nav aria-label>` with `<ul>` of links
-- [ ] Current page: `aria-current="page"`, pressed frame, `>` prefix (from `rs-route-change`)
+- [x] `<nav aria-label>` with `<ul>` of links
+- [x] Current page: `aria-current="page"`, pressed frame, `>` prefix (from `rs-route-change`)
 - [ ] Drop-down: flat frame + float shadow
-- [ ] Collapses to menu button below 480px
-- [ ] `rs-navigate` event fires with `{ href }`
-- [ ] No hex colours; tokens only
+- [x] Collapses to menu button below 480px
+- [x] `rs-navigate` event fires with `{ href }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1656,15 +1656,15 @@ The taskbar renders as a raised-frame bar at the bottom with a Start button, win
 
 **Checklist**
 
-- [ ] Raised-frame bar with Start button, window buttons, and clock
-- [ ] Listens to `rs-window-focus`, `rs-window-minimize`, `rs-window-close` events
-- [ ] Active window button: pressed frame, bold text
-- [ ] Clock updates every second with `setInterval`; shows `HH:MM`
-- [ ] Clicking a button raises/restores its window
-- [ ] Long labels get ellipsis
-- [ ] `rs-taskbar-select` event fires with `{ id }`
-- [ ] `disconnectedCallback` clears clock interval
-- [ ] No hex colours; tokens only
+- [x] Raised-frame bar with Start button, window buttons, and clock
+- [x] Listens to `rs-window-focus`, `rs-window-minimize`, `rs-window-close` events
+- [x] Active window button: pressed frame, bold text
+- [x] Clock updates every second with `setInterval`; shows `HH:MM`
+- [x] Clicking a button raises/restores its window
+- [x] Long labels get ellipsis
+- [x] `rs-taskbar-select` event fires with `{ id }`
+- [x] `disconnectedCallback` clears clock interval
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1689,12 +1689,12 @@ The tabs render as a row of raised-frame tabs. The selected tab is taller, joine
 
 **Checklist**
 
-- [ ] ARIA tabs pattern: `role="tab"`, `role="tabpanel"`, arrow keys, Home, End
+- [x] ARIA tabs pattern: `role="tab"`, `role="tabpanel"`, arrow keys, Home, End
 - [ ] Selected tab: taller, joined to panel, bold, `>` mark
 - [ ] Disabled tab: grey, not focusable
-- [ ] Saves to `sessionStorage` key `rs:tabs:<id>` (try/catch); needs `id`
-- [ ] `rs-tab-change` event fires with `{ id, index }`
-- [ ] No hex colours; tokens only
+- [x] Saves to `sessionStorage` key `rs:tabs:<id>` (try/catch); needs `id`
+- [x] `rs-tab-change` event fires with `{ id, index }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1719,13 +1719,13 @@ The accordion renders as stacked header buttons. Closed: raised frame with right
 
 **Checklist**
 
-- [ ] Built on `<details>`/`<summary>` for native keyboard and state
-- [ ] SVG arrow rotates 90 degrees with CSS transform (160 ms)
-- [ ] Open: pressed header, inset panel. Closed: raised header
-- [ ] `multiple` attribute allows several panels open
-- [ ] Panel height animates or skips under reduced motion
-- [ ] `rs-toggle` event fires with `{ index, open }`
-- [ ] No hex colours; tokens only
+- [x] Built on `<details>`/`<summary>` for native keyboard and state
+- [x] SVG arrow rotates 90 degrees with CSS transform (160 ms)
+- [x] Open: pressed header, inset panel. Closed: raised header
+- [x] `multiple` attribute allows several panels open
+- [x] Panel height animates or skips under reduced motion
+- [x] `rs-toggle` event fires with `{ index, open }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1753,14 +1753,14 @@ Open `docs/design/preview.html` → **Overlays, card** section → Modal card. S
 
 **Checklist**
 
-- [ ] Native `<dialog>` with `showModal()` and `close()`; check `.open` before calling
-- [ ] Dither backdrop: 2px Ink checker pattern via `conic-gradient`, no blur, no transparency
-- [ ] Opens: 12px slide in 160 ms. Closes: 80 ms
-- [ ] Esc and close button close it; backdrop click when `dismissable`
-- [ ] Focus trap from browser; focus restored to opener on close
-- [ ] `--rs-frame-window` (includes 2px shadow) on the panel
-- [ ] `rs-modal-open` and `rs-modal-close` events fire correctly
-- [ ] No hex colours; tokens only
+- [x] Native `<dialog>` with `showModal()` and `close()`; check `.open` before calling
+- [x] Dither backdrop: 2px Ink checker pattern via `conic-gradient`, no blur, no transparency
+- [x] Opens: 12px slide in 160 ms. Closes: 80 ms
+- [x] Esc and close button close it; backdrop click when `dismissable`
+- [x] Focus trap from browser; focus restored to opener on close
+- [x] `--rs-frame-window` (includes 2px shadow) on the panel
+- [x] `rs-modal-open` and `rs-modal-close` events fire correctly
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1788,13 +1788,13 @@ Open `docs/design/preview.html` → **Overlays, card** section → Card card. Sh
 
 **Checklist**
 
-- [ ] `<article>` with `<h*>`, optional `<figure>`/`<img>`, body content
-- [ ] Corner ornament: inline SVG with `<linearGradient>` (title-bar colours), `<clipPath>`, `<feOffset>`/`<feFlood>` filter
-- [ ] `--rs-frame-window` (includes 2px shadow)
-- [ ] Hover underlines the title
-- [ ] Gradient stops read from `--rs-title-bg` with `getComputedStyle`
-- [ ] `heading`, `image`, `alt`, `level` attributes work
-- [ ] No hex colours in the component file; tokens only
+- [x] `<article>` with `<h*>`, optional `<figure>`/`<img>`, body content
+- [x] Corner ornament: inline SVG with `<linearGradient>` (title-bar colours), `<clipPath>`, `<feOffset>`/`<feFlood>` filter
+- [x] `--rs-frame-window` (includes 2px shadow)
+- [x] Hover underlines the title
+- [x] Gradient stops read from `--rs-title-bg` with `getComputedStyle`
+- [x] `heading`, `image`, `alt`, `level` attributes work
+- [x] No hex colours in the component file; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1821,12 +1821,12 @@ Open `docs/design/preview.html` → **Overlays, card** section → Tooltip card.
 
 **Checklist**
 
-- [ ] Shows on `pointerenter`/`focusin`; hides on `pointerleave`/`focusout`/Esc
-- [ ] `role="tooltip"` linked with `aria-describedby`
-- [ ] SVG `<polygon>` arrow; flips if tooltip would leave viewport
-- [ ] `--rs-frame-flat` + `--rs-shadow-float`, square corners
-- [ ] `placement` attribute: top, bottom, left, right
-- [ ] No hex colours; tokens only
+- [x] Shows on `pointerenter`/`focusin`; hides on `pointerleave`/`focusout`/Esc
+- [x] `role="tooltip"` linked with `aria-describedby`
+- [x] SVG `<polygon>` arrow; flips if tooltip would leave viewport
+- [x] `--rs-frame-flat` + `--rs-shadow-float`, square corners
+- [x] `placement` attribute: top, bottom, left, right
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1859,14 +1859,14 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 
 **Checklist**
 
-- [ ] API: `RsToast.show({ message, type, duration })` creates the element
-- [ ] Container has `role="status"` (`role="alert"` for danger)
-- [ ] Icon animated on entry; countdown bar of pixel segments
+- [x] API: `RsToast.show({ message, type, duration })` creates the element
+- [x] Container has `role="status"` (`role="alert"` for danger)
+- [x] Icon animated on entry; countdown bar of pixel segments
 - [ ] Sound only when `sound` is set and after user interaction
-- [ ] Pauses timer on hover/focus
-- [ ] Slides in 320 ms; `--rs-frame-flat` + `--rs-shadow-float`
-- [ ] `rs-toast-close` event fires
-- [ ] No hex colours; tokens only
+- [x] Pauses timer on hover/focus
+- [x] Slides in 320 ms; `--rs-frame-flat` + `--rs-shadow-float`
+- [x] `rs-toast-close` event fires
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1894,14 +1894,14 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 
 **Checklist**
 
-- [ ] SMIL: `<animateTransform>` or `<animate>` elements
-- [ ] CSS: `@keyframes` with `step-end`
-- [ ] JS: `requestAnimationFrame` or `setInterval` moving classes; cancels on disconnect and when hidden
+- [x] SMIL: `<animateTransform>` or `<animate>` elements
+- [x] CSS: `@keyframes` with `step-end`
+- [x] JS: `requestAnimationFrame` or `setInterval` moving classes; cancels on disconnect and when hidden
 - [ ] `role="status"` with visually hidden label
-- [ ] Reduced motion: static ring, no animation
-- [ ] Sizes 16, 24, 32, 48 work
-- [ ] `method` attribute switches between builds
-- [ ] No hex colours; tokens only
+- [x] Reduced motion: static ring, no animation
+- [x] Sizes 16, 24, 32, 48 work
+- [x] `method` attribute switches between builds
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1929,15 +1929,15 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 
 **Checklist**
 
-- [ ] 20 pixel segments in an inset track
-- [ ] Number, state word, and icon displayed
-- [ ] Done: `--rs-success`, check icon, "Done"
-- [ ] Error: `--rs-danger`, error icon, "Error: …"
-- [ ] Indeterminate: animated snake of segments
-- [ ] Native `<progress>` inside, visually replaced
-- [ ] Disabled: flat frame, grey fill
-- [ ] `role="progressbar"` with `aria-valuenow/min/max`
-- [ ] No hex colours; tokens only
+- [x] 20 pixel segments in an inset track
+- [x] Number, state word, and icon displayed
+- [x] Done: `--rs-success`, check icon, "Done"
+- [x] Error: `--rs-danger`, error icon, "Error: …"
+- [x] Indeterminate: animated snake of segments
+- [x] Native `<progress>` inside, visually replaced
+- [x] Disabled: flat frame, grey fill
+- [x] `role="progressbar"` with `aria-valuenow/min/max`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -1973,17 +1973,17 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 
 **Checklist**
 
-- [ ] Bar, line, pie types via `type` attribute
-- [ ] Built with `createElementNS`; colours from `--rs-series-*` tokens
-- [ ] Pattern fills: solid, hatch, dots (SVG `<pattern>`)
-- [ ] Marker shapes: square, diamond, triangle
-- [ ] Pie: 16-sided polygon per slice (straight edges)
-- [ ] Hover: Ink outline + tooltip. Focus: dashed outline
-- [ ] Direct labels on chart elements
-- [ ] Visually hidden `<table>` for screen readers
-- [ ] `rs-chart-select` event fires with `{ index, label, value }`
-- [ ] Redraws on `rs-theme-change`
-- [ ] No hex colours; tokens only
+- [x] Bar, line, pie types via `type` attribute
+- [x] Built with `createElementNS`; colours from `--rs-series-*` tokens
+- [x] Pattern fills: solid, hatch, dots (SVG `<pattern>`)
+- [x] Marker shapes: square, diamond, triangle
+- [x] Pie: 16-sided polygon per slice (straight edges)
+- [x] Hover: Ink outline + tooltip. Focus: dashed outline
+- [x] Direct labels on chart elements
+- [x] Visually hidden `<table>` for screen readers
+- [x] `rs-chart-select` event fires with `{ index, label, value }`
+- [x] Redraws on `rs-theme-change`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -2011,15 +2011,15 @@ Open `docs/design/preview.html` → **Spinner, progress bar, chart, table** sect
 
 **Checklist**
 
-- [ ] Loads data with `fetch(src)` and `response.json()`; checks `response.ok`
-- [ ] `file://` fallback: reads `<script type="application/json" data-for="<id>">` inline JSON
-- [ ] Semantic `<table>`, `<caption>`, `<th scope>`; sort buttons with `aria-sort`
-- [ ] Sorted column: pressed header + direction arrow
-- [ ] Row hover shows `>` mark; selected row: selection fill + `*`
+- [x] Loads data with `fetch(src)` and `response.json()`; checks `response.ok`
+- [x] `file://` fallback: reads `<script type="application/json" data-for="<id>">` inline JSON
+- [x] Semantic `<table>`, `<caption>`, `<th scope>`; sort buttons with `aria-sort`
+- [x] Sorted column: pressed header + direction arrow
+- [x] Row hover shows `>` mark; selected row: selection fill + `*`
 - [ ] Loading, empty ("No data."), and error states with icons and text
-- [ ] Mono font; header buttons with raised frame
-- [ ] `rs-table-load` and `rs-table-error` events fire
-- [ ] No hex colours; tokens only
+- [x] Mono font; header buttons with raised frame
+- [x] `rs-table-load` and `rs-table-error` events fire
+- [x] No hex colours; tokens only
 - [ ] Console clean; works from `file://` (fallback) and HTTPS
 - [ ] Added to demo page; owner can explain every line
 
@@ -2049,15 +2049,15 @@ Open `docs/design/preview.html` → **Clock, dropzone, draggable svg, terminal**
 
 **Checklist**
 
-- [ ] Octagon face (not circular — straight-edged)
-- [ ] Square ticks, numerals at 12, 3, 6, 9
-- [ ] Hour hand 5px, minute 3px, second 1px `--rs-accent`
-- [ ] Hands rotate by computed angles from `new Date()`
-- [ ] `<time>` element with digital time for assistive tech
-- [ ] Timer aligned to seconds; cleared on disconnect
-- [ ] Reduced motion: second hand ticks without sweep
-- [ ] `timezone` attribute (IANA name) support
-- [ ] No hex colours; tokens only
+- [x] Octagon face (not circular — straight-edged)
+- [x] Square ticks, numerals at 12, 3, 6, 9
+- [x] Hour hand 5px, minute 3px, second 1px `--rs-accent`
+- [x] Hands rotate by computed angles from `new Date()`
+- [x] `<time>` element with digital time for assistive tech
+- [x] Timer aligned to seconds; cleared on disconnect
+- [x] Reduced motion: second hand ticks without sweep
+- [x] `timezone` attribute (IANA name) support
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -2093,16 +2093,18 @@ Open `docs/design/preview.html` → **Clock, dropzone, draggable svg, terminal**
 
 **Checklist**
 
-- [ ] Handles `dragenter`, `dragover`, `dragleave`, `drop` with `DataTransfer.files`
-- [ ] Hidden `<input type="file">` for click/Enter access
-- [ ] Dashed 2px outline (the only dashed edge in the system)
-- [ ] Over: pressed frame, solid outline, bouncing icon (respects reduced motion)
-- [ ] Dropped: preview via `URL.createObjectURL` (revoked when replaced); text shows first 200 chars
-- [ ] `accept` and `max-size` validation
-- [ ] Error state: danger outline, icon, text
-- [ ] `rs-files` and `rs-files-rejected` events fire
-- [ ] No hex colours; tokens only
+- [x] Handles `dragenter`, `dragover`, `dragleave`, `drop` with `DataTransfer.files`
+- [x] Hidden `<input type="file">` for click/Enter access
+- [x] Dashed 2px outline (the only dashed edge in the system)
+- [x] Over: pressed frame, solid outline, bouncing icon (respects reduced motion)
+- [x] Dropped: preview via `URL.createObjectURL` (revoked when replaced); text shows first 200 chars
+- [x] `accept` and `max-size` validation
+- [x] Error state: danger outline, icon, text
+- [x] `rs-files` and `rs-files-rejected` events fire
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
+
+**Size note:** `rs-dropzone.js` is allowed to exceed 400 lines (tech doc §5.1): drag and drop, file picker, type and size checks, image and text previews, error states plus their CSS live in one file.
 
 ---
 
@@ -2129,15 +2131,15 @@ Open `docs/design/preview.html` → **Clock, dropzone, draggable svg, terminal**
 
 **Checklist**
 
-- [ ] Pointer Events on shapes; `setPointerCapture` for dragging
-- [ ] Coordinates converted with `getScreenCTM().inverse()` and `DOMPoint`
-- [ ] 8px snap grid
-- [ ] Hover: dashed edge. Dragging: lifted with hard shadow. Focus: dotted ring
-- [ ] Locked shapes: flat, grey, "locked" text, cannot be moved
+- [x] Pointer Events on shapes; `setPointerCapture` for dragging
+- [x] Coordinates converted with `getScreenCTM().inverse()` and `DOMPoint`
+- [x] 8px snap grid
+- [x] Hover: dashed edge. Dragging: lifted with hard shadow. Focus: dotted ring
+- [x] Locked shapes: flat, grey, "locked" text, cannot be moved
 - [ ] Arrow keys move focused shape by 4 units (8px grid steps)
-- [ ] `rs-shape-move` event fires with `{ index, x, y }`
-- [ ] `role="application"` with `aria-label`
-- [ ] No hex colours; tokens only
+- [x] `rs-shape-move` event fires with `{ index, x, y }`
+- [x] `role="application"` with `aria-label`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -2166,16 +2168,16 @@ Open `docs/design/preview.html` → **Clock, dropzone, draggable svg, terminal**
 
 **Checklist**
 
-- [ ] Inverse video: `--rs-surface-alt` text on `--rs-fg` background, mono font
-- [ ] `contenteditable` input line; Enter runs command; Up/Down browse history
-- [ ] Block caret blinks in 1 s steps; hollow when unfocused
-- [ ] Built-in commands: `help`, `clear`, `theme <name>`, `date`, `echo <text>`, `fetch <url>`
-- [ ] `fetch` only runs `https:` URLs; shows CORS/network errors
-- [ ] Errors: inverted line starting with "Error:"
-- [ ] `role="log"` output container
-- [ ] Focus ring drawn on window padding (dotted Ink on grey, not on Ink)
-- [ ] `rs-command` event fires with `{ command, output }`
-- [ ] No hex colours; tokens only
+- [x] Inverse video: `--rs-surface-alt` text on `--rs-fg` background, mono font
+- [x] `contenteditable` input line; Enter runs command; Up/Down browse history
+- [x] Block caret blinks in 1 s steps; hollow when unfocused
+- [x] Built-in commands: `help`, `clear`, `theme <name>`, `date`, `echo <text>`, `fetch <url>`
+- [x] `fetch` only runs `https:` URLs; shows CORS/network errors
+- [x] Errors: inverted line starting with "Error:"
+- [x] `role="log"` output container
+- [x] Focus ring drawn on window padding (dotted Ink on grey, not on Ink)
+- [x] `rs-command` event fires with `{ command, output }`
+- [x] No hex colours; tokens only
 - [ ] Console clean; added to demo page; owner can explain every line
 
 ---
@@ -2224,11 +2226,11 @@ The demo site should look and feel like a win98 desktop: Teal background, Grey s
 
 **Checklist**
 
-- [ ] `index.html` loads `retrostack.css`, `themes/win98.css`, and all component scripts
+- [x] `index.html` loads `retrostack.css`, `themes/win98.css`, and all component scripts
 - [x] All routes from tech doc §8 are implemented
-- [ ] Each component has a live example, attribute table, copyable code, and source link
-- [ ] `rs-navbar` at top, `rs-router` manages sections, `rs-taskbar` at bottom
-- [ ] `rs-theme-switch` present on the intro page
+- [x] Each component has a live example, attribute table, copyable code, and source link
+- [x] `rs-navbar` at top, `rs-router` manages sections, `rs-taskbar` at bottom
+- [x] `rs-theme-switch` present on the intro page
 - [x] Page is semantic HTML5; one `<h1>` per route
 - [ ] Works from `file://` and HTTPS (GitHub Pages)
 - [ ] Console clean

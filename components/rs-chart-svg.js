@@ -21,11 +21,7 @@
   const SIDES = 16;
   const SERIES_COUNT = 6;
   // Marker outlines around (0, 0), moved to the data point with translate
-  const MARKERS = [
-    "M-4 -4H4V4H-4Z",
-    "M0 -5L5 0L0 5L-5 0Z",
-    "M0 -5L5 4L-5 4Z",
-  ];
+  const MARKERS = ["M-4 -4H4V4H-4Z", "M0 -5L5 0L0 5L-5 0Z", "M0 -5L5 4L-5 4Z"];
   let chartCount = 0;
 
   const CSS = `
@@ -71,14 +67,13 @@ rs-chart-svg .rs-chart-svg__slice {
 rs-chart-svg .rs-chart-svg__mark {
   cursor: pointer;
 }
-rs-chart-svg .rs-chart-svg__mark:hover {
-  stroke: var(--rs-fg);
-  stroke-width: 2;
-}
+rs-chart-svg .rs-chart-svg__mark:hover,
 rs-chart-svg .rs-chart-svg__mark:focus-visible {
   outline: none;
   stroke: var(--rs-fg);
   stroke-width: 2;
+}
+rs-chart-svg .rs-chart-svg__mark:focus-visible {
   stroke-dasharray: 3 2;
 }
 rs-chart-svg .rs-chart-svg__tip {
@@ -185,8 +180,7 @@ rs-chart-svg .rs-chart-svg__hidden {
       this._built = true;
       chartCount += 1;
       this._id = chartCount;
-      this._frame = document.createElement("div");
-      this._frame.className = "rs-chart-svg__frame";
+      this._frame = Object.assign(document.createElement("div"), { className: "rs-chart-svg__frame" });
       this.append(this._frame);
       ["mouseover", "focusin"].forEach((name) => this._frame.addEventListener(name, (event) => this._showTip(event)));
       ["mouseout", "focusout"].forEach((name) => this._frame.addEventListener(name, () => this._hideTip()));
@@ -205,9 +199,9 @@ rs-chart-svg .rs-chart-svg__hidden {
       document.removeEventListener("rs-theme-change", this._onThemeChange);
     }
 
-    // The property wins over the attribute; before build both are still readable
     get data() { return this._data || this._readAttribute(); }
     set data(value) {
+      if (!Array.isArray(value)) this._warnOnce("data must be an array");
       this._data = Array.isArray(value) ? value : [];
       if (this._built) this._draw();
     }
@@ -239,17 +233,12 @@ rs-chart-svg .rs-chart-svg__hidden {
       }
     }
 
-    // Keeps only items shaped like { label, value }; negative values count as 0
+    // Keeps only items with a number value (others are skipped with one warning); negative values count as 0
     _items() {
-      const list = this.data;
-      const valid = Array.isArray(list) && list.every((item) => {
-        return item !== null && typeof item === "object" && Number.isFinite(item.value);
-      });
-      if (!valid) {
-        this._warnOnce("data must be like [{\"label\":\"A\",\"value\":3}]");
-        return [];
-      }
-      return list.map((item) => ({ label: String(item.label ?? ""), value: Math.max(0, item.value) }));
+      const list = Array.isArray(this.data) ? this.data : [];
+      const items = list.filter((item) => item !== null && typeof item === "object" && Number.isFinite(item.value));
+      if (items.length < list.length) this._warnOnce("skipped items that are not like {\"label\":\"A\",\"value\":3}");
+      return items.map((item) => ({ label: String(item.label ?? ""), value: Math.max(0, item.value) }));
     }
 
     _draw() {
@@ -258,10 +247,7 @@ rs-chart-svg .rs-chart-svg__hidden {
       const items = this._current;
       const total = items.reduce((sum, item) => sum + item.value, 0);
       if (items.length === 0 || (this.type === "pie" && total === 0)) {
-        const empty = document.createElement("div");
-        empty.className = "rs-chart-svg__empty";
-        empty.textContent = "No data.";
-        this._frame.append(empty);
+        this._frame.append(Object.assign(document.createElement("div"), { className: "rs-chart-svg__empty", textContent: "No data." }));
         return;
       }
 
@@ -272,49 +258,43 @@ rs-chart-svg .rs-chart-svg__hidden {
         role: "group",
         "aria-label": this.title || "Title missing",
       });
-      const defs = createSvg("defs", {});
-      svg.append(defs);
-      items.forEach((item, index) => createPattern(defs, this._patternId(index), index));
+      // Line markers use plain series colours, so only bars and pie slices need patterns
+      if (this.type !== "line") {
+        const defs = createSvg("defs", {});
+        items.forEach((item, index) => createPattern(defs, this._patternId(index), index));
+        svg.append(defs);
+      }
 
       if (this.type === "pie") this._drawPie(svg, items, total);
       else this._drawAxes(svg, items);
-      this._tip = document.createElement("div");
-      this._tip.className = "rs-chart-svg__tip";
+      this._tip = Object.assign(document.createElement("div"), { className: "rs-chart-svg__tip", hidden: true });
       this._tip.setAttribute("role", "tooltip");
-      this._tip.hidden = true;
       this._frame.append(svg, this._tip, this._buildTable(items));
     }
 
-    _patternId(index) {
-      return `rs-chart-svg-${this._id}-${index}`;
-    }
+    _patternId(index) { return `rs-chart-svg-${this._id}-${index}`; }
 
     // Makes a shape focusable and clickable; the index links it back to the data
     _makeMark(shape, item, index, extraClass) {
-      shape.setAttribute("class", "rs-chart-svg__mark " + extraClass);
-      shape.setAttribute("tabindex", "0");
-      shape.setAttribute("role", "button");
-      shape.setAttribute("aria-label", `${item.label}: ${item.value}`);
+      const attributes = { class: "rs-chart-svg__mark " + extraClass, tabindex: 0, role: "button", "aria-label": `${item.label}: ${item.value}` };
+      Object.entries(attributes).forEach(([name, value]) => shape.setAttribute(name, value));
       shape.dataset.index = index;
       return shape;
     }
 
     _drawAxes(svg, items) {
-      const plotWidth = WIDTH - PAD.left - PAD.right;
       const plotHeight = HEIGHT - PAD.top - PAD.bottom;
       const top = niceMax(Math.max(...items.map((item) => item.value)));
       const yOf = (value) => PAD.top + plotHeight * (1 - value / top);
-      const band = plotWidth / items.length;
+      const band = (WIDTH - PAD.left - PAD.right) / items.length;
       // Five equal steps from 0 up to the top value
       for (let step = 0; step <= GRID_STEPS; step += 1) {
         const y = yOf((top * step) / GRID_STEPS) + 0.5;
-        svg.append(createSvg("line", { class: "rs-chart-svg__grid", x1: PAD.left, x2: WIDTH - PAD.right, y1: y, y2: y }));
-        svg.append(createText(Number(((top * step) / GRID_STEPS).toFixed(2)), PAD.left - 6, y + 4, "end"));
+        const grid = createSvg("line", { class: "rs-chart-svg__grid", x1: PAD.left, x2: WIDTH - PAD.right, y1: y, y2: y });
+        // toPrecision drops float noise such as 0.30000000000000004
+        svg.append(grid, createText(Number(((top * step) / GRID_STEPS).toPrecision(3)), PAD.left - 6, y + 4, "end"));
       }
-      svg.append(createSvg("path", {
-        class: "rs-chart-svg__axis",
-        d: `M${PAD.left + 1} ${PAD.top}V${HEIGHT - PAD.bottom}H${WIDTH - PAD.right}`,
-      }));
+      svg.append(createSvg("path", { class: "rs-chart-svg__axis", d: `M${PAD.left + 1} ${PAD.top}V${HEIGHT - PAD.bottom}H${WIDTH - PAD.right}` }));
 
       const centers = items.map((item, index) => PAD.left + band * index + band / 2);
       if (this.type === "line") {
@@ -334,15 +314,12 @@ rs-chart-svg .rs-chart-svg__hidden {
         }
         svg.append(this._makeMark(mark, item, index, ""));
         // Direct labels: the value above the mark, the name under the axis
-        svg.append(createText(item.value, centers[index], y - 8, "middle"));
-        svg.append(createText(item.label, centers[index], HEIGHT - PAD.bottom + 16, "middle"));
+        svg.append(createText(item.value, centers[index], y - 8, "middle"), createText(item.label, centers[index], HEIGHT - PAD.bottom + 16, "middle"));
       });
     }
 
     _drawPie(svg, items, total) {
-      const centerX = WIDTH / 2;
-      const centerY = HEIGHT / 2;
-      const radius = 76;
+      const [centerX, centerY, radius] = [WIDTH / 2, HEIGHT / 2, 76];
       let start = -Math.PI / 2;
       items.forEach((item, index) => {
         const fraction = item.value / total;
@@ -372,19 +349,17 @@ rs-chart-svg .rs-chart-svg__hidden {
     // Same data as text, hidden from the eye but not from screen readers
     _buildTable(items) {
       // The wrapper does the hiding because a caption escapes the clipping of its own table
-      const wrapper = document.createElement("div");
-      wrapper.className = "rs-chart-svg__hidden";
+      const wrapper = Object.assign(document.createElement("div"), { className: "rs-chart-svg__hidden" });
       const table = document.createElement("table");
-      const caption = document.createElement("caption");
-      caption.textContent = this.title || "Title missing";
-      const head = document.createElement("tr");
-      head.append(createCell("th", "Label", "col"), createCell("th", "Value", "col"));
-      const rows = items.map((item) => {
+      const caption = Object.assign(document.createElement("caption"), { textContent: this.title || "Title missing" });
+      const addRow = (...cells) => {
         const row = document.createElement("tr");
-        row.append(createCell("th", item.label, "row"), createCell("td", item.value));
-        return row;
-      });
-      table.append(caption, head, ...rows);
+        row.append(...cells);
+        table.append(row);
+      };
+      table.append(caption);
+      addRow(createCell("th", "Label", "col"), createCell("th", "Value", "col"));
+      items.forEach((item) => addRow(createCell("th", item.label, "row"), createCell("td", item.value)));
       wrapper.append(table);
       return wrapper;
     }
@@ -415,11 +390,8 @@ rs-chart-svg .rs-chart-svg__hidden {
       event.preventDefault();
       const index = Number(mark.dataset.index);
       const item = this._current[index];
-      this.dispatchEvent(new CustomEvent("rs-chart-select", {
-        bubbles: true,
-        composed: true,
-        detail: { index, label: item.label, value: item.value },
-      }));
+      const detail = { index, label: item.label, value: item.value };
+      this.dispatchEvent(new CustomEvent("rs-chart-select", { bubbles: true, composed: true, detail }));
     }
   }
 

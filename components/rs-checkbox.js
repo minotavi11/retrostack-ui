@@ -2,7 +2,7 @@
 // Requires: nothing
 // Covers: SVG animated, advanced SVG (clipPath)
 
-// How it works: a real <input type="checkbox"> sits invisibly on top of the 20px box,
+// How it works: a real <input type="checkbox"> sits invisibly on top of the box,
 // so clicks, Space, forms and focus are all native. CSS reads the input's own
 // :checked / :indeterminate state and draws the SVG check by moving stroke-dashoffset.
 // A clipPath keeps the strokes inside the box. "required" shows an error after a change
@@ -42,8 +42,8 @@ rs-checkbox .rs-checkbox__box {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: calc(var(--rs-space-4) + var(--rs-space-1));
+  height: calc(var(--rs-space-4) + var(--rs-space-1));
   margin: var(--rs-frame-outset);
   background: var(--rs-surface-alt);
   color: var(--rs-fg);
@@ -59,7 +59,7 @@ rs-checkbox .rs-checkbox__input {
   opacity: 0;
   cursor: inherit;
 }
-rs-checkbox .rs-checkbox__row:hover .rs-checkbox__box {
+rs-checkbox:not([disabled]) .rs-checkbox__row:hover .rs-checkbox__box {
   background: var(--rs-surface-hover);
 }
 rs-checkbox .rs-checkbox__input:focus-visible + .rs-checkbox__svg {
@@ -76,8 +76,8 @@ rs-checkbox[disabled] .rs-checkbox__box {
   box-shadow: var(--rs-frame-flat);
 }
 rs-checkbox .rs-checkbox__svg {
-  width: 16px;
-  height: 16px;
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
   pointer-events: none;
   shape-rendering: crispEdges;
 }
@@ -228,6 +228,8 @@ rs-checkbox .rs-checkbox__icon {
         this._input.name = this.name;
       } else {
         this._input[name] = this.hasAttribute(name);
+        // The default value is what form.reset() restores, so it follows the attribute
+        if (name === "checked") this._input.defaultChecked = this.hasAttribute(name);
       }
       this._validate();
     }

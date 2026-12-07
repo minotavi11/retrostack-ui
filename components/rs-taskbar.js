@@ -48,6 +48,11 @@ rs-taskbar .rs-taskbar__button[aria-pressed="true"] {
   font-weight: 700;
   box-shadow: var(--rs-frame-pressed);
 }
+rs-taskbar .rs-taskbar__start:active {
+  background: var(--rs-surface-active);
+  color: var(--rs-on-surface-active);
+  box-shadow: var(--rs-frame-pressed);
+}
 rs-taskbar .rs-taskbar__button:focus-visible {
   outline: var(--rs-focus-outline);
   outline-offset: var(--rs-focus-offset);
@@ -123,7 +128,7 @@ rs-taskbar [hidden] {
     }
 
     attributeChangedCallback() {
-      if (!this._built) return;
+      if (!this._built || !this.isConnected) return;
       this._startClock();
     }
 
@@ -165,6 +170,7 @@ rs-taskbar [hidden] {
       document.querySelectorAll("rs-window[id]").forEach((win) => {
         if (win.getAttribute("open") !== "false") this._addButton(win.id, win.getAttribute("title"));
       });
+      this._updatePressed();
     }
 
     _addButton(id, title) {
@@ -202,7 +208,8 @@ rs-taskbar [hidden] {
         // A window opened later (or reopened) shows up the first time it is focused or minimized
         this._addButton(id, event.target.getAttribute("title"));
         if (event.type === "rs-window-focus") this._activeId = id;
-        else if (event.detail.minimized && this._activeId === id) this._activeId = null;
+        else if (!event.detail.minimized) this._activeId = id;
+        else if (this._activeId === id) this._activeId = null;
       }
       this._updatePressed();
     }
@@ -219,11 +226,13 @@ rs-taskbar [hidden] {
       const id = button.dataset.id;
       const win = document.getElementById(id);
       if (win) {
-        // Only the public minimized attribute is changed; rs-window raises itself when it restores
-        if (win.hasAttribute("minimized")) win.removeAttribute("minimized");
+        // Only public attributes are changed; rs-window raises itself when it reopens or restores
+        if (win.getAttribute("open") === "false") win.setAttribute("open", "true");
+        else if (win.hasAttribute("minimized")) win.removeAttribute("minimized");
         else {
-          const titlebar = win.querySelector(".rs-window__titlebar");
-          if (titlebar) titlebar.focus();
+          // rs-window raises itself on a pointerdown on its host, so we send one (no private code is called)
+          const type = "pointerdown";
+          win.dispatchEvent(typeof PointerEvent === "function" ? new PointerEvent(type, { bubbles: true }) : new Event(type, { bubbles: true }));
         }
       }
       this.dispatchEvent(new CustomEvent("rs-taskbar-select", {

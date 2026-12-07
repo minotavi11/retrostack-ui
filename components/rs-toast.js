@@ -126,6 +126,9 @@ rs-toast .rs-toast__close:focus-visible {
   outline: var(--rs-focus-outline);
   outline-offset: var(--rs-focus-offset);
 }
+@media (prefers-reduced-motion: reduce) {
+  rs-toast .rs-toast__line { animation: none; }
+}
 @keyframes rs-toast-slide {
   from { transform: translateX(120%); }
   to { transform: translateX(0); }
@@ -168,7 +171,10 @@ rs-toast .rs-toast__close:focus-visible {
       this._timer = 0;
       this._closed = false;
       this._onPause = () => { this._pause(); };
-      this._onResume = () => { this._resume(); };
+      // Stay paused while the pointer is over the toast or focus is inside it
+      this._onResume = () => {
+        if (!this.matches(":hover, :focus-within")) this._resume();
+      };
     }
 
     connectedCallback() {
@@ -270,7 +276,9 @@ rs-toast .rs-toast__close:focus-visible {
       if (this._closed) return;
       this._closed = true;
       this.dispatchEvent(new CustomEvent("rs-toast-close", { bubbles: true, composed: true }));
+      const stack = this.parentElement;
       this.remove();
+      if (stack && stack.localName === "rs-toast-stack" && !stack.children.length) stack.remove();
     }
 
     _warnOnce(message) {
@@ -283,7 +291,9 @@ rs-toast .rs-toast__close:focus-visible {
       const type = this.type;
       // The CSS colour rules read the attribute, so an invalid value must be replaced
       if (this.getAttribute("type") !== type) this.setAttribute("type", type);
-      this.setAttribute("role", type === "danger" ? "alert" : "status");
+      // Non-danger toasts are announced by the stack, which is a polite live region
+      if (type === "danger") this.setAttribute("role", "alert");
+      else this.removeAttribute("role");
       this._status.replaceChildren(makeSvg(24, ICONS[type]));
       this._word.textContent = WORDS[type] + ": ";
       this._text.textContent = this._messageText;
@@ -300,8 +310,10 @@ rs-toast .rs-toast__close:focus-visible {
 
     _startTimer() {
       if (this._timer || this.duration === 0) return;
+      // Real clock time, so a throttled background tab cannot stretch the toast
+      this._endsAt = Date.now() + this._remaining;
       this._timer = setInterval(() => {
-        this._remaining -= TICK;
+        this._remaining = this._endsAt - Date.now();
         this._paintBar();
         if (this._remaining <= 0) this.close();
       }, TICK);
@@ -312,7 +324,10 @@ rs-toast .rs-toast__close:focus-visible {
       this._timer = 0;
     }
 
-    _pause() { this._stopTimer(); }
+    _pause() {
+      if (this._timer) this._remaining = this._endsAt - Date.now();
+      this._stopTimer();
+    }
     _resume() { this._startTimer(); }
 
     _paintBar() {
@@ -340,11 +355,14 @@ rs-toast .rs-toast__close:focus-visible {
       let stack = document.querySelector("rs-toast-stack");
       if (!stack) {
         stack = document.createElement("rs-toast-stack");
+        stack.setAttribute("role", "status");
         document.body.append(stack);
       }
       const toast = document.createElement("rs-toast");
-      toast.textContent = String(message);
       toast.setAttribute("type", type);
+      // Danger needs role="alert" in place before its text arrives, or it is not announced
+      if (type === "danger") toast.setAttribute("role", "alert");
+      toast.textContent = String(message);
       toast.setAttribute("duration", duration);
       if (sound) toast.setAttribute("sound", "");
       stack.append(toast);

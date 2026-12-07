@@ -65,6 +65,9 @@ rs-color-picker .rs-color-picker__swatch {
   box-shadow: var(--rs-frame-raised);
   cursor: pointer;
 }
+rs-color-picker .rs-color-picker__swatch:hover:not([aria-pressed="true"]) {
+  box-shadow: var(--rs-frame-flat);
+}
 rs-color-picker .rs-color-picker__swatch[aria-pressed="true"] {
   box-shadow: var(--rs-frame-pressed);
 }
@@ -91,6 +94,8 @@ rs-color-picker .rs-color-picker__swatch[aria-pressed="true"] .rs-color-picker__
       super();
       this._built = false;
       this._warned = new Set();
+      // The last colour we showed; the native input has already changed when its event fires
+      this._value = DEFAULT_VALUE;
       this._onThemeChange = () => {
         if (!this.hasAttribute("palette")) this._buildSwatches();
       };
@@ -188,6 +193,7 @@ rs-color-picker .rs-color-picker__swatch[aria-pressed="true"] .rs-color-picker__
       } else {
         this._warnOnce("value", `invalid value "${value}", use #rrggbb`);
       }
+      this._value = color;
       this._input.value = color;
       this._hex.textContent = color;
       this._swatches.querySelectorAll(".rs-color-picker__swatch").forEach((swatch) => {
@@ -197,9 +203,9 @@ rs-color-picker .rs-color-picker__swatch[aria-pressed="true"] .rs-color-picker__
 
     // A real user change: show it and tell the page
     _pick(value) {
-      const before = this._input.value;
+      const before = this._value;
       this._setValue(value);
-      if (this._input.value !== before) this._emit("rs-change", { value: this._input.value });
+      if (this._value !== before) this._emit("rs-change", { value: this._value });
     }
 
     _paletteColors() {
@@ -211,7 +217,8 @@ rs-color-picker .rs-color-picker__swatch[aria-pressed="true"] .rs-color-picker__
           if (HEX_COLOR.test(color)) colors.push(color);
           else this._warnOnce("palette", `ignored invalid palette colour "${part.trim()}"`);
         });
-        return colors;
+        if (colors.length > 0) return colors;
+        this._warnOnce("palette-empty", "palette has no valid colours, using the theme palette");
       }
       const styles = getComputedStyle(this);
       SERIES_TOKENS.forEach((token) => {

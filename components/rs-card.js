@@ -12,8 +12,10 @@
   if (customElements.get("rs-card")) return;
 
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-  // Stepped badge shape and a small pixel glyph, both on a 32x32 grid
-  const BADGE_PATH = "M0 4h4V0h20v4h4v4h4v20h-4v4H8v-4H4v-4H0z";
+  // The SVG is 32x32: the badge fills 0..30 and the last 2 units are room for the 2px shadow.
+  // The badge path and the gradient rect are both 30x30, so the clip does not cut the corners.
+  const BADGE_PATH = "M0 4h4V0h18v4h4v4h4v18h-4v4H8v-4H4v-4H0z";
+  const BADGE_SIZE = "30";
   const GLYPH_PATH = "M8 10h4V8h4v2h4v8h-4v2h-4v-2H8z";
   let cardCount = 0;
 
@@ -118,6 +120,8 @@ rs-card .rs-card__article:hover .rs-card__title {
         content.append(...this.childNodes);
         this._body.append(content);
         this._article.append(this._makeOrnament(), this._body);
+        this._titleId = "rs-card-title-" + cardCount;
+        this._article.setAttribute("aria-labelledby", this._titleId);
         this.append(this._article);
 
         this._updateHeading();
@@ -163,6 +167,7 @@ rs-card .rs-card__article:hover .rs-card__title {
       if (!this.heading) this._warnOnce("heading", "the heading attribute is required");
       const heading = document.createElement("h" + this.level);
       heading.className = "rs-card__title";
+      heading.id = this._titleId;
       heading.textContent = this.heading;
       if (this._heading) this._heading.replaceWith(heading);
       else this._body.prepend(heading);
@@ -218,7 +223,7 @@ rs-card .rs-card__article:hover .rs-card__title {
 
       // Filter on the group, clip on the rect inside: otherwise the clip would cut the shadow off
       const group = makeSvg("g", { filter: "url(#" + prefix + "-shadow)" });
-      group.append(makeSvg("rect", { width: "28", height: "28", fill: "url(#" + prefix + "-gradient)", "clip-path": "url(#" + prefix + "-clip)" }));
+      group.append(makeSvg("rect", { width: BADGE_SIZE, height: BADGE_SIZE, fill: "url(#" + prefix + "-gradient)", "clip-path": "url(#" + prefix + "-clip)" }));
 
       const glyph = makeSvg("use", { class: "rs-card__glyph", href: "#" + prefix + "-glyph", width: "32", height: "32" });
       const ornament = makeSvg("svg", { class: "rs-card__ornament", viewBox: "0 0 32 32", width: "32", height: "32", "aria-hidden": "true" });
@@ -229,7 +234,8 @@ rs-card .rs-card__article:hover .rs-card__title {
     // --rs-title-bg is a gradient, so we take its first and last colour for the two stops
     _paintOrnament() {
       const value = getComputedStyle(this).getPropertyValue("--rs-title-bg");
-      const colours = value.match(/#[0-9a-fA-F]+|rgba?\([^)]*\)/g) || ["currentColor"];
+      // Hex and rgb() colours are picked out of the gradient; anything else is used as it is (stop-color takes any CSS colour)
+      const colours = value.match(/#[0-9a-fA-F]+|rgba?\([^)]*\)/g) || [value.trim() || "currentColor"];
       this._stops[0].setAttribute("stop-color", colours[0]);
       this._stops[1].setAttribute("stop-color", colours[colours.length - 1]);
     }

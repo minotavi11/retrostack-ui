@@ -141,8 +141,11 @@ rs-draggable-svg .rs-draggable-svg__status {
 
       this._canvas.addEventListener("pointerdown", (event) => this._onPointerDown(event));
       this._canvas.addEventListener("pointermove", (event) => this._onPointerMove(event));
-      this._canvas.addEventListener("pointerup", () => this._endDrag());
-      this._canvas.addEventListener("pointercancel", () => this._endDrag());
+      ["pointerup", "pointercancel"].forEach((type) => {
+        this._canvas.addEventListener(type, (event) => {
+          if (this._drag && event.pointerId === this._drag.pointerId) this._endDrag();
+        });
+      });
       this._canvas.addEventListener("keydown", (event) => this._onKeydown(event));
 
       this._render();
@@ -150,6 +153,10 @@ rs-draggable-svg .rs-draggable-svg__status {
 
     attributeChangedCallback() {
       if (this._built) this._render();
+    }
+
+    disconnectedCallback() {
+      this._endDrag();
     }
 
     get width() { return this._size("width", DEFAULT_WIDTH); }
@@ -176,8 +183,12 @@ rs-draggable-svg .rs-draggable-svg__status {
 
     // Colours are token names ("accent", "series-2"), never hex values
     _colorOf(value, index) {
-      if (typeof value === "string" && /^[a-z0-9-]+$/.test(value)) return "var(--rs-" + value + ")";
-      if (value !== undefined) this._warnOnce("color" + index, "rs-draggable-svg: color must be a token name like accent, using surface");
+      if (value === undefined) return "var(--rs-surface)";
+      const token = typeof value === "string" ? "--rs-" + value : "";
+      if (/^--rs-[a-z0-9-]+$/.test(token) && getComputedStyle(this).getPropertyValue(token).trim() !== "") {
+        return "var(" + token + ")";
+      }
+      this._warnOnce("color" + index, "rs-draggable-svg: color must be an existing token name like accent, using surface");
       return "var(--rs-surface)";
     }
 
@@ -212,7 +223,11 @@ rs-draggable-svg .rs-draggable-svg__status {
       if (text === null) return this._childShapes;
       try {
         const list = JSON.parse(text);
-        if (Array.isArray(list)) return list;
+        if (Array.isArray(list)) {
+          const objects = list.filter((entry) => entry !== null && typeof entry === "object");
+          if (objects.length !== list.length) this._warnOnce("entries", "rs-draggable-svg: shapes entries must be objects, skipping the others");
+          return objects;
+        }
       } catch (error) {
         // Falls through to the warning below
       }
@@ -221,6 +236,7 @@ rs-draggable-svg .rs-draggable-svg__status {
     }
 
     _render() {
+      this._endDrag();
       const width = this.width;
       const height = this.height;
       this._canvas.replaceChildren();
@@ -251,7 +267,8 @@ rs-draggable-svg .rs-draggable-svg__status {
       const group = makeSvg("g", {
         class: "rs-draggable-svg__shape" + (shape.locked ? " rs-draggable-svg__shape--locked" : ""),
         tabindex: shape.locked ? -1 : 0,
-        role: "img",
+        role: "button",
+        "aria-roledescription": "draggable shape",
         "aria-label": name,
       }, this._canvas);
       const outline = (className, extra) => {
@@ -283,17 +300,25 @@ rs-draggable-svg .rs-draggable-svg__status {
       shape.element.setAttribute("transform", "translate(" + shape.x + " " + shape.y + ")");
     }
 
-    _moveTo(shape, x, y) {
+    // Keyboard moves announce at once; a pointer drag announces once, on drop
+    _moveTo(shape, x, y, byKeyboard) {
       const oldX = shape.x;
       const oldY = shape.y;
       this._place(shape, x, y);
-      if (shape.x === oldX && shape.y === oldY) return;
-      this._status.textContent = shape.label + ": x " + shape.x + ", y " + shape.y;
+      if (shape.x === oldX && shape.y === oldY) {
+        if (byKeyboard) this._status.textContent = shape.label + " is at the edge";
+        return;
+      }
+      if (byKeyboard) this._announce(shape);
       this.dispatchEvent(new CustomEvent("rs-shape-move", {
         bubbles: true,
         composed: true,
         detail: { index: this._shapes.indexOf(shape), x: shape.x, y: shape.y },
       }));
+    }
+
+    _announce(shape) {
+      this._status.textContent = shape.label + ": x " + shape.x + ", y " + shape.y;
     }
 
     _shapeOf(event) {
@@ -303,19 +328,22 @@ rs-draggable-svg .rs-draggable-svg__status {
 
     // Screen pixels to SVG units; stays correct when the SVG is scaled or has a viewBox
     _toSvgPoint(event) {
-      const point = new DOMPoint(event.clientX, event.clientY);
-      return point.matrixTransform(this._canvas.getScreenCTM().inverse());
+      const matrix = this._canvas.getScreenCTM();
+      // null when the svg is not displayed (display: none)
+      if (!matrix) return null;
+      return new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     }
 
     _onPointerDown(event) {
       const shape = this._shapeOf(event);
-      if (!shape) return;
+      if (!shape || event.button !== 0) return;
       if (shape.locked) {
         this._status.textContent = "Error: " + shape.label + " is locked and cannot be moved.";
         return;
       }
       const start = this._toSvgPoint(event);
-      this._drag = { shape, offsetX: shape.x - start.x, offsetY: shape.y - start.y };
+      if (!start) return;
+      this._drag = { shape, pointerId: event.pointerId, offsetX: shape.x - start.x, offsetY: shape.y - start.y };
       // Last child is drawn on top. Re-append first: it would drop the focus and the capture
       this._canvas.append(shape.element);
       shape.element.focus({ preventScroll: true });
@@ -324,15 +352,22 @@ rs-draggable-svg .rs-draggable-svg__status {
     }
 
     _onPointerMove(event) {
-      if (!this._drag) return;
+      if (!this._drag || event.pointerId !== this._drag.pointerId) return;
       const point = this._toSvgPoint(event);
+      if (!point) {
+        this._endDrag();
+        return;
+      }
       this._moveTo(this._drag.shape, point.x + this._drag.offsetX, point.y + this._drag.offsetY);
     }
 
     _endDrag() {
       if (!this._drag) return;
-      this._drag.shape.element.classList.remove("rs-draggable-svg__shape--dragging");
+      const shape = this._drag.shape;
+      shape.element.classList.remove("rs-draggable-svg__shape--dragging");
       this._drag = null;
+      // Called by _render too, where the status text is set afterwards
+      this._announce(shape);
     }
 
     _onKeydown(event) {
@@ -340,7 +375,7 @@ rs-draggable-svg .rs-draggable-svg__status {
       const shape = this._shapeOf(event);
       if (!step || !shape || shape.locked) return;
       event.preventDefault();
-      this._moveTo(shape, shape.x + step[0], shape.y + step[1]);
+      this._moveTo(shape, shape.x + step[0], shape.y + step[1], true);
     }
   }
 

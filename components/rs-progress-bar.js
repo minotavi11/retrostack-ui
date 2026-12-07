@@ -23,6 +23,7 @@
 
   const CSS = `
 rs-progress-bar {
+  position: relative;
   display: block;
   width: 100%;
   color: var(--rs-fg);
@@ -229,7 +230,8 @@ rs-progress-bar[data-state="busy"] .rs-progress-bar__segment {
       if (!this.label) this._warnOnce("the label attribute is required");
       this._labelText.textContent = this.label || "Label missing";
       this._native.setAttribute("aria-label", this.label || "Label missing");
-      this._native.setAttribute("aria-disabled", this.disabled);
+      if (this.disabled) this._native.setAttribute("aria-disabled", "true");
+      else this._native.removeAttribute("aria-disabled");
 
       // A <progress> without a value attribute is indeterminate for screen readers too
       if (state === "busy") {

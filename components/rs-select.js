@@ -22,6 +22,9 @@ rs-select {
 rs-select [hidden] {
   display: none !important;
 }
+rs-select > option {
+  display: none;
+}
 rs-select .rs-select__wrap {
   position: relative;
   margin: var(--rs-frame-outset);
@@ -43,7 +46,7 @@ rs-select .rs-select__field::placeholder {
   color: var(--rs-fg-muted);
   opacity: 1;
 }
-/* The browser's own arrow is made invisible but stays clickable on top of our chevron */
+/* The browser's own arrow is made invisible but stays clickable beside our chevron */
 rs-select .rs-select__field::-webkit-calendar-picker-indicator {
   opacity: 0;
   width: var(--rs-control-h);
@@ -73,12 +76,12 @@ rs-select .rs-select__chevron {
   right: var(--rs-space-2);
   bottom: 0;
   margin: auto 0;
-  width: 16px;
-  height: 16px;
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  pointer-events: none;
+  cursor: pointer;
   shape-rendering: crispEdges;
 }
 rs-select .rs-select__error {
@@ -118,6 +121,7 @@ rs-select .rs-select__icon {
       this._built = false;
       this._touched = false;
       this._childOptions = [];
+      this._onReady = null;
       this._warned = new Set();
     }
 
@@ -132,9 +136,18 @@ rs-select .rs-select__icon {
       if (this._built) return;
       this._built = true;
 
-      // Read the <option> children first, then clear them so they are not shown twice
-      this._childOptions = Array.from(this.querySelectorAll("option")).map((option) => option.value);
-      this.replaceChildren();
+      // The <option> children stay in place (CSS hides them). While the page is still
+      // loading they may not be parsed yet, so they are read again once it is ready.
+      this._readChildOptions();
+      if (document.readyState === "loading") {
+        this._onReady = () => {
+          this._onReady = null;
+          this._readChildOptions();
+          this._fillList();
+          this._validate();
+        };
+        document.addEventListener("DOMContentLoaded", this._onReady, { once: true });
+      }
 
       counter += 1;
       const id = "rs-select-" + counter;
@@ -152,7 +165,17 @@ rs-select .rs-select__icon {
       this._input.setAttribute("autocomplete", "off");
       this._datalist = document.createElement("datalist");
       this._datalist.id = id + "-list";
-      wrap.append(this._input, svgIcon("rs-select__chevron", "M3 6l5 5 5-5", "16"), this._datalist);
+      const chevron = svgIcon("rs-select__chevron", "M3 6l5 5 5-5", "16");
+      // Outside Chromium the browser draws no clickable arrow, so the chevron focuses the field
+      chevron.addEventListener("click", () => {
+        this._input.focus();
+        try {
+          if (typeof this._input.showPicker === "function") this._input.showPicker();
+        } catch (error) {
+          // showPicker can throw (disabled field, no user gesture); focus alone is enough
+        }
+      });
+      wrap.append(this._input, chevron, this._datalist);
 
       this._error = document.createElement("span");
       this._error.className = "rs-select__error";
@@ -192,6 +215,11 @@ rs-select .rs-select__icon {
       this._validate();
     }
 
+    disconnectedCallback() {
+      if (this._onReady) document.removeEventListener("DOMContentLoaded", this._onReady);
+      this._onReady = null;
+    }
+
     // Before the element is built there is no <input> yet, so use the attribute
     get value() { return this._built ? this._input.value : this.getAttribute("value") || ""; }
     set value(value) {
@@ -228,17 +256,33 @@ rs-select .rs-select__icon {
       }
     }
 
-    // The options attribute wins; without it the child <option> values are used
-    _values() {
+    _readChildOptions() {
+      this._childOptions = Array.from(this.querySelectorAll(":scope > option")).map((option) => {
+        const text = option.text.trim();
+        // Keep the visible text as a label only when it differs from the value
+        return { value: option.value, label: text !== option.value ? text : "" };
+      });
+    }
+
+    // The options attribute wins; without it the child <option> elements are used
+    _items() {
       if (!this.options) return this._childOptions;
-      return this.options.split(",").map((item) => item.trim()).filter((item) => item !== "");
+      return this.options.split(",")
+        .map((item) => item.trim())
+        .filter((item) => item !== "")
+        .map((item) => ({ value: item, label: "" }));
+    }
+
+    _values() {
+      return this._items().map((item) => item.value);
     }
 
     _fillList() {
       this._datalist.replaceChildren();
-      this._values().forEach((text) => {
+      this._items().forEach((item) => {
         const option = document.createElement("option");
-        option.value = text;
+        option.value = item.value;
+        if (item.label) option.label = item.label;
         this._datalist.append(option);
       });
     }

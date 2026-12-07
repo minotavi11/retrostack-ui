@@ -6,12 +6,15 @@
 // a readout "n / max". Hovering a star previews the value, clicking sets it, and the
 // arrow keys change it. The fill is animated by a CSS transition on fill and transform.
 // The readout shows the number, so the value never depends on colour alone.
+// A smaller max cuts the value down to fit. User changes are copied to the value attribute.
 
 (() => {
   if (customElements.get("rs-rating")) return;
 
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
   const DEFAULT_MAX = 5;
+  // More stars than this make no sense as a rating
+  const MAX_STARS = 20;
   const STAR_POINTS = "8,1 10,6 15,6 11,9.5 12.5,15 8,11.5 3.5,15 5,9.5 1,6 6,6";
 
   const CSS = `
@@ -116,8 +119,11 @@ rs-rating .rs-rating__number {
     attributeChangedCallback(name) {
       if (!this._built) return;
       this._update(name);
-      // A new max can make the current value too big
-      if (name === "max") this._update("value");
+      // A smaller max cuts the current value down to fit
+      if (name === "max") {
+        this._value = Math.min(this._value, this._max);
+        this._paint();
+      }
     }
 
     // Before the element is built there is no state yet, so use the attribute
@@ -135,7 +141,7 @@ rs-rating .rs-rating__number {
       if (name === "label") {
         this._stars.setAttribute("aria-label", raw || "Rating");
       } else if (name === "max") {
-        this._max = this._parseNumber("max", raw, 1, 1000, DEFAULT_MAX);
+        this._max = this._parseNumber("max", raw, 1, MAX_STARS, DEFAULT_MAX);
         this._stars.setAttribute("aria-valuemax", String(this._max));
         this._buildStars();
       } else if (name === "value") {
@@ -197,6 +203,8 @@ rs-rating .rs-rating__number {
       if (value === this._value) return;
       this._value = value;
       this._paint();
+      // Same value as _value, so the attribute callback fires no second event
+      this.setAttribute("value", value);
       this._emit("rs-change", { value });
     }
 

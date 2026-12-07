@@ -73,6 +73,8 @@ rs-spinner .rs-spinner__cell--run {
       this._frame = 0;
       this._step = -1;
       this._cells = [];
+      this._motionQuery = null;
+      this._onMotionChange = () => { this._buildRing(); };
       this._onVisibility = () => {
         if (document.hidden) this._stopLoop();
         else this._startLoop();
@@ -98,6 +100,8 @@ rs-spinner .rs-spinner__cell--run {
       }
 
       document.addEventListener("visibilitychange", this._onVisibility);
+      this._motionQuery = window.matchMedia(REDUCED_MOTION);
+      this._motionQuery.addEventListener("change", this._onMotionChange);
       this._startLoop();
     }
 
@@ -110,6 +114,7 @@ rs-spinner .rs-spinner__cell--run {
 
     disconnectedCallback() {
       document.removeEventListener("visibilitychange", this._onVisibility);
+      if (this._motionQuery) this._motionQuery.removeEventListener("change", this._onMotionChange);
       this._stopLoop();
     }
 
@@ -159,6 +164,7 @@ rs-spinner .rs-spinner__cell--run {
     // Draws the ring again; used on first build and when "method" changes
     _buildRing() {
       this._stopLoop();
+      this._step = -1;
       if (this._svg) this._svg.remove();
 
       this._svg = document.createElementNS(SVG_NAMESPACE, "svg");

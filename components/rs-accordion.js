@@ -70,7 +70,7 @@ rs-accordion .rs-accordion__panel {
   color: var(--rs-fg);
   box-shadow: var(--rs-frame-inset);
 }
-rs-accordion .rs-accordion__item[open] > .rs-accordion__panel {
+rs-accordion.is-animated .rs-accordion__item[open] > .rs-accordion__panel {
   animation: rs-accordion-open var(--rs-duration-normal) var(--rs-ease);
 }
 rs-accordion .rs-accordion__clip {
@@ -88,7 +88,7 @@ rs-accordion .rs-accordion__body {
   rs-accordion .rs-accordion__arrow {
     transition: none;
   }
-  rs-accordion .rs-accordion__item[open] > .rs-accordion__panel {
+  rs-accordion.is-animated .rs-accordion__item[open] > .rs-accordion__panel {
     animation: none;
   }
 }
@@ -196,6 +196,8 @@ rs-accordion .rs-accordion__body {
       // Ignore items we do not manage (e.g. a <details> inside a panel)
       if (!this._wasOpen.has(item) || item.open === this._wasOpen.get(item)) return;
       this._wasOpen.set(item, item.open);
+      // Items that start open must not animate on page load; from the first real toggle on they may
+      this.classList.add("is-animated");
 
       if (item.open && !this.multiple) {
         this._items().forEach((other) => {

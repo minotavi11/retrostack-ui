@@ -2,7 +2,7 @@
 // Requires: nothing
 // Covers: SVG animated
 
-// How it works: a real <input type="radio"> sits invisibly on top of the 20px box, so the
+// How it works: a real <input type="radio"> sits invisibly on top of the box, so the
 // browser handles grouping by "name", arrow keys and forms. The dot is a stepped octagon
 // (an SVG path) that CSS scales from 0 to 1 when the input is :checked. When the user picks
 // a radio, the "checked" attributes of the whole group are synced to the real state.
@@ -34,8 +34,8 @@ rs-radio .rs-radio__box {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: calc(var(--rs-space-4) + var(--rs-space-1));
+  height: calc(var(--rs-space-4) + var(--rs-space-1));
   margin: var(--rs-frame-outset);
   background: var(--rs-surface-alt);
   color: var(--rs-fg);
@@ -51,7 +51,7 @@ rs-radio .rs-radio__input {
   opacity: 0;
   cursor: inherit;
 }
-rs-radio .rs-radio__row:hover .rs-radio__box {
+rs-radio:not([disabled]) .rs-radio__row:hover .rs-radio__box {
   background: var(--rs-surface-hover);
 }
 rs-radio .rs-radio__input:focus-visible + .rs-radio__svg {
@@ -64,15 +64,15 @@ rs-radio[disabled] .rs-radio__box {
   box-shadow: var(--rs-frame-flat);
 }
 rs-radio .rs-radio__svg {
-  width: 16px;
-  height: 16px;
+  width: var(--rs-space-4);
+  height: var(--rs-space-4);
   pointer-events: none;
   shape-rendering: crispEdges;
 }
 rs-radio .rs-radio__dot {
   fill: currentColor;
   transform: scale(0);
-  transform-origin: 8px 8px;
+  transform-origin: 50% 50%;
   transition: transform var(--rs-duration-normal) var(--rs-ease);
 }
 rs-radio .rs-radio__input:checked + .rs-radio__svg .rs-radio__dot {
@@ -167,13 +167,18 @@ rs-radio .rs-radio__input:checked + .rs-radio__svg .rs-radio__dot {
         this._input.value = this.getAttribute("value") || "on";
       } else {
         this._input[name] = this.hasAttribute(name);
+        // Selecting one radio unchecks the others, so their attributes must follow
+        if (name === "checked") this._syncGroup();
       }
     }
 
-    // The browser unchecks the other radios of the group; copy that into their attributes
+    // The browser unchecks the other radios of the group (same name, same form);
+    // copy the real state of each input into its checked attribute
     _syncGroup() {
       document.querySelectorAll("rs-radio").forEach((radio) => {
-        if (radio.name === this.name && radio._built) radio.checked = radio._input.checked;
+        if (!radio._built || radio.name !== this.name) return;
+        if (radio._input.form !== this._input.form) return;
+        radio.toggleAttribute("checked", radio._input.checked);
       });
     }
 

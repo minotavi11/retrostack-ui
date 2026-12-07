@@ -16,9 +16,11 @@
   const DEFAULT_MAX_SIZE = 2000000;
   const PREVIEW_CHARACTERS = 200;
 
-  // 16x16 pixel-block shapes, drawn with currentColor
+  // 16x16 pixel-block shapes, drawn with currentColor (the error octagon has a "!" hole)
   const UPLOAD_PATH = "M8 1L2 7h4v5h4V7h4zM2 13h12v2H2z";
+  const ERROR_PATH = "M5 1h6l4 4v6l-4 4H5l-4-4V5zM7 4v5h2V4zM7 10v2h2v-2z";
   const FILE_PATH = "M3 1h7l3 3v11H3z";
+  let instanceCount = 0;
 
   const CSS = `
 rs-dropzone {
@@ -47,16 +49,18 @@ rs-dropzone .rs-dropzone__remove:focus-visible {
   outline-offset: var(--rs-focus-offset);
 }
 rs-dropzone .rs-dropzone__zone--over {
-  box-shadow: var(--rs-frame-pressed);
-  outline: var(--rs-border-width) solid var(--rs-fg);
+  box-shadow: inset 0 0 0 var(--rs-border-width) var(--rs-fg), var(--rs-frame-pressed);
+  outline: none;
 }
 rs-dropzone .rs-dropzone__zone--error {
-  outline: var(--rs-border-width) solid var(--rs-danger);
+  box-shadow: inset 0 0 0 var(--rs-border-width) var(--rs-danger), var(--rs-frame-inset);
+  outline: none;
 }
 rs-dropzone .rs-dropzone__icon {
   width: calc(var(--rs-control-h) + var(--rs-space-2));
   height: calc(var(--rs-control-h) + var(--rs-space-2));
   fill: currentColor;
+  fill-rule: evenodd;
   shape-rendering: crispEdges;
 }
 rs-dropzone .rs-dropzone__hint,
@@ -65,17 +69,17 @@ rs-dropzone .rs-dropzone__message {
   color: var(--rs-fg-muted);
   font-size: var(--rs-text-sm);
 }
-rs-dropzone .rs-dropzone__message {
-  margin: var(--rs-space-2) 0 0;
-}
 rs-dropzone .rs-dropzone__message--error {
   color: var(--rs-danger);
+}
+rs-dropzone .rs-dropzone__message,
+rs-dropzone .rs-dropzone__list {
+  margin: var(--rs-space-2) 0 0;
 }
 rs-dropzone .rs-dropzone__list {
   display: flex;
   flex-direction: column;
   gap: var(--rs-space-2);
-  margin: var(--rs-space-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -121,15 +125,11 @@ rs-dropzone .rs-dropzone__remove {
   padding: 0 var(--rs-space-4);
   margin: var(--rs-frame-outset);
   border: 0;
-  border-radius: var(--rs-radius);
   background: var(--rs-surface);
   color: var(--rs-fg);
   font: inherit;
   box-shadow: var(--rs-frame-raised);
   cursor: pointer;
-}
-rs-dropzone .rs-dropzone__remove:active {
-  box-shadow: var(--rs-frame-pressed);
 }
 @keyframes rs-dropzone-bob {
   from { transform: translateY(0); }
@@ -149,11 +149,11 @@ rs-dropzone .rs-dropzone__remove:active {
 
   const makeIcon = (path, className) => {
     const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+    const shape = document.createElementNS(SVG_NAMESPACE, "path");
+    shape.setAttribute("d", path);
     svg.setAttribute("viewBox", "0 0 16 16");
     svg.setAttribute("class", className);
     svg.setAttribute("aria-hidden", "true");
-    const shape = document.createElementNS(SVG_NAMESPACE, "path");
-    shape.setAttribute("d", path);
     svg.append(shape);
     return svg;
   };
@@ -167,6 +167,7 @@ rs-dropzone .rs-dropzone__remove:active {
       this._warned = new Set();
       this._files = [];
       this._urls = [];
+      this._readers = [];
     }
 
     connectedCallback() {
@@ -177,8 +178,13 @@ rs-dropzone .rs-dropzone__remove:active {
         document.head.appendChild(style);
       }
 
-      if (this._built) return;
+      if (this._built) {
+        // Moved in the DOM: disconnect revoked the preview URLs, so draw the list again
+        this._renderList();
+        return;
+      }
       this._built = true;
+      instanceCount += 1;
 
       this._input = document.createElement("input");
       this._input.type = "file";
@@ -188,11 +194,16 @@ rs-dropzone .rs-dropzone__remove:active {
       this._zone.className = "rs-dropzone__zone";
       this._zone.tabIndex = 0;
       this._zone.setAttribute("role", "button");
-      this._zone.setAttribute("aria-label", "Drop files here or press Enter to choose files");
       this._title = document.createElement("b");
+      this._title.id = "rs-dropzone-title-" + instanceCount;
       this._hint = document.createElement("span");
+      this._hint.id = "rs-dropzone-hint-" + instanceCount;
       this._hint.className = "rs-dropzone__hint";
-      this._zone.append(makeIcon(UPLOAD_PATH, "rs-dropzone__icon"), this._title, this._hint);
+      // Name = the title, description = the hint, so the hint is not read twice
+      this._zone.setAttribute("aria-labelledby", this._title.id);
+      this._zone.setAttribute("aria-describedby", this._hint.id);
+      this._icon = makeIcon(UPLOAD_PATH, "rs-dropzone__icon");
+      this._zone.append(this._icon, this._title, this._hint);
       // role="status" is a live region: screen readers announce each result
       this._message = document.createElement("p");
       this._message.className = "rs-dropzone__message";
@@ -203,9 +214,10 @@ rs-dropzone .rs-dropzone__remove:active {
 
       this._zone.addEventListener("click", () => this._input.click());
       this._zone.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        this._input.click();
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          this._input.click();
+        }
       });
       ["dragenter", "dragover"].forEach((type) => {
         this._zone.addEventListener(type, (event) => this._onDragOver(event));
@@ -233,8 +245,8 @@ rs-dropzone .rs-dropzone__remove:active {
     }
 
     disconnectedCallback() {
-      // Preview URLs keep the file in memory until revoked
-      this.clear();
+      // Preview URLs keep the file in memory until revoked; the files themselves stay
+      this._stopPreviews();
     }
 
     get accept() { return this.getAttribute("accept") || ""; }
@@ -253,12 +265,18 @@ rs-dropzone .rs-dropzone__remove:active {
 
     // Removes all files and revokes their preview URLs
     clear() {
-      this._urls.forEach((url) => URL.revokeObjectURL(url));
-      this._urls = [];
+      this._stopPreviews();
       this._files = [];
       if (!this._built) return;
       this._list.replaceChildren();
       this._showMessage("", false);
+    }
+
+    _stopPreviews() {
+      this._urls.forEach((url) => URL.revokeObjectURL(url));
+      this._urls = [];
+      this._readers.forEach((reader) => reader.abort());
+      this._readers = [];
     }
 
     _warnOnce(key, message) {
@@ -267,19 +285,16 @@ rs-dropzone .rs-dropzone__remove:active {
       console.warn(message);
     }
 
-    _emit(name, detail) {
-      this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
-    }
-
     _updateTexts() {
       this._input.multiple = this.multiple;
       this._input.accept = this.accept;
       this._title.textContent = this.multiple ? "Drop files here" : "Drop a file here";
-      const types = this.accept ? "Allowed: " + this.accept + ". " : "";
-      this._hint.textContent = "or click to choose. " + types + "Up to " + formatSize(this.maxSize) + ".";
+      this._hint.textContent = "or click to choose. " + (this.accept ? "Allowed: " + this.accept + ". " : "") + "Up to " + formatSize(this.maxSize) + ".";
     }
 
     _onDragOver(event) {
+      // Dragging selected text or a link over the zone is not a file drop
+      if (!Array.from(event.dataTransfer.types).includes("Files")) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
       this._zone.classList.add("rs-dropzone__zone--over");
@@ -289,6 +304,7 @@ rs-dropzone .rs-dropzone__remove:active {
       this._message.textContent = text;
       this._message.classList.toggle("rs-dropzone__message--error", isError);
       this._zone.classList.toggle("rs-dropzone__zone--error", isError);
+      this._icon.firstChild.setAttribute("d", isError ? ERROR_PATH : UPLOAD_PATH);
     }
 
     // accept is a comma list of MIME types ("image/png"), wildcards ("image/*") or extensions (".txt")
@@ -297,7 +313,7 @@ rs-dropzone .rs-dropzone__remove:active {
       const name = file.name.toLowerCase();
       return this.accept.split(",").some((entry) => {
         const rule = entry.trim().toLowerCase();
-        if (rule === "") return false;
+        if (!rule) return false;
         if (rule.startsWith(".")) return name.endsWith(rule);
         if (rule.endsWith("/*")) return file.type.startsWith(rule.slice(0, -1));
         return file.type === rule;
@@ -320,21 +336,26 @@ rs-dropzone .rs-dropzone__remove:active {
         }
       });
 
-      // Replace the list first: clear() also wipes the message line
       if (accepted.length > 0) this._setFiles(accepted);
       if (reasons.length > 0) {
         this._showMessage("Error: " + reasons.join(". "), true);
-        this._emit("rs-files-rejected", { reasons });
+        this.dispatchEvent(new CustomEvent("rs-files-rejected", { bubbles: true, composed: true, detail: { reasons } }));
       } else {
         this._showMessage(accepted.length + (accepted.length === 1 ? " file added" : " files added"), false);
       }
-      if (accepted.length > 0) this._emit("rs-files", { files: accepted.slice() });
+      if (accepted.length > 0) {
+        this.dispatchEvent(new CustomEvent("rs-files", { bubbles: true, composed: true, detail: { files: accepted.slice() } }));
+      }
     }
 
     _setFiles(files) {
-      this.clear();
       this._files = files;
-      files.forEach((file) => this._list.append(this._makeItem(file)));
+      this._renderList();
+    }
+
+    _renderList() {
+      this._stopPreviews();
+      this._list.replaceChildren(...this._files.map((file) => this._makeItem(file)));
     }
 
     _makeItem(file) {
@@ -373,7 +394,11 @@ rs-dropzone .rs-dropzone__remove:active {
       remove.className = "rs-dropzone__remove";
       remove.textContent = "Remove";
       remove.setAttribute("aria-label", "Remove " + file.name);
-      remove.addEventListener("click", () => this._removeFile(file));
+      remove.addEventListener("click", () => {
+        this._setFiles(this._files.filter((other) => other !== file));
+        this._showMessage("", false);
+        this._zone.focus();
+      });
 
       item.append(preview, meta, remove);
       return item;
@@ -382,17 +407,11 @@ rs-dropzone .rs-dropzone__remove:active {
     // Reads only the start of the file, so a big text file is not loaded completely
     _readSnippet(file, target) {
       const reader = new FileReader();
+      this._readers.push(reader);
       reader.addEventListener("load", () => {
         target.textContent = String(reader.result).slice(0, PREVIEW_CHARACTERS);
       });
       reader.readAsText(file.slice(0, PREVIEW_CHARACTERS * 4));
-    }
-
-    _removeFile(file) {
-      // Rebuild the list: simplest way to keep the preview URLs and the DOM in step
-      this._setFiles(this._files.filter((other) => other !== file));
-      this._showMessage("", false);
-      this._zone.focus();
     }
   }
 

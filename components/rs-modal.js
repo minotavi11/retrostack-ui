@@ -122,6 +122,7 @@ rs-modal .rs-modal__body {
       this._opener = null;
       this._reason = "api";
       this._writingBack = false;
+      this._onAnimationEnd = (event) => this._handleAnimationEnd(event);
     }
 
     connectedCallback() {
@@ -136,11 +137,12 @@ rs-modal .rs-modal__body {
         this._built = true;
         this._build();
       }
-      // A removed dialog leaves the top layer, so open it again when the element returns
       if (this.open) this._show();
     }
 
     disconnectedCallback() {
+      // A removed dialog leaves the top layer; drop "open" so a reconnect calls showModal again
+      if (this._dialog && this._dialog.open) this.removeAttribute("open");
       this._opener = null;
     }
 
@@ -155,6 +157,7 @@ rs-modal .rs-modal__body {
 
     get open() { return this.hasAttribute("open"); }
     set open(value) { this.toggleAttribute("open", Boolean(value)); }
+    // Note: the browser also shows a native tooltip for the title attribute over the whole modal
     get title() { return this.getAttribute("title") || ""; }
     set title(value) { this.setAttribute("title", value); }
     // Default true: only the text "false" turns it off
@@ -197,6 +200,7 @@ rs-modal .rs-modal__body {
 
       closeButton.addEventListener("click", () => this._close("button"));
       // Esc: stop the instant close so our closing animation can run first
+      // (Esc during the closing animation is ignored by _close)
       this._dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
         this._close("esc");
@@ -236,19 +240,27 @@ rs-modal .rs-modal__body {
       const dialog = this._dialog;
       if (!dialog.open || dialog.classList.contains("is-closing")) return;
       this._reason = reason;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No animation when the user wants none, or when nothing is rendered (animationend would never come)
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || dialog.getClientRects().length === 0) {
         dialog.close();
         return;
       }
       dialog.classList.add("is-closing");
-      dialog.addEventListener("animationend", () => {
-        dialog.classList.remove("is-closing");
-        dialog.close();
-      }, { once: true });
+      dialog.addEventListener("animationend", this._onAnimationEnd);
+    }
+
+    // Animated children bubble their animationend too, so only the dialog's own counts
+    _handleAnimationEnd(event) {
+      if (event.target !== this._dialog) return;
+      this._dialog.removeEventListener("animationend", this._onAnimationEnd);
+      this._dialog.close();
     }
 
     // Runs after every close, whatever started it
     _finishClose() {
+      this._dialog.classList.remove("is-closing");
+      this._dialog.removeEventListener("animationend", this._onAnimationEnd);
       this._writingBack = true;
       this.removeAttribute("open");
       this._writingBack = false;

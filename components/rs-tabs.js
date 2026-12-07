@@ -144,11 +144,13 @@ rs-tabs .rs-tabs__panel {
         tab.id = tab.id || "tab-" + index;
         tab.disabled = tab.button.hasAttribute("disabled") || tab.button.getAttribute("aria-disabled") === "true";
         tab.button.removeAttribute("disabled");
-        tab.button.className = "rs-tabs__tab";
+        tab.button.classList.add("rs-tabs__tab");
         tab.button.id = base + "-tab-" + index;
         tab.button.setAttribute("role", "tab");
         tab.button.setAttribute("aria-disabled", String(tab.disabled));
-        tab.panel.className = "rs-tabs__panel";
+        tab.panel.classList.add("rs-tabs__panel");
+        // Focusable so keyboard users can reach panel content that has no focusable child
+        tab.panel.tabIndex = 0;
         tab.panel.id = tab.panel.id || base + "-panel-" + index;
         tab.button.setAttribute("aria-controls", tab.panel.id);
         tab.panel.setAttribute("role", "tabpanel");
@@ -206,6 +208,7 @@ rs-tabs .rs-tabs__panel {
 
     _onKeyDown(event) {
       const enabled = this._tabs.map((tab, i) => i).filter((i) => !this._tabs[i].disabled);
+      if (enabled.length === 0) return;
       const position = enabled.indexOf(this._current);
       let next = -1;
       if (event.key === "ArrowRight") next = enabled[(position + 1) % enabled.length];

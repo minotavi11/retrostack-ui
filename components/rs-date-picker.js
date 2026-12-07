@@ -14,7 +14,6 @@
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-  const COPIED = ["name", "min", "max"];
   let counter = 0;
 
   const CSS = `
@@ -119,7 +118,7 @@ rs-date-picker .rs-date-picker__icon {
       this._readout = document.createElement("span");
       this._readout.className = "rs-date-picker__readout";
       this._readout.id = id + "-readout";
-      this._readout.setAttribute("aria-live", "polite");
+      // Read through aria-describedby when the field gets focus, so no aria-live (it would speak twice)
 
       this._error = document.createElement("span");
       this._error.className = "rs-date-picker__error";
@@ -180,6 +179,14 @@ rs-date-picker .rs-date-picker__icon {
       }
     }
     get date() { return parseIso(this.value); }
+    get label() { return this.getAttribute("label") || ""; }
+    set label(value) { this.setAttribute("label", value); }
+    get name() { return this.getAttribute("name") || ""; }
+    set name(value) { this.setAttribute("name", value); }
+    get min() { return this.getAttribute("min") || ""; }
+    set min(value) { this.setAttribute("min", value); }
+    get max() { return this.getAttribute("max") || ""; }
+    set max(value) { this.setAttribute("max", value); }
     get required() { return this.hasAttribute("required"); }
     set required(value) { this.toggleAttribute("required", Boolean(value)); }
 
@@ -202,6 +209,13 @@ rs-date-picker .rs-date-picker__icon {
       } else {
         this._input.setAttribute(name, value);
       }
+      if (name === "min" || name === "max") this._checkRange();
+    }
+
+    _checkRange() {
+      const min = parseIso(this._input.min);
+      const max = parseIso(this._input.max);
+      if (min && max && min > max) this._warnOnce("range", "min is after max, no date can be valid");
     }
 
     _refresh() {
@@ -253,17 +267,6 @@ rs-date-picker .rs-date-picker__icon {
       this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
     }
   }
-
-  COPIED.forEach((name) => {
-    Object.defineProperty(RsDatePicker.prototype, name, {
-      get() { return this.getAttribute(name) || ""; },
-      set(value) { this.setAttribute(name, value); },
-    });
-  });
-  Object.defineProperty(RsDatePicker.prototype, "label", {
-    get() { return this.getAttribute("label") || ""; },
-    set(value) { this.setAttribute("label", value); },
-  });
 
   customElements.define("rs-date-picker", RsDatePicker);
 })();

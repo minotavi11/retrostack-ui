@@ -24,6 +24,29 @@
   <script defer src="components/rs-editable.js"></script>
   <script defer src="components/rs-location-card.js"></script>
   <script defer src="components/rs-media-player.js"></script>
+  <script defer src="components/rs-checkbox.js"></script>
+  <script defer src="components/rs-radio.js"></script>
+  <script defer src="components/rs-textarea.js"></script>
+  <script defer src="components/rs-select.js"></script>
+  <script defer src="components/rs-date-picker.js"></script>
+  <script defer src="components/rs-color-picker.js"></script>
+  <script defer src="components/rs-rating.js"></script>
+  <script defer src="components/rs-toast.js"></script>
+  <script defer src="components/rs-spinner.js"></script>
+  <script defer src="components/rs-progress-bar.js"></script>
+  <script defer src="components/rs-chart-svg.js"></script>
+  <script defer src="components/rs-table.js"></script>
+  <script defer src="components/rs-clock.js"></script>
+  <script defer src="components/rs-dropzone.js"></script>
+  <script defer src="components/rs-draggable-svg.js"></script>
+  <script defer src="components/rs-terminal.js"></script>
+  <script defer src="components/rs-navbar.js"></script>
+  <script defer src="components/rs-taskbar.js"></script>
+  <script defer src="components/rs-tabs.js"></script>
+  <script defer src="components/rs-accordion.js"></script>
+  <script defer src="components/rs-modal.js"></script>
+  <script defer src="components/rs-card.js"></script>
+  <script defer src="components/rs-tooltip.js"></script>
   <style>
     /* Page-only styles. Tokens only, frames come from box-shadow tokens. */
     .site-header {
@@ -45,31 +68,14 @@
     .site-nav {
       flex: 1;
     }
-    .site-nav ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--rs-space-2);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .site-nav a {
-      display: block;
-      padding: var(--rs-space-1) var(--rs-space-3);
-      background: var(--rs-surface);
-      color: var(--rs-fg);
-      text-decoration: none;
-      box-shadow: var(--rs-frame-raised);
-    }
-    .site-nav a:active {
-      box-shadow: var(--rs-frame-pressed);
-    }
     a:focus-visible {
       outline: var(--rs-focus-outline);
       outline-offset: var(--rs-focus-offset);
     }
     main {
       padding: var(--rs-space-5);
+      /* Room for the fixed rs-taskbar at the bottom */
+      padding-bottom: calc(var(--rs-control-h) * 2 + var(--rs-space-5));
     }
     .demo-panel {
       background: var(--rs-surface);
@@ -152,18 +158,16 @@
 <body>
   <header class="site-header">
     <p class="site-title">RetroStack</p>
-    <nav class="site-nav" aria-label="Main">
-      <ul>
-        <li><a href="#/" data-link>Home</a></li>
-        <li><a href="#/components/buttons" data-link>Buttons</a></li>
-        <li><a href="#/components/layout" data-link>Layout</a></li>
-        <li><a href="#/components/feedback" data-link>Feedback</a></li>
-        <li><a href="#/components/data" data-link>Data</a></li>
-        <li><a href="#/components/interaction" data-link>Interaction</a></li>
-        <li><a href="#/usage" data-link>Usage</a></li>
-        <li><a href="#/coverage" data-link>Coverage</a></li>
-      </ul>
-    </nav>
+    <rs-navbar class="site-nav" label="Main">
+      <a href="#/">Home</a>
+      <a href="#/components/buttons">Buttons</a>
+      <a href="#/components/layout">Layout</a>
+      <a href="#/components/feedback">Feedback</a>
+      <a href="#/components/data">Data</a>
+      <a href="#/components/interaction">Interaction</a>
+      <a href="#/usage">Usage</a>
+      <a href="#/coverage">Coverage</a>
+    </rs-navbar>
     <rs-theme-switch></rs-theme-switch>
   </header>
 
@@ -183,7 +187,7 @@
       <section data-route="/components/buttons" data-title="Buttons and inputs - RetroStack">
         <div class="demo-panel">
           <h1>Buttons and inputs</h1>
-          <p>Five components: <code>rs-button</code>, <code>rs-icon-button</code>, <code>rs-switch</code>, <code>rs-input</code> and <code>rs-slider</code>.</p>
+          <p>Twelve components: <code>rs-button</code>, <code>rs-icon-button</code>, <code>rs-switch</code>, <code>rs-input</code>, <code>rs-slider</code>, <code>rs-checkbox</code>, <code>rs-radio</code>, <code>rs-textarea</code>, <code>rs-select</code>, <code>rs-date-picker</code>, <code>rs-color-picker</code> and <code>rs-rating</code>.</p>
         </div>
 
         <article class="demo-panel">
@@ -377,12 +381,279 @@
 &lt;rs-slider label="Locked" value="40" disabled&gt;&lt;/rs-slider&gt;</code></pre>
           <p><a href="components/rs-slider.js">View source</a></p>
         </article>
+        <article class="demo-panel">
+          <h2>rs-checkbox</h2>
+          <p>Checkbox whose check mark draws itself, with a mixed (indeterminate) state.</p>
+          <div class="demo-stack">
+            <rs-checkbox label="Remember me"></rs-checkbox>
+            <rs-checkbox label="Send a copy" checked></rs-checkbox>
+            <rs-checkbox label="Select all" indeterminate></rs-checkbox>
+            <rs-checkbox label="Locked" checked disabled></rs-checkbox>
+          </div>
+          <form id="demo-terms-form" class="demo-row">
+            <rs-checkbox label="I accept the terms" name="terms" required></rs-checkbox>
+            <rs-button type="submit">Submit</rs-button>
+          </form>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-checkbox attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>visible text</td></tr>
+              <tr><th scope="row"><code>checked</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>indeterminate</code></th><td>boolean, mixed state; a click clears it</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>form field name</td></tr>
+              <tr><th scope="row"><code>required</code></th><td>boolean; shows the error after a change or a failed submit</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-checkbox events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { checked }</code>, user clicks only</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-checkbox label="Remember me"&gt;&lt;/rs-checkbox&gt;
+&lt;rs-checkbox label="Send a copy" checked&gt;&lt;/rs-checkbox&gt;
+&lt;rs-checkbox label="Select all" indeterminate&gt;&lt;/rs-checkbox&gt;
+&lt;rs-checkbox label="Locked" checked disabled&gt;&lt;/rs-checkbox&gt;
+&lt;rs-checkbox label="I accept the terms" name="terms" required&gt;&lt;/rs-checkbox&gt;</code></pre>
+          <p><a href="components/rs-checkbox.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-radio</h2>
+          <p>Radio button with a stepped dot that grows in. Radios with the same <code>name</code> form a group; arrow keys move inside it.</p>
+          <div class="demo-stack" role="radiogroup" aria-label="Size">
+            <rs-radio name="size" value="s" label="Small"></rs-radio>
+            <rs-radio name="size" value="m" label="Medium" checked></rs-radio>
+            <rs-radio name="size" value="l" label="Large"></rs-radio>
+            <rs-radio name="size" value="x" label="Extra large (disabled)" disabled></rs-radio>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-radio attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>visible text</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>group name</td></tr>
+              <tr><th scope="row"><code>value</code></th><td>value sent with the form, default <code>on</code></td></tr>
+              <tr><th scope="row"><code>checked</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-radio events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value }</code>, on the radio the user selected</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack" role="radiogroup" aria-label="Size"&gt;
+  &lt;rs-radio name="size" value="s" label="Small"&gt;&lt;/rs-radio&gt;
+  &lt;rs-radio name="size" value="m" label="Medium" checked&gt;&lt;/rs-radio&gt;
+  &lt;rs-radio name="size" value="l" label="Large"&gt;&lt;/rs-radio&gt;
+  &lt;rs-radio name="size" value="x" label="Extra large (disabled)" disabled&gt;&lt;/rs-radio&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-radio.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-textarea</h2>
+          <p>Multi-line input with a live character counter that turns red over the limit.</p>
+          <div class="demo-stack">
+            <rs-textarea label="Note" maxlength="120" placeholder="Write something..."></rs-textarea>
+            <rs-textarea label="Short note" rows="3" maxlength="20" value="This text is longer than twenty characters."></rs-textarea>
+            <rs-textarea label="Locked note" value="Locked note." disabled></rs-textarea>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-textarea attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>rows</code></th><td>height in text rows</td></tr>
+              <tr><th scope="row"><code>maxlength</code></th><td>limit shown by the counter</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>form field name</td></tr>
+              <tr><th scope="row"><code>value</code></th><td>text</td></tr>
+              <tr><th scope="row"><code>required</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>placeholder</code></th><td>hint inside the field</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-textarea events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-input</code></th><td><code>detail: { value }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-textarea label="Note" maxlength="120" placeholder="Write something..."&gt;&lt;/rs-textarea&gt;
+  &lt;rs-textarea label="Short note" rows="3" maxlength="20" value="This text is longer than twenty characters."&gt;&lt;/rs-textarea&gt;
+  &lt;rs-textarea label="Locked note" value="Locked note." disabled&gt;&lt;/rs-textarea&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-textarea.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-select</h2>
+          <p>Text field with a suggestion list (<code>datalist</code>). With <code>strict</code>, only values from the list are valid.</p>
+          <div class="demo-stack">
+            <rs-select label="Country" options="Romania, Germany, France, Spain"></rs-select>
+            <rs-select label="Country (strict)" strict options="Romania, Germany, France, Spain"></rs-select>
+            <rs-select label="Colour (child options)" value="Red">
+              <option value="Red"></option>
+              <option value="Green"></option>
+              <option value="Blue"></option>
+            </rs-select>
+            <rs-select label="Country (disabled)" value="Romania" options="Romania, Germany" disabled></rs-select>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-select attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>options</code></th><td>comma list; child <code>&lt;option&gt;</code> elements work too</td></tr>
+              <tr><th scope="row"><code>value</code></th><td>text</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>form field name</td></tr>
+              <tr><th scope="row"><code>strict</code></th><td>boolean; values outside the list are invalid</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-select events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value, valid }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-select label="Country" options="Romania, Germany, France, Spain"&gt;&lt;/rs-select&gt;
+  &lt;rs-select label="Country (strict)" strict options="Romania, Germany, France, Spain"&gt;&lt;/rs-select&gt;
+  &lt;rs-select label="Colour (child options)" value="Red"&gt;
+    &lt;option value="Red"&gt;&lt;/option&gt;
+    &lt;option value="Green"&gt;&lt;/option&gt;
+    &lt;option value="Blue"&gt;&lt;/option&gt;
+  &lt;/rs-select&gt;
+  &lt;rs-select label="Country (disabled)" value="Romania" options="Romania, Germany" disabled&gt;&lt;/rs-select&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-select.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-date-picker</h2>
+          <p>Native date input with a weekday readout such as "Thursday, in 17 days".</p>
+          <div class="demo-stack">
+            <rs-date-picker label="Deadline" value="2026-12-24"></rs-date-picker>
+            <rs-date-picker label="Start (2026 only)" min="2026-01-01" max="2026-12-31" required></rs-date-picker>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-date-picker attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>value</code></th><td><code>YYYY-MM-DD</code></td></tr>
+              <tr><th scope="row"><code>min / max</code></th><td><code>YYYY-MM-DD</code></td></tr>
+              <tr><th scope="row"><code>name</code></th><td>form field name</td></tr>
+              <tr><th scope="row"><code>required</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-date-picker events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value, date }</code>; <code>date</code> is a <code>Date</code> or <code>null</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-date-picker label="Deadline" value="2026-12-24"&gt;&lt;/rs-date-picker&gt;
+  &lt;rs-date-picker label="Start (2026 only)" min="2026-01-01" max="2026-12-31" required&gt;&lt;/rs-date-picker&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-date-picker.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-color-picker</h2>
+          <p>Native colour input with a row of palette swatches. The default palette comes from the theme's series colours.</p>
+          <div class="demo-stack">
+            <rs-color-picker label="Accent colour"></rs-color-picker>
+            <rs-color-picker label="Custom palette" palette="#111111,#ffffff,#1e93ab,#e62727,#f3f2ec" value="#1e93ab"></rs-color-picker>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-color-picker attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>value</code></th><td><code>#rrggbb</code></td></tr>
+              <tr><th scope="row"><code>palette</code></th><td>comma list of <code>#rrggbb</code> colours</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-color-picker events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value }</code>, only when the colour changes</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-color-picker label="Accent colour"&gt;&lt;/rs-color-picker&gt;
+  &lt;rs-color-picker label="Custom palette" palette="#111111,#ffffff,#1e93ab,#e62727,#f3f2ec" value="#1e93ab"&gt;&lt;/rs-color-picker&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-color-picker.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-rating</h2>
+          <p>Clickable stars drawn in SVG. Arrow keys change the value; Home and End jump to 0 and the maximum.</p>
+          <div class="demo-stack">
+            <rs-rating label="Rate this page" value="3"></rs-rating>
+            <rs-rating label="Average score" value="4" readonly></rs-rating>
+            <rs-rating label="Out of ten" max="10" value="7"></rs-rating>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-rating attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>value</code></th><td>0 to <code>max</code></td></tr>
+              <tr><th scope="row"><code>max</code></th><td>1 to 20, default 5</td></tr>
+              <tr><th scope="row"><code>readonly</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-rating events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value }</code>, user changes only</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-rating label="Rate this page" value="3"&gt;&lt;/rs-rating&gt;
+  &lt;rs-rating label="Average score" value="4" readonly&gt;&lt;/rs-rating&gt;
+  &lt;rs-rating label="Out of ten" max="10" value="7"&gt;&lt;/rs-rating&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-rating.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/layout" data-title="Layout and navigation - RetroStack">
         <div class="demo-panel">
           <h1>Layout and navigation</h1>
-          <p>Four components: <code>rs-window</code>, <code>rs-router</code>, <code>rs-theme-switch</code> and <code>rs-icon</code>. Two <code>rs-window</code> examples float on this page while you are on this route.</p>
+          <p>Eleven components: <code>rs-window</code>, <code>rs-router</code>, <code>rs-theme-switch</code>, <code>rs-icon</code>, <code>rs-navbar</code>, <code>rs-taskbar</code>, <code>rs-tabs</code>, <code>rs-accordion</code>, <code>rs-modal</code>, <code>rs-card</code> and <code>rs-tooltip</code>. Two <code>rs-window</code> examples float on this page while you are on this route.</p>
         </div>
 
         <rs-window id="win-notes" title="Notes" x="780" y="120" width="260" height="160">
@@ -437,7 +708,7 @@
 
         <article class="demo-panel">
           <h2>rs-router</h2>
-          <p>Changes the view without reloading; the back button works. It is what runs this page: every route here is a <code>section</code> with a <code>data-route</code> attribute inside one <code>rs-router</code>, and the nav links use <code>data-link</code>.</p>
+          <p>Changes the view without reloading; the back button works. It is what runs this page: every route here is a <code>section</code> with a <code>data-route</code> attribute inside one <code>rs-router</code>, and it handles links inside <code>rs-navbar</code> or with a <code>data-link</code> attribute.</p>
           <p>Routes are hash paths such as <code>index.html#/usage</code>, because <code>pushState</code> to a real path fails on <code>file://</code>. An unknown path shows the <code>data-route="*"</code> section.</p>
           <h3>Attributes</h3>
           <table class="doc-table">
@@ -565,13 +836,259 @@
 &lt;rs-icon name="info" size="24" label="Information"&gt;&lt;/rs-icon&gt;</code></pre>
           <p><a href="components/rs-icon.js">View source</a></p>
         </article>
+        <article class="demo-panel">
+          <h2>rs-navbar</h2>
+          <p>Top navigation bar with an optional drop-down. The current page is marked from <code>rs-route-change</code>. Below 480px it collapses behind a menu button. The bar at the top of this page is an <code>rs-navbar</code>.</p>
+          <rs-navbar label="Example" items='[{"label":"Home","href":"#/"},{"label":"Components","children":[{"label":"Buttons","href":"#/components/buttons"},{"label":"Layout","href":"#/components/layout"},{"label":"Feedback","href":"#/components/feedback"}]},{"label":"Usage","href":"#/usage"}]'></rs-navbar>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-navbar attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>items</code></th><td>JSON <code>[{label, href}]</code>; an item with <code>children</code> becomes a drop-down. Without it, child <code>&lt;a&gt;</code> elements are used</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>accessible name, default <code>Main</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-navbar events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-navigate</code></th><td><code>detail: { href }</code>, on any link click</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-navbar label="Example" items='[{"label":"Home","href":"#/"},{"label":"Components","children":[{"label":"Buttons","href":"#/components/buttons"},{"label":"Layout","href":"#/components/layout"},{"label":"Feedback","href":"#/components/feedback"}]},{"label":"Usage","href":"#/usage"}]'&gt;&lt;/rs-navbar&gt;</code></pre>
+          <p><a href="components/rs-navbar.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-taskbar</h2>
+          <p>Bar fixed to the bottom of the page with a Start button, one button per <code>rs-window</code> and a clock. It only listens to the <code>rs-window-*</code> events. The bar at the bottom of this page is an <code>rs-taskbar</code>; open the two windows above and watch it.</p>
+          <p>See the bottom of the page.</p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-taskbar attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>clock</code></th><td>default on; <code>"false"</code> hides the clock</td></tr>
+              <tr><th scope="row"><code>format</code></th><td><code>24h</code> (default) | <code>12h</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-taskbar events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-taskbar-select</code></th><td><code>detail: { id }</code>, the window whose button was clicked</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;!-- once, at the end of &lt;body&gt; --&gt;
+&lt;rs-taskbar&gt;&lt;/rs-taskbar&gt;
+&lt;rs-taskbar format="12h" clock="false"&gt;&lt;/rs-taskbar&gt;</code></pre>
+          <p><a href="components/rs-taskbar.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-tabs</h2>
+          <p>Tab bar with arrow-key navigation. With an <code>id</code>, the open tab is remembered for this browser session (<code>sessionStorage</code>).</p>
+          <rs-tabs id="demo-tabs" label="Demo tabs">
+            <rs-tab id="tab-overview" title="Overview"><p>Overview panel. Reload the page: the open tab stays.</p></rs-tab>
+            <rs-tab id="tab-settings" title="Settings"><p>Settings panel. Arrow keys, Home and End move between tabs.</p></rs-tab>
+            <rs-tab id="tab-log" title="Log"><p>Log panel.</p></rs-tab>
+            <rs-tab id="tab-beta" title="Beta" disabled><p>Not reachable.</p></rs-tab>
+          </rs-tabs>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-tabs attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>accessible name</td></tr>
+              <tr><th scope="row"><code>selected</code></th><td>index or tab id; default the first enabled tab</td></tr>
+              <tr><th scope="row"><code>rs-tab title</code></th><td>tab text; <code>disabled</code> on an <code>rs-tab</code> disables it</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-tabs events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-tab-change</code></th><td><code>detail: { id, index }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-tabs id="demo-tabs" label="Demo tabs"&gt;
+  &lt;rs-tab id="tab-overview" title="Overview"&gt;&lt;p&gt;Overview panel. Reload the page: the open tab stays.&lt;/p&gt;&lt;/rs-tab&gt;
+  &lt;rs-tab id="tab-settings" title="Settings"&gt;&lt;p&gt;Settings panel. Arrow keys, Home and End move between tabs.&lt;/p&gt;&lt;/rs-tab&gt;
+  &lt;rs-tab id="tab-log" title="Log"&gt;&lt;p&gt;Log panel.&lt;/p&gt;&lt;/rs-tab&gt;
+  &lt;rs-tab id="tab-beta" title="Beta" disabled&gt;&lt;p&gt;Not reachable.&lt;/p&gt;&lt;/rs-tab&gt;
+&lt;/rs-tabs&gt;</code></pre>
+          <p><a href="components/rs-tabs.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-accordion</h2>
+          <p>Collapsible panels built on native <code>&lt;details&gt;</code>, with an SVG arrow that turns. Without <code>multiple</code>, opening one closes the others.</p>
+          <rs-accordion>
+            <details open>
+              <summary>What is RetroStack?</summary>
+              <p>A UI component library with a Windows 98 look.</p>
+            </details>
+            <details>
+              <summary>Does it need a build step?</summary>
+              <p>No. Copy the files or install from npm.</p>
+            </details>
+            <details>
+              <summary>Does it work offline?</summary>
+              <p>Yes. Open index.html from disk.</p>
+            </details>
+          </rs-accordion>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-accordion attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>multiple</code></th><td>boolean; several panels may be open</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-accordion events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-toggle</code></th><td><code>detail: { index, open }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-accordion&gt;
+  &lt;details open&gt;
+    &lt;summary&gt;What is RetroStack?&lt;/summary&gt;
+    &lt;p&gt;A UI component library with a Windows 98 look.&lt;/p&gt;
+  &lt;/details&gt;
+  &lt;details&gt;
+    &lt;summary&gt;Does it need a build step?&lt;/summary&gt;
+    &lt;p&gt;No. Copy the files or install from npm.&lt;/p&gt;
+  &lt;/details&gt;
+  &lt;details&gt;
+    &lt;summary&gt;Does it work offline?&lt;/summary&gt;
+    &lt;p&gt;Yes. Open index.html from disk.&lt;/p&gt;
+  &lt;/details&gt;
+&lt;/rs-accordion&gt;</code></pre>
+          <p><a href="components/rs-accordion.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-modal</h2>
+          <p>Dialog on the native <code>&lt;dialog&gt;</code> with a dithered backdrop. Esc and the close button always close it; focus returns to the button that opened it.</p>
+          <div class="demo-row">
+            <rs-button id="open-modal">Open modal</rs-button>
+            <rs-button id="open-modal-strict">Open (no backdrop close)</rs-button>
+          </div>
+          <rs-modal id="demo-modal" title="Delete file">
+            <p>Delete Notes.txt? This cannot be undone.</p>
+          </rs-modal>
+          <rs-modal id="demo-modal-strict" title="Saving" dismissable="false">
+            <p>A click on the backdrop does not close this one. Use Esc or the close button.</p>
+          </rs-modal>
+          <p>Last close reason: <output id="modal-last">none yet</output></p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-modal attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>open</code></th><td>boolean; opens the dialog</td></tr>
+              <tr><th scope="row"><code>title</code></th><td>title bar text</td></tr>
+              <tr><th scope="row"><code>dismissable</code></th><td>default on; <code>"false"</code> stops a backdrop click from closing it</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-modal events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-modal-open</code></th><td>no detail</td></tr>
+              <tr><th scope="row"><code>rs-modal-close</code></th><td><code>detail: { reason }</code>: <code>esc</code>, <code>backdrop</code>, <code>button</code> or <code>api</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-button id="open-modal"&gt;Open modal&lt;/rs-button&gt;
+&lt;rs-modal id="demo-modal" title="Delete file"&gt;
+  &lt;p&gt;Delete Notes.txt? This cannot be undone.&lt;/p&gt;
+&lt;/rs-modal&gt;
+&lt;script&gt;
+  document.getElementById("open-modal").addEventListener("click", () =&gt; {
+    document.getElementById("demo-modal").open = true;
+  });
+&lt;/script&gt;</code></pre>
+          <p><a href="components/rs-modal.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-card</h2>
+          <p>Content card with an SVG corner badge that uses <code>&lt;symbol&gt;</code>/<code>&lt;use&gt;</code>, a gradient, a clip path and a drop-shadow filter.</p>
+          <div class="demo-row">
+            <rs-card heading="Floppy drive">
+              <p>3.5 inch, 1.44 MB. Stores a whole school project, if it is small.</p>
+            </rs-card>
+            <rs-card heading="Sound card" level="3">
+              <p>16-bit stereo. Plays the clip on the Interaction page.</p>
+            </rs-card>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-card attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>heading</code></th><td>required title</td></tr>
+              <tr><th scope="row"><code>image</code></th><td>optional picture URL</td></tr>
+              <tr><th scope="row"><code>alt</code></th><td>required when <code>image</code> is set</td></tr>
+              <tr><th scope="row"><code>level</code></th><td>heading level <code>2</code> | <code>3</code> (default) | <code>4</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-row"&gt;
+  &lt;rs-card heading="Floppy drive"&gt;
+    &lt;p&gt;3.5 inch, 1.44 MB. Stores a whole school project, if it is small.&lt;/p&gt;
+  &lt;/rs-card&gt;
+  &lt;rs-card heading="Sound card" level="3"&gt;
+    &lt;p&gt;16-bit stereo. Plays the clip on the Interaction page.&lt;/p&gt;
+  &lt;/rs-card&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-card.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-tooltip</h2>
+          <p>Tooltip that shows on hover and on keyboard focus, hides on Esc, and flips to the other side near the screen edge.</p>
+          <div class="demo-row">
+            <rs-tooltip text="Opens the file"><rs-button>Top</rs-button></rs-tooltip>
+            <rs-tooltip text="Press Esc to hide" placement="bottom"><rs-button>Bottom</rs-button></rs-tooltip>
+            <rs-tooltip text="Settings" placement="right"><rs-button>Right</rs-button></rs-tooltip>
+            <rs-tooltip text="Nothing to save yet" placement="left"><rs-button>Left</rs-button></rs-tooltip>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-tooltip attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>text</code></th><td>required tooltip text</td></tr>
+              <tr><th scope="row"><code>placement</code></th><td><code>top</code> (default) | <code>bottom</code> | <code>left</code> | <code>right</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-row"&gt;
+  &lt;rs-tooltip text="Opens the file"&gt;&lt;rs-button&gt;Top&lt;/rs-button&gt;&lt;/rs-tooltip&gt;
+  &lt;rs-tooltip text="Press Esc to hide" placement="bottom"&gt;&lt;rs-button&gt;Bottom&lt;/rs-button&gt;&lt;/rs-tooltip&gt;
+  &lt;rs-tooltip text="Settings" placement="right"&gt;&lt;rs-button&gt;Right&lt;/rs-button&gt;&lt;/rs-tooltip&gt;
+  &lt;rs-tooltip text="Nothing to save yet" placement="left"&gt;&lt;rs-button&gt;Left&lt;/rs-button&gt;&lt;/rs-tooltip&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-tooltip.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/feedback" data-title="Feedback - RetroStack">
         <div class="demo-panel">
           <h1>Feedback</h1>
-          <p>One component built: <code>rs-progress-ring</code>.</p>
-          <p>Planned (Phase 2): <code>rs-toast</code>, <code>rs-spinner</code>, <code>rs-progress-bar</code>.</p>
+          <p>Four components: <code>rs-progress-ring</code>, <code>rs-toast</code>, <code>rs-spinner</code> and <code>rs-progress-bar</code>.</p>
         </div>
 
         <article class="demo-panel">
@@ -604,13 +1121,117 @@
 &lt;rs-progress-ring label="Small ring" value="30" max="50" size="64"&gt;&lt;/rs-progress-ring&gt;</code></pre>
           <p><a href="components/rs-progress-ring.js">View source</a></p>
         </article>
+        <article class="demo-panel">
+          <h2>rs-toast</h2>
+          <p>Slide-in notification with an animated status icon and a countdown bar. Hover or focus pauses the countdown. Created from JavaScript with <code>RsToast.show()</code>.</p>
+          <div class="demo-row">
+            <rs-button id="toast-info">Info</rs-button>
+            <rs-button id="toast-done">Done</rs-button>
+            <rs-button id="toast-warn">Warning</rs-button>
+            <rs-button id="toast-err">Error (stays)</rs-button>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-toast attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>type</code></th><td><code>info</code> (default) | <code>success</code> | <code>warning</code> | <code>danger</code></td></tr>
+              <tr><th scope="row"><code>duration</code></th><td>ms, default 4000; <code>0</code> stays until closed</td></tr>
+              <tr><th scope="row"><code>sound</code></th><td>boolean; plays a sound from <code>assets/audio/</code> after the first user interaction</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-toast events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-toast-close</code></th><td>no detail, fires once per toast</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>RsToast.show({ message: "Autosave is on.", type: "info" });
+RsToast.show({ message: "File saved.", type: "success" });
+RsToast.show({ message: "Disk almost full.", type: "warning", duration: 6000 });
+RsToast.show({ message: "Upload failed. Try again.", type: "danger", duration: 0 });</code></pre>
+          <p><a href="components/rs-toast.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-spinner</h2>
+          <p>Loader in three builds of the same snake: SMIL, CSS keyframes, and JavaScript with <code>requestAnimationFrame</code>.</p>
+          <div class="demo-row">
+            <rs-spinner method="smil" label="Loading (SMIL)"></rs-spinner>
+            <rs-spinner method="css" label="Loading (CSS)"></rs-spinner>
+            <rs-spinner method="js" label="Loading (JS)"></rs-spinner>
+          </div>
+          <div class="demo-row">
+            <rs-spinner size="16" label="Saving"></rs-spinner>
+            <rs-spinner size="48" label="Please wait"></rs-spinner>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-spinner attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>method</code></th><td><code>smil</code> | <code>css</code> (default) | <code>js</code></td></tr>
+              <tr><th scope="row"><code>size</code></th><td><code>16</code> | <code>24</code> | <code>32</code> (default) | <code>48</code></td></tr>
+              <tr><th scope="row"><code>label</code></th><td>text beside the spinner, default <code>Loading</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-row"&gt;
+  &lt;rs-spinner method="smil" label="Loading (SMIL)"&gt;&lt;/rs-spinner&gt;
+  &lt;rs-spinner method="css" label="Loading (CSS)"&gt;&lt;/rs-spinner&gt;
+  &lt;rs-spinner method="js" label="Loading (JS)"&gt;&lt;/rs-spinner&gt;
+&lt;/div&gt;
+&lt;div class="demo-row"&gt;
+  &lt;rs-spinner size="16" label="Saving"&gt;&lt;/rs-spinner&gt;
+  &lt;rs-spinner size="48" label="Please wait"&gt;&lt;/rs-spinner&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-spinner.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-progress-bar</h2>
+          <p>Linear progress made of 20 pixel segments, with done, busy, error and disabled states. State is shown with text and an icon, not colour alone.</p>
+          <div class="demo-stack">
+            <rs-progress-bar label="Upload" value="40"></rs-progress-bar>
+            <rs-progress-bar label="Working" indeterminate></rs-progress-bar>
+            <rs-progress-bar label="Upload" value="100"></rs-progress-bar>
+            <rs-progress-bar label="Upload" value="65" error="stopped at 65 %"></rs-progress-bar>
+            <rs-progress-bar label="Upload" value="40" disabled></rs-progress-bar>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-progress-bar attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>value</code></th><td>0 to <code>max</code></td></tr>
+              <tr><th scope="row"><code>max</code></th><td>default 100</td></tr>
+              <tr><th scope="row"><code>indeterminate</code></th><td>boolean; busy animation</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>error</code></th><td>error message; shows the error state</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-progress-bar label="Upload" value="40"&gt;&lt;/rs-progress-bar&gt;
+  &lt;rs-progress-bar label="Working" indeterminate&gt;&lt;/rs-progress-bar&gt;
+  &lt;rs-progress-bar label="Upload" value="100"&gt;&lt;/rs-progress-bar&gt;
+  &lt;rs-progress-bar label="Upload" value="65" error="stopped at 65 %"&gt;&lt;/rs-progress-bar&gt;
+  &lt;rs-progress-bar label="Upload" value="40" disabled&gt;&lt;/rs-progress-bar&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-progress-bar.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/data" data-title="Data and graphics - RetroStack">
         <div class="demo-panel">
           <h1>Data and graphics</h1>
-          <p>Four components built: <code>rs-gauge</code>, <code>rs-chart-canvas</code>, <code>rs-chart-worker</code> and <code>rs-live-feed</code>.</p>
-          <p>Planned (Phase 2): <code>rs-chart-svg</code>, <code>rs-table</code>, <code>rs-clock</code>.</p>
+          <p>Seven components: <code>rs-gauge</code>, <code>rs-chart-canvas</code>, <code>rs-chart-worker</code>, <code>rs-live-feed</code>, <code>rs-chart-svg</code>, <code>rs-table</code> and <code>rs-clock</code>.</p>
         </div>
 
         <article class="demo-panel">
@@ -735,13 +1356,126 @@
 &lt;rs-live-feed max="5" interval="4000"&gt;&lt;/rs-live-feed&gt;</code></pre>
           <p><a href="components/rs-live-feed.js">View source</a></p>
         </article>
+        <article class="demo-panel">
+          <h2>rs-chart-svg</h2>
+          <p>Bar, line and pie chart drawn in SVG from JSON data. Marks are focusable, show a tooltip, and a hidden table repeats the data for screen readers.</p>
+          <div class="demo-stack">
+            <rs-chart-svg type="bar" title="Stock by part type"
+              data='[{"label":"Storage","value":17},{"label":"Audio","value":6},{"label":"Video","value":14},{"label":"Input","value":62}]'></rs-chart-svg>
+            <rs-chart-svg type="line" title="Parts released per year"
+              data='[{"label":"1984","value":30},{"label":"1987","value":25},{"label":"1990","value":90},{"label":"1993","value":75}]'></rs-chart-svg>
+            <rs-chart-svg type="pie" title="Stock share"
+              data='[{"label":"Input","value":62},{"label":"Storage","value":17},{"label":"Video","value":14},{"label":"Audio","value":6}]'></rs-chart-svg>
+          </div>
+          <p>Last selected: <output id="chart-last">none yet</output></p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-chart-svg attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>type</code></th><td><code>bar</code> (default) | <code>line</code> | <code>pie</code></td></tr>
+              <tr><th scope="row"><code>data</code></th><td>JSON <code>[{"label":"A","value":3}, …]</code></td></tr>
+              <tr><th scope="row"><code>title</code></th><td>accessible name</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-chart-svg events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-chart-select</code></th><td><code>detail: { index, label, value }</code>, on click, Enter or Space</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-chart-svg type="bar" title="Stock by part type"
+    data='[{"label":"Storage","value":17},{"label":"Audio","value":6},{"label":"Video","value":14},{"label":"Input","value":62}]'&gt;&lt;/rs-chart-svg&gt;
+  &lt;rs-chart-svg type="line" title="Parts released per year"
+    data='[{"label":"1984","value":30},{"label":"1987","value":25},{"label":"1990","value":90},{"label":"1993","value":75}]'&gt;&lt;/rs-chart-svg&gt;
+  &lt;rs-chart-svg type="pie" title="Stock share"
+    data='[{"label":"Input","value":62},{"label":"Storage","value":17},{"label":"Video","value":14},{"label":"Audio","value":6}]'&gt;&lt;/rs-chart-svg&gt;
+&lt;/div&gt;
+&lt;p&gt;Last selected: &lt;output id="chart-last"&gt;none yet&lt;/output&gt;&lt;/p&gt;</code></pre>
+          <p><a href="components/rs-chart-svg.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-table</h2>
+          <p>Sortable table filled from a JSON file with <code>fetch</code>. Opened from disk, <code>fetch</code> of a local file is blocked, so it reads the inline JSON copy instead.</p>
+          <rs-table id="parts" src="assets/data/sample.json" caption="Retro computer parts"></rs-table>
+          <script type="application/json" data-for="parts">
+          [
+            { "part": "Floppy drive 3.5 in", "type": "Storage", "year": 1987, "price": 25, "stock": 14 },
+            { "part": "Sound card 16-bit", "type": "Audio", "year": 1992, "price": 60, "stock": 6 },
+            { "part": "VGA graphics card", "type": "Video", "year": 1990, "price": 90, "stock": 9 },
+            { "part": "Serial mouse", "type": "Input", "year": 1985, "price": 12, "stock": 40 },
+            { "part": "Keyboard AT", "type": "Input", "year": 1984, "price": 30, "stock": 22 },
+            { "part": "Hard disk 40 MB", "type": "Storage", "year": 1991, "price": 150, "stock": 3 },
+            { "part": "Modem 14.4k", "type": "Network", "year": 1993, "price": 75, "stock": 11 },
+            { "part": "CRT monitor 14 in", "type": "Video", "year": 1989, "price": 120, "stock": 5 },
+            { "part": "Memory module 4 MB", "type": "Memory", "year": 1990, "price": 45, "stock": 30 },
+            { "part": "Joystick port card", "type": "Input", "year": 1988, "price": 18, "stock": 0 }
+          ]
+          </script>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-table attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>src</code></th><td>URL of a JSON array of objects</td></tr>
+              <tr><th scope="row"><code>columns</code></th><td>comma list; default is the keys of the first row</td></tr>
+              <tr><th scope="row"><code>sortable</code></th><td>default on; <code>"false"</code> turns sorting off</td></tr>
+              <tr><th scope="row"><code>caption</code></th><td>required table caption</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-table events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-table-load</code></th><td><code>detail: { rows }</code></td></tr>
+              <tr><th scope="row"><code>rs-table-error</code></th><td><code>detail: { message }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-table id="parts" src="assets/data/sample.json" caption="Retro computer parts"&gt;&lt;/rs-table&gt;
+&lt;!-- file:// fallback: the same data inline --&gt;
+&lt;script type="application/json" data-for="parts"&gt;
+[ { "part": "Floppy drive 3.5 in", "type": "Storage", "year": 1987, "price": 25, "stock": 14 }, … ]
+&lt;/script&gt;</code></pre>
+          <p><a href="components/rs-table.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-clock</h2>
+          <p>Analog SVG clock with a digital readout, using <code>Date</code>, <code>Intl</code> time zones and a timer aligned to the second.</p>
+          <div class="demo-row">
+            <rs-clock label="Local time"></rs-clock>
+            <rs-clock label="Tokyo time" timezone="Asia/Tokyo" seconds="false"></rs-clock>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-clock attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>timezone</code></th><td>IANA name such as <code>Asia/Tokyo</code>; default local time</td></tr>
+              <tr><th scope="row"><code>seconds</code></th><td>default on; <code>"false"</code> hides the second hand</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>accessible name</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-row"&gt;
+  &lt;rs-clock label="Local time"&gt;&lt;/rs-clock&gt;
+  &lt;rs-clock label="Tokyo time" timezone="Asia/Tokyo" seconds="false"&gt;&lt;/rs-clock&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-clock.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/components/interaction" data-title="Interaction and content - RetroStack">
         <div class="demo-panel">
           <h1>Interaction and content</h1>
-          <p>Four components built: <code>rs-sortable</code>, <code>rs-editable</code>, <code>rs-media-player</code> and <code>rs-location-card</code>.</p>
-          <p>Planned (Phase 2): <code>rs-dropzone</code>, <code>rs-draggable-svg</code>, <code>rs-terminal</code>.</p>
+          <p>Seven components: <code>rs-sortable</code>, <code>rs-editable</code>, <code>rs-media-player</code>, <code>rs-location-card</code>, <code>rs-dropzone</code>, <code>rs-draggable-svg</code> and <code>rs-terminal</code>.</p>
         </div>
 
         <article class="demo-panel">
@@ -909,6 +1643,89 @@
 &lt;rs-location-card auto&gt;&lt;/rs-location-card&gt;</code></pre>
           <p><a href="components/rs-location-card.js">View source</a></p>
         </article>
+        <article class="demo-panel">
+          <h2>rs-dropzone</h2>
+          <p>File drop area with image and text previews. Nothing is uploaded; files stay in the page.</p>
+          <div class="demo-stack">
+            <rs-dropzone accept="image/*,.txt" max-size="1048576"></rs-dropzone>
+            <rs-dropzone multiple accept="image/*"></rs-dropzone>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-dropzone attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>accept</code></th><td>comma list of MIME types or extensions, such as <code>image/*,.txt</code></td></tr>
+              <tr><th scope="row"><code>max-size</code></th><td>bytes, default 2000000</td></tr>
+              <tr><th scope="row"><code>multiple</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-dropzone events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-files</code></th><td><code>detail: { files }</code>, accepted files</td></tr>
+              <tr><th scope="row"><code>rs-files-rejected</code></th><td><code>detail: { reasons }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;div class="demo-stack"&gt;
+  &lt;rs-dropzone accept="image/*,.txt" max-size="1048576"&gt;&lt;/rs-dropzone&gt;
+  &lt;rs-dropzone multiple accept="image/*"&gt;&lt;/rs-dropzone&gt;
+&lt;/div&gt;</code></pre>
+          <p><a href="components/rs-dropzone.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-draggable-svg</h2>
+          <p>Shapes in an SVG canvas, dragged with the pointer or moved with the arrow keys. Positions snap to an 8-unit grid; locked shapes do not move.</p>
+          <rs-draggable-svg width="440" height="240" shapes='[{"type":"rect","x":48,"y":48,"w":48,"h":48,"color":"accent","label":"Square"},{"type":"circle","x":176,"y":56,"w":48,"h":48,"color":"series-2","label":"Disc"},{"type":"rect","x":304,"y":80,"w":48,"h":40,"locked":true,"label":"Box"}]'></rs-draggable-svg>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-draggable-svg attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>width / height</code></th><td>canvas size in SVG units, default 440 × 240</td></tr>
+              <tr><th scope="row"><code>shapes</code></th><td>JSON <code>[{type, x, y, w, h, color, locked, label}]</code>, or child <code>&lt;rect&gt;</code> / <code>&lt;circle&gt;</code> elements; <code>color</code> is a token name such as <code>accent</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-draggable-svg events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-shape-move</code></th><td><code>detail: { index, x, y }</code>, only when the position changes</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-draggable-svg width="440" height="240" shapes='[{"type":"rect","x":48,"y":48,"w":48,"h":48,"color":"accent","label":"Square"},{"type":"circle","x":176,"y":56,"w":48,"h":48,"color":"series-2","label":"Disc"},{"type":"rect","x":304,"y":80,"w":48,"h":40,"locked":true,"label":"Box"}]'&gt;&lt;/rs-draggable-svg&gt;</code></pre>
+          <p><a href="components/rs-draggable-svg.js">View source</a></p>
+        </article>
+        <article class="demo-panel">
+          <h2>rs-terminal</h2>
+          <p>Command line with built-in commands: <code>help</code>, <code>clear</code>, <code>theme</code>, <code>date</code>, <code>echo</code> and <code>fetch &lt;https url&gt;</code>. Up and Down browse the history.</p>
+          <rs-terminal welcome="RetroStack terminal. Type help."></rs-terminal>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-terminal attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>prompt</code></th><td>prompt text, default <code>C:\&gt;</code></td></tr>
+              <tr><th scope="row"><code>welcome</code></th><td>line printed at start</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-terminal events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-command</code></th><td><code>detail: { command, output }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-terminal welcome="RetroStack terminal. Type help."&gt;&lt;/rs-terminal&gt;</code></pre>
+          <p><a href="components/rs-terminal.js">View source</a></p>
+        </article>
       </section>
 
       <section data-route="/usage" data-title="Usage - RetroStack">
@@ -958,7 +1775,7 @@
       <section data-route="/coverage" data-title="Course coverage - RetroStack">
         <div class="demo-panel">
           <h1>Course coverage</h1>
-          <p>Each course item, the components planned to cover it, the built components that demonstrate it today, and the status. <strong>Built</strong>: a built component fully demonstrates the item. <strong>Partly</strong>: a built component touches it, but a planned one is still needed. A component name links to its demo page. The browser checks are tracked in <code>docs/COVERAGE.md</code>.</p>
+          <p>Each course item, the components planned to cover it, the built components that demonstrate it today, and the status. <strong>Built</strong>: a built component fully demonstrates the item. A component name links to its demo page. The browser checks are tracked in <code>docs/COVERAGE.md</code>.</p>
           <table class="doc-table">
             <caption>Course checklist</caption>
             <thead>
@@ -970,29 +1787,29 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 18 built components</td><td>Partly</td></tr>
+              <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 41 components, <a href="#/components/layout" data-link>rs-navbar</a>, <a href="#/components/layout" data-link>rs-card</a></td><td>Built</td></tr>
               <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td><a href="#/components/data" data-link>rs-chart-canvas</a>, <a href="#/components/data" data-link>rs-chart-worker</a></td><td>Built</td></tr>
-              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td><a href="#/components/interaction" data-link>rs-sortable</a>, <a href="#/components/layout" data-link>rs-window</a></td><td>Built</td></tr>
-              <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td><a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/layout" data-link>rs-window</a></td><td>Built</td></tr>
-              <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td><a href="#/components/buttons" data-link>rs-input</a>, <a href="#/components/buttons" data-link>rs-slider</a></td><td>Built</td></tr>
-              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td><a href="#/components/interaction" data-link>rs-editable</a></td><td>Built</td></tr>
-              <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td><a href="#/components/layout" data-link>rs-router</a></td><td>Built</td></tr>
-              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td><a href="#/components/interaction" data-link>rs-media-player</a> (our own audio and video recordings)</td><td>Built</td></tr>
-              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td><a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/interaction" data-link>rs-sortable</a>, <a href="#/components/interaction" data-link>rs-editable</a></td><td>Partly</td></tr>
-              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/feedback" data-link>rs-progress-ring</a></td><td>Built</td></tr>
-              <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td><a href="#/components/layout" data-link>rs-icon</a></td><td>Partly</td></tr>
+              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td><a href="#/components/interaction" data-link>rs-sortable</a>, <a href="#/components/layout" data-link>rs-window</a>, <a href="#/components/interaction" data-link>rs-dropzone</a></td><td>Built</td></tr>
+              <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td><a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/layout" data-link>rs-window</a>, <a href="#/components/layout" data-link>rs-modal</a></td><td>Built</td></tr>
+              <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td><a href="#/components/buttons" data-link>rs-input</a>, <a href="#/components/buttons" data-link>rs-slider</a>, <a href="#/components/buttons" data-link>rs-select</a>, <a href="#/components/buttons" data-link>rs-date-picker</a>, <a href="#/components/buttons" data-link>rs-color-picker</a></td><td>Built</td></tr>
+              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td><a href="#/components/interaction" data-link>rs-editable</a>, <a href="#/components/interaction" data-link>rs-terminal</a></td><td>Built</td></tr>
+              <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td><a href="#/components/layout" data-link>rs-router</a>, <a href="#/components/layout" data-link>rs-navbar</a></td><td>Built</td></tr>
+              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td><a href="#/components/interaction" data-link>rs-media-player</a> (our own recordings), <a href="#/components/feedback" data-link>rs-toast</a></td><td>Built</td></tr>
+              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td><a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/layout" data-link>rs-theme-switch</a>, <a href="#/components/layout" data-link>rs-tabs</a></td><td>Built</td></tr>
+              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/feedback" data-link>rs-progress-ring</a>, <a href="#/components/layout" data-link>rs-card</a></td><td>Built</td></tr>
+              <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td><a href="#/components/layout" data-link>rs-icon</a>, <a href="#/components/feedback" data-link>rs-progress-ring</a>, <a href="#/components/buttons" data-link>rs-checkbox</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
               <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
-              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/data" data-link>rs-gauge</a>, <a href="#/components/interaction" data-link>rs-location-card</a></td><td>Built</td></tr>
+              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/buttons" data-link>rs-switch</a>, <a href="#/components/data" data-link>rs-gauge</a>, <a href="#/components/feedback" data-link>rs-spinner</a></td><td>Built</td></tr>
               <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td><a href="#/components/interaction" data-link>rs-location-card</a></td><td>Built</td></tr>
               <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td><a href="#/components/data" data-link>rs-chart-worker</a></td><td>Built</td></tr>
               <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td><a href="#/components/data" data-link>rs-live-feed</a></td><td>Built</td></tr>
-              <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td><a href="#/components/buttons" data-link>rs-icon-button</a></td><td>Built</td></tr>
-              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
-              <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td><a href="#/components/buttons" data-link>rs-button</a></td><td>Partly</td></tr>
-              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td><a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
-              <tr><th scope="row">fetch + JSON</th><td>rs-table, rs-terminal</td><td>none</td><td>Not yet</td></tr>
-              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td><a href="#/components/data" data-link>rs-live-feed</a></td><td>Partly</td></tr>
-              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 18 built components</td><td>Built</td></tr>
+              <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td><a href="#/components/feedback" data-link>rs-spinner</a>, <a href="#/components/buttons" data-link>rs-icon-button</a></td><td>Built</td></tr>
+              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td><a href="#/components/buttons" data-link>rs-icon-button</a>, <a href="#/components/data" data-link>rs-chart-svg</a>, <a href="#/components/data" data-link>rs-gauge</a></td><td>Built</td></tr>
+              <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td><a href="#/components/buttons" data-link>rs-button</a>, <a href="#/components/buttons" data-link>rs-rating</a>, <a href="#/components/layout" data-link>rs-tooltip</a>, <a href="#/components/interaction" data-link>rs-draggable-svg</a>, <a href="#/components/data" data-link>rs-chart-svg</a></td><td>Built</td></tr>
+              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td><a href="#/components/data" data-link>rs-gauge</a>, <a href="#/components/data" data-link>rs-chart-svg</a></td><td>Built</td></tr>
+              <tr><th scope="row">fetch + JSON</th><td>rs-table, rs-terminal</td><td><a href="#/components/data" data-link>rs-table</a>, <a href="#/components/interaction" data-link>rs-terminal</a></td><td>Built</td></tr>
+              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td><a href="#/components/data" data-link>rs-clock</a>, <a href="#/components/layout" data-link>rs-taskbar</a>, <a href="#/components/data" data-link>rs-live-feed</a></td><td>Built</td></tr>
+              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 41 components</td><td>Built</td></tr>
             </tbody>
           </table>
         </div>
@@ -1007,6 +1824,8 @@
 
     </rs-router>
   </main>
+
+  <rs-taskbar></rs-taskbar>
 
   <script>
     // Demo controls for the rs-window examples. Plain listeners, no inline handlers.
@@ -1049,6 +1868,38 @@
     });
     document.addEventListener("rs-edit-commit", (event) => {
       document.getElementById("edit-last").textContent = event.detail.value;
+    });
+
+    // Toast demo: each button shows one toast type
+    const toastDemos = {
+      "toast-info": { message: "Autosave is on.", type: "info" },
+      "toast-done": { message: "File saved.", type: "success" },
+      "toast-warn": { message: "Disk almost full.", type: "warning", duration: 6000 },
+      "toast-err": { message: "Upload failed. Try again.", type: "danger", duration: 0 },
+    };
+    Object.entries(toastDemos).forEach(([id, options]) => {
+      document.getElementById(id).addEventListener("click", () => RsToast.show(options));
+    });
+
+    // Modal demo: the buttons open the dialogs, the output shows why the last one closed
+    document.getElementById("open-modal").addEventListener("click", () => {
+      document.getElementById("demo-modal").open = true;
+    });
+    document.getElementById("open-modal-strict").addEventListener("click", () => {
+      document.getElementById("demo-modal-strict").open = true;
+    });
+    document.addEventListener("rs-modal-close", (event) => {
+      document.getElementById("modal-last").textContent = event.detail.reason;
+    });
+
+    // Chart demo: show the last selected mark
+    document.addEventListener("rs-chart-select", (event) => {
+      document.getElementById("chart-last").textContent = event.detail.label + " = " + event.detail.value;
+    });
+
+    // The checkbox form demo must not reload the page either
+    document.getElementById("demo-terms-form").addEventListener("submit", (event) => {
+      event.preventDefault();
     });
 
     // The form demo must not reload the page

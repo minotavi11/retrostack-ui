@@ -106,7 +106,11 @@ rs-textarea .rs-textarea__icon {
         document.head.appendChild(style);
       }
 
-      if (this._built) return;
+      if (this._built) {
+        // The count may be out of date after the element was moved or reconnected
+        this._showCounter();
+        return;
+      }
       this._built = true;
 
       counter += 1;
@@ -208,7 +212,7 @@ rs-textarea .rs-textarea__icon {
     _update(name) {
       const value = this.getAttribute(name);
       if (name === "label") {
-        if (value === null) this._warnOnce("the label attribute is required");
+        if (!this.label) this._warnOnce("the label attribute is required");
         this._label.textContent = value || "Label missing";
       } else if (name === "rows") {
         const rows = this._number("rows");
@@ -220,6 +224,8 @@ rs-textarea .rs-textarea__icon {
           this._field.style.height = "";
         }
       } else if (name === "value") {
+        // defaultValue is what form.reset() restores
+        this._field.defaultValue = value || "";
         this._field.value = value || "";
       } else if (FLAGS.includes(name)) {
         this._field[name] = value !== null;
