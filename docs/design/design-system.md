@@ -11,8 +11,7 @@
 > **Precedence.** Visual details (colours, fonts, sizes, frames, shadows, states): this document wins.
 > Behaviour, attributes, events, file layout: `technical-documentation.md` wins.
 > The CSS files (`retrostack.css`, `themes/win98.css`) are the implementation of this document. If they disagree, fix the CSS or open an issue; never guess.
-> Live preview of every token and all 41 components (Phase 1 and 2): open `docs/design-tokens.html` in a browser.
-> The designer brief that produced this system: `docs/designer-prompt.md`.
+> Live preview of every token and all 41 components (Phase 1 and 2): open `docs/design/preview.html` in a browser.
 
 ## Table of Contents
 
@@ -273,7 +272,7 @@ Only win98 ships. A custom theme is still possible:
 1. Copy `themes/win98.css`, rename the file and the selector: `[data-theme="mytheme"]`.
 2. Change values. Keep **all** tokens from section 3 and keep `--rs-radius` at 0 unless the team decides otherwise.
 3. Run the contrast checks: text on every surface at least 4.5:1, focus ring at least 3:1.
-4. Add the name to `<rs-theme-switch themes="win98,mytheme">` and check it in `docs/design-tokens.html`.
+4. Add the name to `<rs-theme-switch themes="win98,mytheme">` and check it in `docs/design/preview.html`.
 
 ## 14. Phase 2 components (23)
 

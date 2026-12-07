@@ -41,7 +41,7 @@ Set up the RetroStack project structure, the global stylesheet `retrostack.css`,
 
 **References:**
 - `docs/technical-documentation.md` §2 (Tech Stack), §3 (Architecture & Folder Structure), §4 (Design System), §5 (Component Contract)
-- `docs/design-system.md` §1 (Decisions at a glance), §2 (How theming works), §3 (Token reference), §4 (Theme: win98)
+- `docs/design/design-system.md` §1 (Decisions at a glance), §2 (How theming works), §3 (Token reference), §4 (Theme: win98)
 - `docs/design/preview.html` — the first `<style>` block is the exact copy of `win98.css`; the second block defines global tokens
 
 **What to deliver:**
@@ -119,7 +119,7 @@ Create all the media assets the framework needs. Every asset must be our own wor
 
 **References:**
 - `docs/technical-documentation.md` §10 (Asset Inventory)
-- `docs/design-system.md` §11 (Icons and graphics)
+- `docs/design/design-system.md` §11 (Icons and graphics)
 - `docs/design/preview.html` — the `<svg>` sprite block at the top of `<body>` and the **Icon sheet** section
 
 **What to deliver:**
@@ -175,8 +175,8 @@ Implement the `rs-button` custom element: a retro-styled button with three varia
 
 **References:**
 - `docs/technical-documentation.md` §7.1.1 (`rs-button`)
-- `docs/design-system.md` §9 (Frames and states) — state matrix: default (frame-raised), hover (no change for default; underline label for primary/danger), pressed (frame-pressed), focus-visible (dotted line inside), disabled (frame-flat, grey embossed text)
-- `docs/design-system.md` §5 (Shadow and shape) — controls get the bevel only, no shadow
+- `docs/design/design-system.md` §9 (Frames and states) — state matrix: default (frame-raised), hover (no change for default; underline label for primary/danger), pressed (frame-pressed), focus-visible (dotted line inside), disabled (frame-flat, grey embossed text)
+- `docs/design/design-system.md` §5 (Shadow and shape) — controls get the bevel only, no shadow
 - `AGENTS.md` §4 (Component rules), §6 (Known pitfalls)
 
 **Attributes:**
@@ -243,8 +243,8 @@ Implement the `rs-icon-button` custom element: a button whose inline SVG icon mo
 
 **References:**
 - `docs/technical-documentation.md` §7.1.2 (`rs-icon-button`)
-- `docs/design-system.md` §11 (Icons and graphics) — 16x16 grid, `crispEdges`, `currentColor`
-- `docs/design-system.md` §9 (Frames and states) — same button states as `rs-button`
+- `docs/design/design-system.md` §11 (Icons and graphics) — 16x16 grid, `crispEdges`, `currentColor`
+- `docs/design/design-system.md` §9 (Frames and states) — same button states as `rs-button`
 - `AGENTS.md` §6 (Known pitfalls) — SVG creation requires `createElementNS`
 
 **Attributes:**
@@ -313,7 +313,7 @@ Implement the `rs-switch` custom element: an on/off toggle switch with an animat
 
 **References:**
 - `docs/technical-documentation.md` §7.1.3 (`rs-switch`), §5.6 (Storage keys: `rs:switch:<id>`)
-- `docs/design-system.md` §9 (Frames and states) — the switch track is inset-framed; the knob is raised-framed; ON state fills the track with accent colour
+- `docs/design/design-system.md` §9 (Frames and states) — the switch track is inset-framed; the knob is raised-framed; ON state fills the track with accent colour
 - `AGENTS.md` §6 (Known pitfalls) — localStorage can throw, wrap in try/catch
 
 **Attributes:**
@@ -385,7 +385,7 @@ Implement the `rs-input` custom element: a styled text input with a visible labe
 
 **References:**
 - `docs/technical-documentation.md` §7.1.6 (`rs-input`)
-- `docs/design-system.md` §9 (Frames and states) — field state: inset frame, `surface-alt` background; invalid state: `danger` outline + icon + text message
+- `docs/design/design-system.md` §9 (Frames and states) — field state: inset frame, `surface-alt` background; invalid state: `danger` outline + icon + text message
 - `AGENTS.md` §6 (Known pitfalls)
 
 **Attributes:**
@@ -458,7 +458,7 @@ Implement the `rs-slider` custom element: a styled range input with a live value
 
 **References:**
 - `docs/technical-documentation.md` §7.1.8 (`rs-slider`)
-- `docs/design-system.md` §9 (Frames and states) — the track is inset-framed; the thumb is raised-framed; pressed thumb uses pressed-frame; disabled uses flat frame
+- `docs/design/design-system.md` §9 (Frames and states) — the track is inset-framed; the thumb is raised-framed; pressed thumb uses pressed-frame; disabled uses flat frame
 - `AGENTS.md` §6 (Known pitfalls)
 
 **Attributes:**
@@ -532,7 +532,7 @@ Implement the `rs-window` custom element: a draggable window with a title bar, m
 
 **References:**
 - `docs/technical-documentation.md` §7.2.1 (`rs-window`), §5.7 (Cross-component events: `rs-window-focus`, `rs-window-minimize`, `rs-window-close`, `rs-window-move`)
-- `docs/design-system.md` §5 (Shadow and shape) — `--rs-frame-window` includes the hard 2px shadow; §9 (Frames and states) — active vs inactive title bars
+- `docs/design/design-system.md` §5 (Shadow and shape) — `--rs-frame-window` includes the hard 2px shadow; §9 (Frames and states) — active vs inactive title bars
 - `AGENTS.md` §6 (Known pitfalls) — Pointer Events need `setPointerCapture`; DnD needs keyboard alternative
 
 **Attributes:**
@@ -668,7 +668,7 @@ Implement the `rs-theme-switch` custom element: a theme selector that sets `data
 
 **References:**
 - `docs/technical-documentation.md` §7.6.1 (`rs-theme-switch`), §5.6 (Storage: `rs:theme`), §5.7 (Cross-component events: `rs-theme-change` on `document`)
-- `docs/design-system.md` §15 (Decisions: theme switch is an empty placeholder)
+- `docs/design/design-system.md` §15 (Decisions: theme switch is an empty placeholder)
 
 **Attributes:**
 
@@ -728,7 +728,7 @@ Implement the `rs-icon` custom element: an icon component that renders an SVG ic
 
 **References:**
 - `docs/technical-documentation.md` §7.6.2 (`rs-icon`)
-- `docs/design-system.md` §11 (Icons and graphics) — 16x16 grid, `crispEdges`, `currentColor`, square corners, 32 icon names
+- `docs/design/design-system.md` §11 (Icons and graphics) — 16x16 grid, `crispEdges`, `currentColor`, square corners, 32 icon names
 - `AGENTS.md` §6 (Known pitfalls) — `<use>` href="#id" only refers to an id in the same document; external `sprite.svg#id` fails on `file://`
 
 **Attributes:**
@@ -792,7 +792,7 @@ Implement the `rs-gauge` custom element: a semicircular dial with tick marks, co
 
 **References:**
 - `docs/technical-documentation.md` §7.4.1 (`rs-gauge`)
-- `docs/design-system.md` §3.1 (Colour: status tokens for zones), §10 (Motion: duration-slow, ease)
+- `docs/design/design-system.md` §3.1 (Colour: status tokens for zones), §10 (Motion: duration-slow, ease)
 - `docs/design/preview.html` — **Progress ring and gauge** section
 
 **Attributes:**
@@ -852,7 +852,7 @@ Implement the `rs-progress-ring` custom element: a circular progress indicator w
 
 **References:**
 - `docs/technical-documentation.md` §7.3.3 (`rs-progress-ring`)
-- `docs/design-system.md` §14 (Phase 2 rules: flat, no gradient on the ring) and §5 (Shadow: controls get bevel only)
+- `docs/design/design-system.md` §14 (Phase 2 rules: flat, no gradient on the ring) and §5 (Shadow: controls get bevel only)
 - `docs/design/preview.html` — **Progress ring and gauge** section
 
 **Attributes:**
@@ -910,7 +910,7 @@ Implement the `rs-chart-canvas` custom element: a live-updating line chart drawn
 
 **References:**
 - `docs/technical-documentation.md` §7.4.3 (`rs-chart-canvas`), §6.1 (Canvas: scale for devicePixelRatio)
-- `docs/design-system.md` §11 (Icons and graphics: canvas charts take colours from tokens at draw time)
+- `docs/design/design-system.md` §11 (Icons and graphics: canvas charts take colours from tokens at draw time)
 - `AGENTS.md` §6 (Known pitfalls) — Canvas: scale for devicePixelRatio; redraw on resize and rs-theme-change
 - `docs/design/preview.html` — **Charts** section (live line chart and worker chart cards)
 
@@ -1366,7 +1366,7 @@ Implement the `rs-checkbox` custom element: a checkbox with a 20px inset box who
 
 **References:**
 - `docs/technical-documentation.md` §7.1.4 (`rs-checkbox`)
-- `docs/design-system.md` §14 (Phase 2: Checkbox visual rules)
+- `docs/design/design-system.md` §14 (Phase 2: Checkbox visual rules)
 - `docs/design/preview.html` — **Forms** section
 
 **Visual reference**
@@ -1399,7 +1399,7 @@ Implement the `rs-radio` custom element: a radio button with a 20px square box a
 
 **References:**
 - `docs/technical-documentation.md` §7.1.5 (`rs-radio`)
-- `docs/design-system.md` §14 (Phase 2: Radio dot is a stepped octagon)
+- `docs/design/design-system.md` §14 (Phase 2: Radio dot is a stepped octagon)
 
 **Visual reference**
 
@@ -1430,7 +1430,7 @@ Implement the `rs-textarea` custom element: a multi-line input with a live chara
 
 **References:**
 - `docs/technical-documentation.md` §7.1.7 (`rs-textarea`)
-- `docs/design-system.md` §14 (Phase 2: Textarea visual rules — field frame, 88px high, mono counter)
+- `docs/design/design-system.md` §14 (Phase 2: Textarea visual rules — field frame, 88px high, mono counter)
 
 **Visual reference**
 
@@ -1462,7 +1462,7 @@ Implement the `rs-select` custom element: a dropdown that uses `<input list>` + 
 
 **References:**
 - `docs/technical-documentation.md` §7.1.9 (`rs-select`)
-- `docs/design-system.md` §14 (Phase 2: Select visual rules — field with chevron, pop-up with flat frame + float shadow)
+- `docs/design/design-system.md` §14 (Phase 2: Select visual rules — field with chevron, pop-up with flat frame + float shadow)
 
 **Visual reference**
 
@@ -1493,7 +1493,7 @@ Implement the `rs-date-picker` custom element: a native `<input type="date">` wi
 
 **References:**
 - `docs/technical-documentation.md` §7.1.10 (`rs-date-picker`)
-- `docs/design-system.md` §14 (Phase 2: Date picker with calendar icon, pop-up month grid)
+- `docs/design/design-system.md` §14 (Phase 2: Date picker with calendar icon, pop-up month grid)
 - `AGENTS.md` §6 (Known pitfalls) — `Date`: months are 0-based; never parse non-ISO date strings
 
 **Visual reference**
@@ -1525,7 +1525,7 @@ Implement the `rs-color-picker` custom element: a native `<input type="color">` 
 
 **References:**
 - `docs/technical-documentation.md` §7.1.11 (`rs-color-picker`)
-- `docs/design-system.md` §14 (Phase 2: Colour picker with swatch and token name, 8 swatches, pressed frame + check)
+- `docs/design/design-system.md` §14 (Phase 2: Colour picker with swatch and token name, 8 swatches, pressed frame + check)
 
 **Visual reference**
 
@@ -1557,7 +1557,7 @@ Implement the `rs-rating` custom element: a row of 5 clickable SVG stars with ho
 
 **References:**
 - `docs/technical-documentation.md` §7.1.12 (`rs-rating`)
-- `docs/design-system.md` §14 (Phase 2: Rating — accent filled stars, number always shown, flat frame hover preview)
+- `docs/design/design-system.md` §14 (Phase 2: Rating — accent filled stars, number always shown, flat frame hover preview)
 
 **Visual reference**
 
@@ -1599,7 +1599,7 @@ Implement the `rs-navbar` custom element: a top navigation bar with links, a dro
 
 **References:**
 - `docs/technical-documentation.md` §7.2.3 (`rs-navbar`), §5.7 (Cross-component events)
-- `docs/design-system.md` §14 (Phase 2: Navbar — raised frame, drop-down with float shadow, current = pressed + `>`)
+- `docs/design/design-system.md` §14 (Phase 2: Navbar — raised frame, drop-down with float shadow, current = pressed + `>`)
 - `docs/design/preview.html` — **Window and navbar area** section
 
 **Visual reference**
@@ -1632,7 +1632,7 @@ Implement the `rs-taskbar` custom element: a bottom bar that lists open windows 
 
 **References:**
 - `docs/technical-documentation.md` §7.2.4 (`rs-taskbar`), §5.7 (Cross-component events: listens to rs-window-*)
-- `docs/design-system.md` §14 (Phase 2: Taskbar — raised bar, Start button, clock in inset box, ellipsis for long labels)
+- `docs/design/design-system.md` §14 (Phase 2: Taskbar — raised bar, Start button, clock in inset box, ellipsis for long labels)
 
 **Visual reference**
 
@@ -1665,7 +1665,7 @@ Implement the `rs-tabs` custom element: a tab bar that remembers the open tab fo
 
 **References:**
 - `docs/technical-documentation.md` §7.2.5 (`rs-tabs`), §5.6 (Storage: `rs:tabs:<id>`)
-- `docs/design-system.md` §14 (Phase 2: Tabs — selected tab taller, joined to panel, bold, `>` mark; disabled grey)
+- `docs/design/design-system.md` §14 (Phase 2: Tabs — selected tab taller, joined to panel, bold, `>` mark; disabled grey)
 
 **Visual reference**
 
@@ -1695,7 +1695,7 @@ Implement the `rs-accordion` custom element: collapsible panels built on `<detai
 
 **References:**
 - `docs/technical-documentation.md` §7.2.6 (`rs-accordion`)
-- `docs/design-system.md` §14 (Phase 2: Accordion — raised header buttons, stepped arrow, open = pressed header + inset panel)
+- `docs/design/design-system.md` §14 (Phase 2: Accordion — raised header buttons, stepped arrow, open = pressed header + inset panel)
 
 **Visual reference**
 
@@ -1726,7 +1726,7 @@ Implement the `rs-modal` custom element: a dialog using native `<dialog>` with `
 
 **References:**
 - `docs/technical-documentation.md` §7.2.7 (`rs-modal`)
-- `docs/design-system.md` §14 (Phase 2: Modal — window frame, dither backdrop, 12px slide)
+- `docs/design/design-system.md` §14 (Phase 2: Modal — window frame, dither backdrop, 12px slide)
 - `AGENTS.md` §6 (Known pitfalls) — `<dialog>`: `showModal()` throws if already open or not connected; check `.open` first
 
 **Visual reference**
@@ -1761,8 +1761,8 @@ Implement the `rs-card` custom element: a boxed content card with an optional im
 
 **References:**
 - `docs/technical-documentation.md` §7.2.8 (`rs-card`)
-- `docs/design-system.md` §14 (Phase 2: Card — window frame, SVG ornament with gradient, clip, filter)
-- `docs/design-system.md` §15 (Decision #6: card ornament carries SVG gradient and filter topics)
+- `docs/design/design-system.md` §14 (Phase 2: Card — window frame, SVG ornament with gradient, clip, filter)
+- `docs/design/design-system.md` §15 (Decision #6: card ornament carries SVG gradient and filter topics)
 
 **Visual reference**
 
@@ -1795,7 +1795,7 @@ Implement the `rs-tooltip` custom element: a tooltip bubble that appears on hove
 
 **References:**
 - `docs/technical-documentation.md` §7.2.9 (`rs-tooltip`)
-- `docs/design-system.md` §14 (Phase 2: Tooltip — surface-alt, flat frame + float shadow, stepped SVG arrow)
+- `docs/design/design-system.md` §14 (Phase 2: Tooltip — surface-alt, flat frame + float shadow, stepped SVG arrow)
 
 **Visual reference**
 
@@ -1835,7 +1835,7 @@ Implement the `rs-toast` custom element: a slide-in notification with an animate
 
 **References:**
 - `docs/technical-documentation.md` §7.3.1 (`rs-toast`)
-- `docs/design-system.md` §14 (Phase 2: Toast — surface-alt, status block, bold word, countdown segments, slides 320 ms)
+- `docs/design/design-system.md` §14 (Phase 2: Toast — surface-alt, status block, bold word, countdown segments, slides 320 ms)
 
 **Visual reference**
 
@@ -1867,7 +1867,7 @@ Implement the `rs-spinner` custom element: a pixel ring of eight square cells wi
 
 **References:**
 - `docs/technical-documentation.md` §7.3.2 (`rs-spinner`)
-- `docs/design-system.md` §14 (Phase 2: Spinner — 8 square cells, 3-cell snake in Ink/muted/line, 100 ms steps)
+- `docs/design/design-system.md` §14 (Phase 2: Spinner — 8 square cells, 3-cell snake in Ink/muted/line, 100 ms steps)
 - `docs/design/preview.html` — **Spinner, progress bar, chart, table** section
 
 **Visual reference**
@@ -1902,7 +1902,7 @@ Implement the `rs-progress-bar` custom element: a linear progress bar made of 20
 
 **References:**
 - `docs/technical-documentation.md` §7.3.4 (`rs-progress-bar`)
-- `docs/design-system.md` §14 (Phase 2: Progress bar — 20 segments, inset track, states)
+- `docs/design/design-system.md` §14 (Phase 2: Progress bar — 20 segments, inset track, states)
 - `docs/design/preview.html` — **Spinner, progress bar, chart, table** section
 
 **Visual reference**
@@ -1946,7 +1946,7 @@ Implement the `rs-chart-svg` custom element: bar, line, and pie charts built ent
 
 **References:**
 - `docs/technical-documentation.md` §7.4.2 (`rs-chart-svg`)
-- `docs/design-system.md` §14 (Phase 2: Chart svg — patterns, marker shapes, 16-gon pie, hover Ink outline, focus dashed outline)
+- `docs/design/design-system.md` §14 (Phase 2: Chart svg — patterns, marker shapes, 16-gon pie, hover Ink outline, focus dashed outline)
 - `docs/design/preview.html` — **Spinner, progress bar, chart, table** section
 
 **Visual reference**
@@ -1984,7 +1984,7 @@ Implement the `rs-table` custom element: a sortable data table filled from a JSO
 
 **References:**
 - `docs/technical-documentation.md` §7.4.5 (`rs-table`), §6.1 (fetch: local file blocked on `file://`)
-- `docs/design-system.md` §14 (Phase 2: Table — mono font, header buttons, sort arrow, row hover `>`, selected row fill + `*`)
+- `docs/design/design-system.md` §14 (Phase 2: Table — mono font, header buttons, sort arrow, row hover `>`, selected row fill + `*`)
 - `docs/design/preview.html` — **Spinner, progress bar, chart, table** section
 
 **Visual reference**
@@ -2021,7 +2021,7 @@ Implement the `rs-clock` custom element: an analog SVG clock with an octagon fac
 
 **References:**
 - `docs/technical-documentation.md` §7.4.7 (`rs-clock`)
-- `docs/design-system.md` §14 (Phase 2: Clock — octagon face, square ticks, numerals 12/3/6/9)
+- `docs/design/design-system.md` §14 (Phase 2: Clock — octagon face, square ticks, numerals 12/3/6/9)
 - `AGENTS.md` §6 (Known pitfalls) — `Date`: months are 0-based
 - `docs/design/preview.html` — **Clock, dropzone, draggable svg, terminal** section
 
@@ -2066,7 +2066,7 @@ Implement the `rs-dropzone` custom element: an area where files are dropped and 
 
 **References:**
 - `docs/technical-documentation.md` §7.5.2 (`rs-dropzone`)
-- `docs/design-system.md` §14 (Phase 2: Dropzone — dashed 2px outline, pressed frame on over, preview box)
+- `docs/design/design-system.md` §14 (Phase 2: Dropzone — dashed 2px outline, pressed frame on over, preview box)
 - `docs/design/preview.html` — **Clock, dropzone, draggable svg, terminal** section
 
 **Visual reference**
@@ -2102,7 +2102,7 @@ Implement the `rs-draggable-svg` custom element: an SVG canvas with shapes that 
 
 **References:**
 - `docs/technical-documentation.md` §7.5.3 (`rs-draggable-svg`)
-- `docs/design-system.md` §14 (Phase 2: Draggable svg — 2px Ink stroke, 8px snap grid, states)
+- `docs/design/design-system.md` §14 (Phase 2: Draggable svg — 2px Ink stroke, 8px snap grid, states)
 - `docs/design/preview.html` — **Clock, dropzone, draggable svg, terminal** section
 
 **Visual reference**
@@ -2138,7 +2138,7 @@ Implement the `rs-terminal` custom element: a command-line style box with a `con
 
 **References:**
 - `docs/technical-documentation.md` §7.5.7 (`rs-terminal`)
-- `docs/design-system.md` §14 (Phase 2: Terminal — inverse video, block caret, focus ring on window padding)
+- `docs/design/design-system.md` §14 (Phase 2: Terminal — inverse video, block caret, focus ring on window padding)
 - `AGENTS.md` §6 (Known pitfalls) — `contenteditable`, `fetch` only `https:` URLs
 - `docs/design/preview.html` — **Clock, dropzone, draggable svg, terminal** section
 

@@ -10,7 +10,7 @@ Read this file completely before every task. If a rule here conflicts with a req
 
 1. The **GitHub issue** you were given (scope, acceptance criteria).
 2. `docs/technical-documentation.md`: behaviour, attributes, events, storage keys, file layout. **§5 Component Contract and the component's §7.x section are mandatory reading.**
-3. `docs/design-system.md`: tokens, colours, fonts, frames, states, motion.
+3. `docs/design/design-system.md`: tokens, colours, fonts, frames, states, motion.
 4. `components/_template.js`: the pattern every component copies.
 5. `themes/*.css` and `retrostack.css`: the actual token names.
 
@@ -24,12 +24,12 @@ If something is not written in these sources, **it is not decided**. Ask. Do not
 
 | # | Rule |
 | --- | --- |
-| H1 | **No libraries, frameworks, CDNs, npm packages, bundlers, transpilers, TypeScript.** Shipped code is plain `.js`, `.css`, `.html`, `.svg`. |
+| H1 | **No libraries, frameworks, CDNs, npm dependencies, bundlers, transpilers, TypeScript.** Shipped code is plain `.js`, `.css`, `.html`, `.svg`. RetroStack itself is published on npm as these plain files, unbuilt. |
 | H2 | **Classic scripts only.** No `import`, `export`, `type="module"`, dynamic `import()`. Each component file is an IIFE. |
 | H3 | **Light DOM only.** No `attachShadow`. |
 | H4 | **One component = one file** `components/rs-name.js`. A component never imports, loads or calls another component's code. Cooperation is only through the events in tech doc §5.7. |
 | H5 | **Tokens only.** Component CSS uses `var(--rs-*)`. No hex colours, `rgb()`, font names, hard-coded bevels or raw z-index numbers. Allowed raw values: `0`, `transparent`, `currentColor`, `inherit`, and sizes derived from tokens. |
-| H6 | **Own work only.** No third-party or brand logos, icons, images, sounds, music or video. No Microsoft or Nintendo assets. The only third-party files in the repo are the two OFL fonts already in `assets/fonts/`. |
+| H6 | **Own work only.** No third-party or brand logos, icons, images, sounds, music or video. No Microsoft or Nintendo assets. No font files: the font is a system stack. |
 | H7 | **No network at runtime** except what a component documents (`rs-table` fetch of a local JSON, `rs-live-feed` with `src`, `rs-terminal fetch`). No external URLs in code. |
 | H8 | **Must work from `file://` and from GitHub Pages.** See tech doc §6.1 for what breaks on `file://` (module scripts, local `fetch`, `pushState` to paths, external `<use>`, geolocation). |
 | H9 | **No `eval`, no `new Function`, no `document.write`, no `innerHTML` with any dynamic or attribute-derived data.** Use `createElement`, `createElementNS`, `textContent`, `setAttribute`. |
@@ -83,9 +83,9 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 
 ## 5. Verification (run before every pull request)
 
-1. **Mechanical check:** `sh scripts/check.sh components/rs-name.js` must print `OK`. It fails on hex colours, `import`/`export`, `attachShadow`, `innerHTML`, `eval`, `var`, external URLs, `console.log` and files over 400 lines.
-2. **Open `test/index.html` from disk** (`file://`) and over HTTPS (any static host). Add your component to that page first. Console must be clean: no errors, no unexpected warnings.
-3. **Switch all themes** (`win98`, `nes`, `dos`) and look at the component in each state: default, hover, pressed, focus, disabled, invalid (design system §9).
+1. **Mechanical check:** read the file for hex colours, `import`/`export`, `attachShadow`, `innerHTML`, `eval`, `var`, external URLs and `console.log`. Example: `grep -nE '#[0-9a-fA-F]{3,8}\b|\b(import|export|var|eval)\b|attachShadow|innerHTML|console\.log|https?://' components/rs-name.js`. Files stay under 400 lines.
+2. **Open `index.html` from disk** (`file://`) and over HTTPS (any static host). Add your component to that page first. Console must be clean: no errors, no unexpected warnings.
+3. **Check the `win98` theme** and look at the component in each state: default, hover, pressed, focus, disabled, invalid (design system §9).
 4. **Keyboard only:** Tab, Enter, Space, arrows, Esc as the spec says.
 5. **Reduced motion:** DevTools → Rendering → emulate `prefers-reduced-motion: reduce`; end state must show immediately.
 6. **Cleanup:** remove the element from the DOM in the console (`el.remove()`); check no timer, request, worker or listener keeps running.
@@ -115,8 +115,7 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 | Drag and drop | HTML5 DnD needs `preventDefault()` in `dragover` or `drop` never fires. Pointer Events need `setPointerCapture`. Always provide a keyboard alternative. |
 | `contenteditable` | `plaintext-only` is not available everywhere. Use the documented fallback and sanitise pasted text. |
 | `<dialog>` | `showModal()` throws if the dialog is already open or not connected; check `.open` first. |
-| Pixel fonts | Do not use bold/italic (browser fakes them and blurs pixels). Use token sizes only. |
-| Frames | `border: 0` and `box-shadow: var(--rs-frame-*)`. nes frames paint 4px outside the box: use `margin: var(--rs-frame-outset)`. |
+| Frames | `border: 0` and `box-shadow: var(--rs-frame-*)`. Controls still use `margin: var(--rs-frame-outset)` (0 in win98) so a custom theme can paint outside the box. |
 | Tokens in JS | `getComputedStyle(el).getPropertyValue("--rs-series-1").trim()`. Re-read after `rs-theme-change`. |
 
 ---
@@ -124,14 +123,14 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 ## 7. Git and pull requests
 
 - Never commit to `main`. Branch per issue: `feat/rs-name` (components), `fix/short-description`, `docs/short-description`.
-- Commit messages: imperative, under 72 characters, reference the issue: `Add rs-switch with localStorage (#16)`.
+- Commit messages: Conventional Commits (`feat:`, `fix:`, `docs:`), imperative, under 72 characters, reference the issue: `feat: add rs-switch with localStorage (#16)`.
 - One component per PR. The PR description contains: issue link, spec section, the plan (§3.2), the verification report (§3.4, §5) and any deviations from the spec (there should be none).
 - Do not edit `docs/`, `themes/`, `retrostack.css` or `AGENTS.md` in a component PR. If the spec must change, open a separate `docs` or `design` PR that changes the doc and states why; keep section numbers stable (never renumber).
 - No force-push to shared branches. No secrets or personal data in the repo (the contact address in docs is the institutional one).
 - Never delete or rewrite files you were not asked to touch.
 - **Breaking changes.** Renaming or removing a tag, attribute, event, storage key or token breaks users of the published npm package. It needs its own issue, a doc change in the same PR, and a version bump. Never do it as a side effect.
-- **Never run `npm publish`, `npm unpublish`, `npm deprecate` or change the npm account.** Publishing is public and irreversible; a human does it with the release checklist (technical documentation §13.4).
-- **Published folders.** Only `components/`, `themes/`, `retrostack.css` and `assets/fonts/` ship in the package. A component must not depend on any other file (no media, data or images); demo files belong to the docs-site repository.
+- **Never run `npm publish`, `npm unpublish`, `npm deprecate` or change the npm account.** Publishing is public and irreversible; only a human publishes.
+- **Published folders.** Only `components/`, `themes/` and `retrostack.css` ship in the package. A component must not depend on any other file (no media, data or images); demo files belong to the docs-site repository.
 
 ---
 
@@ -139,7 +138,7 @@ Ask the human when: the spec is silent, two sources disagree, an acceptance crit
 
 Copy this into the prompt, replace the issue number:
 
-> Implement issue #N. First read `AGENTS.md`, `docs/technical-documentation.md` §5 and the component's §7.x section, `docs/design-system.md`, and `components/_template.js`. Give me your plan (files, attributes, events, questions) before writing code. Change only the files the issue names. After coding, run `sh scripts/check.sh components/<file>` and tell me exactly what you ran and what you could not verify.
+> Implement issue #N. First read `AGENTS.md`, `docs/technical-documentation.md` §5 and the component's §7.x section, `docs/design/design-system.md`, and `components/_template.js`. Give me your plan (files, attributes, events, questions) before writing code. Change only the files the issue names. After coding, run the mechanical check in AGENTS.md §5 and tell me exactly what you ran and what you could not verify.
 
 ---
 
@@ -149,9 +148,9 @@ Copy this into the prompt, replace the issue number:
 - [ ] Only the files named in the issue changed
 - [ ] Attributes, events, storage keys exactly as in the spec
 - [ ] Template pattern followed; cleanup complete
-- [ ] Tokens only; `sh scripts/check.sh` prints `OK`
-- [ ] Checked in 3 themes, keyboard, reduced motion, `file://` and HTTPS
+- [ ] Tokens only; mechanical check (§5.1) finds nothing
+- [ ] Checked in win98, keyboard, reduced motion, `file://` and HTTPS
 - [ ] Console clean
-- [ ] Entry in `test/index.html` with a minimal example and one variation per important attribute
+- [ ] Entry in `index.html` with a minimal example and one variation per important attribute
 - [ ] Verification report lists what was run and what was not
 - [ ] The owner can explain every line and change it live

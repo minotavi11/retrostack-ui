@@ -16,18 +16,15 @@ Made for the course _Aplicații Informatice și Tehnologii Integrate_ (Master IE
 
 ### What is it?
 
-RetroStack is a small set of UI components (buttons, switches, gauges, windows, charts and so on) with a retro look. It follows the **copy-paste** idea used by shadcn/ui and gluestack-ui: you do not install a package. You copy the component you need into your project and edit it freely. Each component is meant to be short enough to read in one sitting.
+RetroStack is a small set of UI components (buttons, switches, gauges, windows, charts and so on) with a retro look. It follows the **copy-paste** idea used by shadcn/ui and gluestack-ui: you can copy the component you need into your project and edit it freely. It is also published on npm, so you can install it as a package instead. Each component is meant to be short enough to read in one sitting.
 
 ### How will it be made?
 
-- **Raw technologies only.** HTML5, CSS3, JavaScript and SVG. No frameworks, no libraries, no bundler, no npm.
+- **Raw technologies only.** HTML5, CSS3, JavaScript and SVG. No frameworks, no libraries, no bundler, no npm dependencies. The package on npm ships these plain files as they are.
 - **Web Components.** Every component is a custom element with an `rs-` prefix, for example `<rs-button>` or `<rs-gauge>`.
-- **One folder per component.** Each component is a single `.js` file that defines the element and carries its own CSS. Copy the file, add one `<script>` tag, use the tag.
+- **One file per component.** Each component is a single `.js` file that defines the element and carries its own CSS. Copy the file, add one `<script>` tag, use the tag.
 - **Themes through CSS variables.** Colors, borders, fonts, spacing and shadows are variables. A theme is one small CSS file that sets those variables. Switching theme is one attribute: `<html data-theme="win98">`.
-- **Three retro themes.**
-  - `win98`: grey bevelled windows and buttons.
-  - `nes`: pixel borders and 8-bit colors.
-  - `dos`: green or amber text on black, terminal style.
+- **One retro theme.** `win98`: grey bevelled windows and buttons on a teal page. Other themes can be added as one CSS file each.
 - **SVG-first graphics.** Icons, gauges, rings, loaders and toggles are inline SVG, animated with SMIL, CSS and JavaScript.
 - **Static hosting.** The whole project is static files, so it runs from a GitHub Pages site and also offline by opening `index.html`. Component scripts are classic `<script>` tags (not ES modules), so nothing needs a local server.
 - **Readable on purpose.** Each of us must explain every line of the code live and change it on request, so we keep the code small and plain.
@@ -41,8 +38,6 @@ retrostack/
   retrostack.css        reset, base styles, CSS variable names
   themes/
     win98.css
-    nes.css
-    dos.css
   components/
     rs-button.js
     rs-icon-button.js
@@ -174,7 +169,7 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 | Component           | What it does                                            | Covers                           |
 | ------------------- | ------------------------------------------------------- | -------------------------------- |
-| ★ `rs-theme-switch` | Switches between the retro themes and saves the choice. | `localStorage`, CSS3+JS          |
+| ★ `rs-theme-switch` | Switches between installed themes and saves the choice. | `localStorage`, CSS3+JS          |
 | ★ `rs-icon`         | Icon from one SVG sprite, referenced by name.           | `<use>`/`<symbol>`, advanced SVG |
 
 ### Coverage check
@@ -211,8 +206,10 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 ### Add RetroStack to a page
 
-1. Copy `retrostack.css`, one file from `themes/`, and the component files you want into your project.
-2. Link them in your HTML:
+1. Get the files in one of two ways:
+   - **npm:** install the RetroStack package. It contains `components/`, `themes/` and `retrostack.css`.
+   - **Copy-paste:** copy `retrostack.css`, `themes/win98.css` and the component files you want into your project.
+2. Link them in your HTML (with npm, point the paths at the package folder):
 
 ```html
 <link rel="stylesheet" href="retrostack.css" />
@@ -236,18 +233,18 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 ### Change the theme
 
-Set `data-theme` on the `<html>` element to `win98`, `nes` or `dos`. Or drop in `<rs-theme-switch>` and it changes the theme and remembers the choice.
+Set `data-theme` on the `<html>` element. `win98` is the only theme that ships. Once you add your own theme, `<rs-theme-switch>` switches between them and remembers the choice.
 
 ### Make your own theme
 
-A theme only sets variables. Copy `themes/win98.css`, rename it and change the values:
+A theme only sets variables, and it must set every token that `themes/win98.css` sets. Copy that file, rename it and change the values, for example:
 
 ```css
 [data-theme="mytheme"] {
   --rs-bg: #c0c0c0;
   --rs-fg: #000000;
   --rs-accent: #000080;
-  --rs-border: 2px;
+  --rs-border-width: 2px;
   --rs-font: "Courier New", monospace;
 }
 ```

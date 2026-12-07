@@ -10,7 +10,7 @@
 | **Date** | 2026-12-04 |
 | **Course** | Aplicații Informatice și Tehnologii Integrate, Master IE, Universitatea Româno-Americană |
 
-> **Precedence.** Visual details: `design-system.md` wins. Behaviour, attributes, events, file layout, browser APIs: this document wins.
+> **Precedence.** Visual details: `design/design-system.md` wins. Behaviour, attributes, events, file layout, browser APIs: this document wins.
 > Section numbers are stable. Issues reference them (for example "§7.12"), so sections are edited in place and never renumbered.
 > If this document and the code disagree, the code is wrong until an issue says otherwise.
 
@@ -42,21 +42,21 @@ It is the team's project for the course *Aplicații Informatice și Tehnologii I
 
 ### 1.2 Design Philosophy
 
-One retro look, `win98` (square corners, four-line bevels, a hard 2px Ink shadow under floating things), is used by every component. A theme is a small CSS file that sets variables; components never contain colours, fonts or bevels, so a custom theme can still be added later. The code favours readability over cleverness. See `design-system.md`.
+One retro look, `win98` (square corners, four-line bevels, a hard 2px Ink shadow under floating things), is used by every component. A theme is a small CSS file that sets variables; components never contain colours, fonts or bevels, so a custom theme can still be added later. The code favours readability over cleverness. See `design/design-system.md`.
 
 ### 1.3 Core User Loop
 
 1. A developer opens the demo site (`index.html`) and browses components by category.
 2. They can pick a theme with `<rs-theme-switch>` (it lists only win98 until a custom theme is added); the choice is remembered.
 3. They open a component page, read its usage and attributes, and try it live.
-4. They copy the component's `.js` file (and `retrostack.css` + one theme) into their own project.
+4. They install the package from npm, or copy the component's `.js` file (and `retrostack.css` + one theme) into their own project.
 5. They add `<script src="components/rs-xxx.js" defer>` and use `<rs-xxx>`.
 
 ### 1.4 Constraints That Shape the Product
 
 | Constraint | Consequence |
 | --- | --- |
-| **No libraries, no frameworks, no bundler, no npm** in the shipped code | Raw web platform only. No third-party files at all: the font is a system stack, nothing is bundled |
+| **No libraries, no frameworks, no bundler, no npm dependencies** in the shipped code | Raw web platform only. No third-party files at all: the font is a system stack, nothing is bundled. The npm package ships the plain source files unchanged |
 | **Deadline 9 December 2026** (course final deadline 19 January 2027) | Core components (marked ★) first; the rest are stretch until the final deadline |
 | **Static hosting** (GitHub Pages) and **offline** (`index.html` opened from disk) | Classic `<script>` tags, not ES modules; no `fetch` of local files without a fallback (Section 6) |
 | **Every student explains every line** | Small files, plain names, no clever tricks, comments explain *why* |
@@ -120,13 +120,14 @@ retrostack/
     feed.js               optional Node script serving a real event stream
   docs/
     technical-documentation.md
-    design-system.md
-    design-tokens.html    live preview of every token and the Phase 1 components
+    AGENTS.md             rules for AI coding agents
+    issues.md             the GitHub issues, one section each (Section 13)
     COVERAGE.md           course checklist, filled in as items are demonstrated
-  issues/                 one markdown file per GitHub issue (Section 13)
+    design/
+      design-system.md
+      preview.html        live preview of every token and all 41 components
   scripts/
-    create-issues.sh      creates the GitHub issues from issues/*.md
-  AGENTS.md               rules for AI coding agents
+    create-issues.sh      creates the GitHub issues from docs/issues.md
   README.md
 ```
 
@@ -139,7 +140,7 @@ Notes:
 
 ## 4. Design System
 
-The design system is defined in `design-system.md` (colours, fonts, sizes, frames, shadow, states, motion). Summary of what components must do:
+The design system is defined in `design/design-system.md` (colours, fonts, sizes, frames, shadow, states, motion). Summary of what components must do:
 
 - Use `var(--rs-*)` tokens only. No hex colours, no font names, no hard-coded bevels in component CSS.
 - Set `border: 0`; draw edges with `box-shadow: var(--rs-frame-*)`.
@@ -1454,7 +1455,7 @@ No images from third parties, no logos, no external CDNs, no external requests a
 
 ## 11. Out of Scope for v1
 
-- Frameworks, libraries, bundlers, npm packages, TypeScript, build steps.
+- Frameworks, libraries, bundlers, npm dependencies, TypeScript, build steps. (RetroStack itself is published on npm as plain files.)
 - Shadow DOM and encapsulated styles.
 - ES modules (`import`/`export`).
 - A dark/light variant of win98, and any style other than win98 (nes and dos were removed on 2026-12-04).
