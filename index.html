@@ -11,7 +11,57 @@
   <script defer src="components/rs-switch.js"></script>
   <script defer src="components/rs-input.js"></script>
   <script defer src="components/rs-slider.js"></script>
+  <script defer src="components/rs-icon.js"></script>
+  <script defer src="components/rs-window.js"></script>
+  <script defer src="components/rs-router.js"></script>
+  <script defer src="components/rs-theme-switch.js"></script>
   <style>
+    /* Page-only styles. Tokens only, frames come from box-shadow tokens. */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--rs-space-3);
+      padding: var(--rs-space-3) var(--rs-space-5);
+      background: var(--rs-surface);
+      color: var(--rs-fg);
+      box-shadow: var(--rs-frame-raised);
+    }
+    .site-title {
+      margin: 0;
+      font-size: var(--rs-text-lg);
+      font-weight: var(--rs-heading-weight);
+      text-transform: var(--rs-heading-transform);
+    }
+    .site-nav {
+      flex: 1;
+    }
+    .site-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--rs-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .site-nav a {
+      display: block;
+      padding: var(--rs-space-1) var(--rs-space-3);
+      background: var(--rs-surface);
+      color: var(--rs-fg);
+      text-decoration: none;
+      box-shadow: var(--rs-frame-raised);
+    }
+    .site-nav a:active {
+      box-shadow: var(--rs-frame-pressed);
+    }
+    a:focus-visible {
+      outline: var(--rs-focus-outline);
+      outline-offset: var(--rs-focus-offset);
+    }
+    main {
+      padding: var(--rs-space-5);
+    }
     .demo-panel {
       background: var(--rs-surface);
       color: var(--rs-fg);
@@ -29,6 +79,8 @@
     .demo-panel h1 { font-size: var(--rs-text-xl); }
     .demo-panel h2 { font-size: var(--rs-text-lg); }
     .demo-panel h3 { font-size: var(--rs-text-md); margin-top: var(--rs-space-4); }
+    .demo-panel p { margin: 0 0 var(--rs-space-2); }
+    .demo-panel a { color: var(--rs-fg); }
     .demo-row {
       display: flex;
       flex-wrap: wrap;
@@ -39,59 +91,612 @@
       display: grid;
       gap: var(--rs-space-3);
     }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: var(--rs-space-2);
+      box-shadow: var(--rs-frame-flat);
+    }
+    .doc-table caption {
+      text-align: left;
+      padding: var(--rs-space-1) 0;
+      color: var(--rs-fg-muted);
+    }
+    .doc-table th,
+    .doc-table td {
+      padding: var(--rs-space-1) var(--rs-space-2);
+      text-align: left;
+      vertical-align: top;
+      box-shadow: var(--rs-frame-flat);
+    }
+    .doc-table th {
+      background: var(--rs-surface-alt);
+    }
+    pre {
+      margin: 0 0 var(--rs-space-2);
+      padding: var(--rs-space-2);
+      overflow: auto;
+      background: var(--rs-surface-alt);
+      color: var(--rs-fg);
+      box-shadow: var(--rs-frame-inset);
+      font-family: var(--rs-font-mono);
+      font-size: var(--rs-text-sm);
+    }
+    code {
+      font-family: var(--rs-font-mono);
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: var(--rs-space-2);
+      margin: 0 0 var(--rs-space-2);
+      padding: 0;
+      list-style: none;
+    }
+    .icon-grid li {
+      display: flex;
+      align-items: center;
+      gap: var(--rs-space-2);
+    }
   </style>
 </head>
 <body>
-  <main style="padding: var(--rs-space-5);">
-    <section class="demo-panel">
-      <h1>RetroStack</h1>
-      <p style="margin: 0;">Retro UI components in raw HTML, CSS, JavaScript and SVG. No libraries, no build step.</p>
-    </section>
+  <header class="site-header">
+    <p class="site-title">RetroStack</p>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#/" data-link>Home</a></li>
+        <li><a href="#/components/buttons" data-link>Buttons</a></li>
+        <li><a href="#/components/layout" data-link>Layout</a></li>
+        <li><a href="#/components/feedback" data-link>Feedback</a></li>
+        <li><a href="#/components/data" data-link>Data</a></li>
+        <li><a href="#/components/interaction" data-link>Interaction</a></li>
+        <li><a href="#/usage" data-link>Usage</a></li>
+        <li><a href="#/coverage" data-link>Coverage</a></li>
+      </ul>
+    </nav>
+    <rs-theme-switch></rs-theme-switch>
+  </header>
 
-    <section class="demo-panel" aria-labelledby="buttons-heading">
-      <h2 id="buttons-heading">Buttons and inputs</h2>
+  <main>
+    <rs-router default="/">
 
-      <h3>rs-button</h3>
-      <div class="demo-row">
-        <rs-button>Open</rs-button>
-        <rs-button variant="primary">Save</rs-button>
-        <rs-button variant="danger">Delete</rs-button>
-        <rs-button disabled>Disabled</rs-button>
-        <rs-button href="#buttons-heading">Link button</rs-button>
-      </div>
+      <section data-route="/" data-title="Home - RetroStack">
+        <div class="demo-panel">
+          <h1>RetroStack</h1>
+          <p>RetroStack is a set of retro UI components in raw HTML, CSS, JavaScript and SVG. No libraries, no build step. Copy a component file into your project, add a tag, done.</p>
+          <p>This page is built with RetroStack itself, and it runs from a file on disk or from GitHub Pages.</p>
+          <p>The theme switch in the header selects the theme and remembers the choice. Only <code>win98</code> ships, so it lists one entry for now.</p>
+          <p>Start with the <a href="#/components/buttons" data-link>buttons and inputs</a>, or read the <a href="#/usage" data-link>usage</a> notes.</p>
+        </div>
+      </section>
 
-      <h3>rs-icon-button</h3>
-      <div class="demo-row">
-        <rs-icon-button morph="menu-close" label="Menu"></rs-icon-button>
-        <rs-icon-button morph="play-pause" label="Play" size="32"></rs-icon-button>
-        <rs-icon-button morph="plus-minus" label="Expand" size="16" active></rs-icon-button>
-        <rs-icon-button morph="menu-close" label="Menu" disabled></rs-icon-button>
-      </div>
+      <section data-route="/components/buttons" data-title="Buttons and inputs - RetroStack">
+        <div class="demo-panel">
+          <h1>Buttons and inputs</h1>
+          <p>Five components: <code>rs-button</code>, <code>rs-icon-button</code>, <code>rs-switch</code>, <code>rs-input</code> and <code>rs-slider</code>.</p>
+        </div>
 
-      <h3>rs-switch</h3>
-      <div class="demo-stack">
-        <rs-switch label="Sound"></rs-switch>
-        <rs-switch label="Notifications" checked name="notify"></rs-switch>
-        <rs-switch id="demo-remember" label="Remember me" remember></rs-switch>
-        <rs-switch label="Locked" disabled checked></rs-switch>
-      </div>
+        <article class="demo-panel">
+          <h2>rs-button</h2>
+          <p>Retro button with variants and a click ripple drawn in SVG.</p>
+          <div class="demo-row">
+            <rs-button>Open</rs-button>
+            <rs-button variant="primary">Save</rs-button>
+            <rs-button variant="danger">Delete</rs-button>
+            <rs-button disabled>Disabled</rs-button>
+            <rs-button href="#/usage">Link button</rs-button>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-button attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>variant</code></th><td><code>default</code> (default) | <code>primary</code> | <code>danger</code></td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>type</code></th><td><code>button</code> (default) | <code>submit</code> | <code>reset</code></td></tr>
+              <tr><th scope="row"><code>href</code></th><td>optional; renders as a link-styled button when set</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-button events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>click</code></th><td>native click, not re-dispatched</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-button&gt;Open&lt;/rs-button&gt;
+&lt;rs-button variant="primary"&gt;Save&lt;/rs-button&gt;
+&lt;rs-button variant="danger"&gt;Delete&lt;/rs-button&gt;
+&lt;rs-button disabled&gt;Disabled&lt;/rs-button&gt;
+&lt;rs-button href="#/usage"&gt;Link button&lt;/rs-button&gt;</code></pre>
+          <p><a href="components/rs-button.js">View source</a></p>
+        </article>
 
-      <h3>rs-input</h3>
-      <form class="demo-stack" onsubmit="event.preventDefault();">
-        <rs-input label="Name" placeholder="Ana" hint="We never share it."></rs-input>
-        <rs-input label="Email" type="email" name="email" required hint="Needed to reply."></rs-input>
-        <rs-input label="Code" pattern="[0-9]{4}" maxlength="4" value="12"></rs-input>
-        <rs-input label="Locked" value="locked@retro.dev" disabled></rs-input>
-        <div><rs-button type="submit" variant="primary">Send</rs-button></div>
-      </form>
+        <article class="demo-panel">
+          <h2>rs-icon-button</h2>
+          <p>Button whose inline SVG icon morphs on click (menu to X, play to pause).</p>
+          <div class="demo-row">
+            <rs-icon-button morph="menu-close" label="Menu"></rs-icon-button>
+            <rs-icon-button morph="play-pause" label="Play" size="32"></rs-icon-button>
+            <rs-icon-button morph="plus-minus" label="Expand" size="16" active></rs-icon-button>
+            <rs-icon-button morph="menu-close" label="Menu" disabled></rs-icon-button>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-icon-button attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>morph</code></th><td><code>menu-close</code> | <code>play-pause</code> | <code>plus-minus</code> (required)</td></tr>
+              <tr><th scope="row"><code>active</code></th><td>boolean, reflects the current state</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>required accessible name</td></tr>
+              <tr><th scope="row"><code>size</code></th><td><code>16</code> | <code>24</code> (default) | <code>32</code></td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-icon-button events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-toggle</code></th><td><code>detail: { active: boolean }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-icon-button morph="menu-close" label="Menu"&gt;&lt;/rs-icon-button&gt;
+&lt;rs-icon-button morph="play-pause" label="Play" size="32"&gt;&lt;/rs-icon-button&gt;
+&lt;rs-icon-button morph="plus-minus" label="Expand" size="16" active&gt;&lt;/rs-icon-button&gt;
+&lt;rs-icon-button morph="menu-close" label="Menu" disabled&gt;&lt;/rs-icon-button&gt;</code></pre>
+          <p><a href="components/rs-icon-button.js">View source</a></p>
+        </article>
 
-      <h3>rs-slider</h3>
-      <div class="demo-stack">
-        <rs-slider label="Volume" value="40" unit="%"></rs-slider>
-        <rs-slider label="Level" min="0" max="100" step="10" value="30"></rs-slider>
-        <rs-slider label="Locked" value="40" disabled></rs-slider>
-      </div>
-    </section>
+        <article class="demo-panel">
+          <h2>rs-switch</h2>
+          <p>On/off toggle with an animated SVG knob that remembers its state.</p>
+          <div class="demo-stack">
+            <rs-switch label="Sound"></rs-switch>
+            <rs-switch label="Notifications" checked name="notify"></rs-switch>
+            <rs-switch id="demo-remember" label="Remember me" remember></rs-switch>
+            <rs-switch label="Locked" disabled checked></rs-switch>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-switch attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>visible text</td></tr>
+              <tr><th scope="row"><code>checked</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>form field name</td></tr>
+              <tr><th scope="row"><code>remember</code></th><td>boolean; with an <code>id</code>, saves state to localStorage</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-switch events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { checked: boolean }</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-switch label="Sound"&gt;&lt;/rs-switch&gt;
+&lt;rs-switch label="Notifications" checked name="notify"&gt;&lt;/rs-switch&gt;
+&lt;rs-switch id="demo-remember" label="Remember me" remember&gt;&lt;/rs-switch&gt;
+&lt;rs-switch label="Locked" disabled checked&gt;&lt;/rs-switch&gt;</code></pre>
+          <p><a href="components/rs-switch.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-input</h2>
+          <p>Text input with label, hint and validation message.</p>
+          <form id="demo-form" class="demo-stack">
+            <rs-input label="Name" placeholder="Ana" hint="We never share it."></rs-input>
+            <rs-input label="Email" type="email" name="email" required hint="Needed to reply."></rs-input>
+            <rs-input label="Code" pattern="[0-9]{4}" maxlength="4" value="12"></rs-input>
+            <rs-input label="Locked" value="locked@retro.dev" disabled></rs-input>
+            <div><rs-button type="submit" variant="primary">Send</rs-button></div>
+          </form>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-input attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>type</code></th><td><code>text</code> <code>email</code> <code>url</code> <code>tel</code> <code>search</code> <code>password</code> <code>number</code> (native types)</td></tr>
+              <tr><th scope="row"><code>name</code></th><td></td></tr>
+              <tr><th scope="row"><code>value</code></th><td></td></tr>
+              <tr><th scope="row"><code>placeholder</code></th><td></td></tr>
+              <tr><th scope="row"><code>required</code></th><td>boolean</td></tr>
+              <tr><th scope="row"><code>pattern</code></th><td>regex string</td></tr>
+              <tr><th scope="row"><code>minlength / maxlength</code></th><td>numbers</td></tr>
+              <tr><th scope="row"><code>hint</code></th><td>helper text</td></tr>
+              <tr><th scope="row"><code>autocomplete</code></th><td>native values</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-input events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-input</code></th><td><code>detail: { value }</code> on every input</td></tr>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value, valid }</code> on commit</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-input label="Name" placeholder="Ana" hint="We never share it."&gt;&lt;/rs-input&gt;
+&lt;rs-input label="Email" type="email" name="email" required hint="Needed to reply."&gt;&lt;/rs-input&gt;
+&lt;rs-input label="Code" pattern="[0-9]{4}" maxlength="4" value="12"&gt;&lt;/rs-input&gt;
+&lt;rs-input label="Locked" value="locked@retro.dev" disabled&gt;&lt;/rs-input&gt;</code></pre>
+          <p><a href="components/rs-input.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-slider</h2>
+          <p>Range input with a live value readout.</p>
+          <div class="demo-stack">
+            <rs-slider label="Volume" value="40" unit="%"></rs-slider>
+            <rs-slider label="Level" min="0" max="100" step="10" value="30"></rs-slider>
+            <rs-slider label="Locked" value="40" disabled></rs-slider>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-slider attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>label</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>min / max / step / value</code></th><td>numbers</td></tr>
+              <tr><th scope="row"><code>unit</code></th><td>text appended to the readout</td></tr>
+              <tr><th scope="row"><code>disabled</code></th><td>boolean</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-slider events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-input</code></th><td><code>detail: { value }</code> while dragging</td></tr>
+              <tr><th scope="row"><code>rs-change</code></th><td><code>detail: { value }</code> on release</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-slider label="Volume" value="40" unit="%"&gt;&lt;/rs-slider&gt;
+&lt;rs-slider label="Level" min="0" max="100" step="10" value="30"&gt;&lt;/rs-slider&gt;
+&lt;rs-slider label="Locked" value="40" disabled&gt;&lt;/rs-slider&gt;</code></pre>
+          <p><a href="components/rs-slider.js">View source</a></p>
+        </article>
+      </section>
+
+      <section data-route="/components/layout" data-title="Layout and navigation - RetroStack">
+        <div class="demo-panel">
+          <h1>Layout and navigation</h1>
+          <p>Four components: <code>rs-window</code>, <code>rs-router</code>, <code>rs-theme-switch</code> and <code>rs-icon</code>. Two <code>rs-window</code> examples float on this page while you are on this route.</p>
+        </div>
+
+        <rs-window id="win-notes" title="Notes" x="60" y="200" width="260" height="160">
+          <p>Drag the title bar or the corner grip. Double-click the title bar to maximize. With the title bar focused, arrows move and Shift+arrows resize.</p>
+        </rs-window>
+        <rs-window id="win-about" title="About" x="360" y="280" width="260" maximizable="false" resizable="false">
+          <p>A second window with no maximize and no resize. Click a window to raise it.</p>
+        </rs-window>
+
+        <article class="demo-panel">
+          <h2>rs-window</h2>
+          <p>Draggable, resizable window with minimize, maximize and close buttons. Minimize collapses it to its title bar. Windows are fixed to the screen, so the two examples above sit on top of the page.</p>
+          <div class="demo-row">
+            <rs-button id="btn-reopen-windows">Reopen windows</rs-button>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-window attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>title</code></th><td>required</td></tr>
+              <tr><th scope="row"><code>x / y</code></th><td>initial position in px</td></tr>
+              <tr><th scope="row"><code>width / height</code></th><td>px</td></tr>
+              <tr><th scope="row"><code>closable / minimizable / maximizable / resizable</code></th><td>booleans, default true (set to <code>"false"</code> to turn off)</td></tr>
+              <tr><th scope="row"><code>open</code></th><td>boolean, default true (set to <code>"false"</code> to close)</td></tr>
+              <tr><th scope="row"><code>minimized</code></th><td>boolean; present = collapsed to the title bar</td></tr>
+              <tr><th scope="row"><code>maximized</code></th><td>boolean; present = fills the viewport</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-window events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-window-focus</code></th><td><code>detail: { id }</code></td></tr>
+              <tr><th scope="row"><code>rs-window-minimize</code></th><td><code>detail: { id, minimized }</code></td></tr>
+              <tr><th scope="row"><code>rs-window-close</code></th><td><code>detail: { id }</code>, cancelable</td></tr>
+              <tr><th scope="row"><code>rs-window-move</code></th><td><code>detail: { id, x, y }</code> on drop</td></tr>
+              <tr><th scope="row"><code>rs-window-maximize</code></th><td><code>detail: { id, maximized }</code></td></tr>
+              <tr><th scope="row"><code>rs-window-resize</code></th><td><code>detail: { id, width, height }</code> on release</td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-window id="win-notes" title="Notes" x="60" y="200" width="260" height="160"&gt;
+  &lt;p&gt;Drag me by the title bar.&lt;/p&gt;
+&lt;/rs-window&gt;
+&lt;rs-window id="win-about" title="About" x="360" y="280" width="260" maximizable="false" resizable="false"&gt;
+  &lt;p&gt;A second window.&lt;/p&gt;
+&lt;/rs-window&gt;</code></pre>
+          <p><a href="components/rs-window.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-router</h2>
+          <p>Changes the view without reloading; the back button works. It is what runs this page: every route here is a <code>section</code> with a <code>data-route</code> attribute inside one <code>rs-router</code>, and the nav links use <code>data-link</code>.</p>
+          <p>Routes are hash paths such as <code>index.html#/usage</code>, because <code>pushState</code> to a real path fails on <code>file://</code>. An unknown path shows the <code>data-route="*"</code> section.</p>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-router attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>default</code></th><td>route to show when the hash is empty (default <code>/</code>)</td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-router events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-route-change</code></th><td><code>detail: { path, params }</code>, fired on <code>window</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;a href="#/about" data-link&gt;About&lt;/a&gt;
+
+&lt;rs-router default="/"&gt;
+  &lt;section data-route="/" data-title="Home"&gt;
+    &lt;h1&gt;Home&lt;/h1&gt;
+  &lt;/section&gt;
+  &lt;section data-route="/about" data-title="About"&gt;
+    &lt;h1&gt;About&lt;/h1&gt;
+  &lt;/section&gt;
+  &lt;section data-route="*"&gt;
+    &lt;h1&gt;Not found&lt;/h1&gt;
+  &lt;/section&gt;
+&lt;/rs-router&gt;</code></pre>
+          <p><a href="components/rs-router.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-theme-switch</h2>
+          <p>Selects the theme and saves the choice. Only <code>win98</code> ships, so it lists one entry and changes nothing visible; it is kept so a custom theme can be added with one attribute.</p>
+          <div class="demo-row">
+            <rs-theme-switch></rs-theme-switch>
+            <rs-theme-switch variant="buttons"></rs-theme-switch>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-theme-switch attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>themes</code></th><td>comma list, default <code>win98</code></td></tr>
+              <tr><th scope="row"><code>target</code></th><td>CSS selector of the element that gets <code>data-theme</code>, default <code>html</code></td></tr>
+              <tr><th scope="row"><code>variant</code></th><td><code>select</code> (default) | <code>buttons</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <table class="doc-table">
+            <caption>rs-theme-switch events</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>rs-theme-change</code></th><td><code>detail: { theme }</code>, dispatched on <code>document</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Code</h3>
+<pre><code>&lt;rs-theme-switch&gt;&lt;/rs-theme-switch&gt;
+&lt;rs-theme-switch variant="buttons"&gt;&lt;/rs-theme-switch&gt;</code></pre>
+          <p><a href="components/rs-theme-switch.js">View source</a></p>
+        </article>
+
+        <article class="demo-panel">
+          <h2>rs-icon</h2>
+          <p>Icon from one SVG sprite, referenced by name. All 32 names:</p>
+          <ul class="icon-grid">
+            <li><rs-icon name="close" size="24"></rs-icon> <code>close</code></li>
+            <li><rs-icon name="minimize" size="24"></rs-icon> <code>minimize</code></li>
+            <li><rs-icon name="maximize" size="24"></rs-icon> <code>maximize</code></li>
+            <li><rs-icon name="restore" size="24"></rs-icon> <code>restore</code></li>
+            <li><rs-icon name="menu" size="24"></rs-icon> <code>menu</code></li>
+            <li><rs-icon name="play" size="24"></rs-icon> <code>play</code></li>
+            <li><rs-icon name="pause" size="24"></rs-icon> <code>pause</code></li>
+            <li><rs-icon name="stop" size="24"></rs-icon> <code>stop</code></li>
+            <li><rs-icon name="volume" size="24"></rs-icon> <code>volume</code></li>
+            <li><rs-icon name="mute" size="24"></rs-icon> <code>mute</code></li>
+            <li><rs-icon name="check" size="24"></rs-icon> <code>check</code></li>
+            <li><rs-icon name="plus" size="24"></rs-icon> <code>plus</code></li>
+            <li><rs-icon name="minus" size="24"></rs-icon> <code>minus</code></li>
+            <li><rs-icon name="chevron-up" size="24"></rs-icon> <code>chevron-up</code></li>
+            <li><rs-icon name="chevron-down" size="24"></rs-icon> <code>chevron-down</code></li>
+            <li><rs-icon name="chevron-left" size="24"></rs-icon> <code>chevron-left</code></li>
+            <li><rs-icon name="chevron-right" size="24"></rs-icon> <code>chevron-right</code></li>
+            <li><rs-icon name="star" size="24"></rs-icon> <code>star</code></li>
+            <li><rs-icon name="star-fill" size="24"></rs-icon> <code>star-fill</code></li>
+            <li><rs-icon name="pin" size="24"></rs-icon> <code>pin</code></li>
+            <li><rs-icon name="clock" size="24"></rs-icon> <code>clock</code></li>
+            <li><rs-icon name="folder" size="24"></rs-icon> <code>folder</code></li>
+            <li><rs-icon name="file" size="24"></rs-icon> <code>file</code></li>
+            <li><rs-icon name="warning" size="24"></rs-icon> <code>warning</code></li>
+            <li><rs-icon name="info" size="24"></rs-icon> <code>info</code></li>
+            <li><rs-icon name="error" size="24"></rs-icon> <code>error</code></li>
+            <li><rs-icon name="success" size="24"></rs-icon> <code>success</code></li>
+            <li><rs-icon name="search" size="24"></rs-icon> <code>search</code></li>
+            <li><rs-icon name="calendar" size="24"></rs-icon> <code>calendar</code></li>
+            <li><rs-icon name="upload" size="24"></rs-icon> <code>upload</code></li>
+            <li><rs-icon name="grip" size="24"></rs-icon> <code>grip</code></li>
+            <li><rs-icon name="gear" size="24"></rs-icon> <code>gear</code></li>
+          </ul>
+          <p>Sizes and a label:</p>
+          <div class="demo-row">
+            <rs-icon name="star-fill"></rs-icon>
+            <rs-icon name="star-fill" size="24"></rs-icon>
+            <rs-icon name="star-fill" size="32"></rs-icon>
+            <rs-icon name="info" size="24" label="Information"></rs-icon>
+          </div>
+          <h3>Attributes</h3>
+          <table class="doc-table">
+            <caption>rs-icon attributes</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>name</code></th><td>required; one of the sprite names</td></tr>
+              <tr><th scope="row"><code>size</code></th><td><code>16</code> (default) | <code>24</code> | <code>32</code></td></tr>
+              <tr><th scope="row"><code>label</code></th><td>if set, <code>role="img"</code> + <code>aria-label</code>; otherwise <code>aria-hidden="true"</code></td></tr>
+            </tbody>
+          </table>
+          <h3>Events</h3>
+          <p>None.</p>
+          <h3>Code</h3>
+<pre><code>&lt;rs-icon name="star-fill"&gt;&lt;/rs-icon&gt;
+&lt;rs-icon name="star-fill" size="32"&gt;&lt;/rs-icon&gt;
+&lt;rs-icon name="info" size="24" label="Information"&gt;&lt;/rs-icon&gt;</code></pre>
+          <p><a href="components/rs-icon.js">View source</a></p>
+        </article>
+      </section>
+
+      <section data-route="/components/feedback" data-title="Feedback - RetroStack">
+        <div class="demo-panel">
+          <h1>Feedback</h1>
+          <p>No components built yet in this category.</p>
+          <p>Planned core component: <code>rs-progress-ring</code>.</p>
+        </div>
+      </section>
+
+      <section data-route="/components/data" data-title="Data and graphics - RetroStack">
+        <div class="demo-panel">
+          <h1>Data and graphics</h1>
+          <p>No components built yet in this category.</p>
+          <p>Planned core components: <code>rs-gauge</code>, <code>rs-chart-canvas</code>, <code>rs-chart-worker</code>, <code>rs-live-feed</code>.</p>
+        </div>
+      </section>
+
+      <section data-route="/components/interaction" data-title="Interaction and content - RetroStack">
+        <div class="demo-panel">
+          <h1>Interaction and content</h1>
+          <p>No components built yet in this category.</p>
+          <p>Planned core components: <code>rs-sortable</code>, <code>rs-editable</code>, <code>rs-media-player</code>, <code>rs-location-card</code>.</p>
+        </div>
+      </section>
+
+      <section data-route="/usage" data-title="Usage - RetroStack">
+        <div class="demo-panel">
+          <h1>Usage</h1>
+
+          <h2>Add RetroStack to a page</h2>
+          <ol>
+            <li>Get the files. With npm, install the RetroStack package: it contains <code>components/</code>, <code>themes/</code> and <code>retrostack.css</code>. Or copy <code>retrostack.css</code>, <code>themes/win98.css</code> and the component files you want into your project.</li>
+            <li>Link them in your HTML (with npm, point the paths at the package folder).</li>
+            <li>Use the tags.</li>
+          </ol>
+<pre><code>&lt;link rel="stylesheet" href="retrostack.css"&gt;
+&lt;link rel="stylesheet" href="themes/win98.css"&gt;
+
+&lt;script src="components/rs-button.js" defer&gt;&lt;/script&gt;
+&lt;script src="components/rs-switch.js" defer&gt;&lt;/script&gt;
+
+&lt;html data-theme="win98"&gt;
+  &lt;body&gt;
+    &lt;rs-button variant="primary"&gt;Save&lt;/rs-button&gt;
+    &lt;rs-switch label="Sound" checked&gt;&lt;/rs-switch&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Change the theme</h2>
+          <p>Set <code>data-theme</code> on the <code>html</code> element. <code>win98</code> is the only theme that ships. Once you add your own theme, <code>rs-theme-switch</code> switches between them and remembers the choice.</p>
+
+          <h2>Make your own theme</h2>
+          <p>A theme only sets variables, and it must set every token that <code>themes/win98.css</code> sets. Copy that file, rename it and change the values, for example:</p>
+<pre><code>[data-theme="mytheme"] {
+  --rs-bg: #c0c0c0;
+  --rs-fg: #000000;
+  --rs-accent: #000080;
+  --rs-border-width: 2px;
+  --rs-font: "Courier New", monospace;
+}</code></pre>
+
+          <h2>Run it</h2>
+          <ul>
+            <li><strong>Offline:</strong> open <code>index.html</code> in a browser. Component scripts are classic scripts, so this works without a server.</li>
+            <li><strong>Online:</strong> push the folder to a GitHub repository and turn on GitHub Pages (Settings, Pages, deploy from the main branch).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-route="/coverage" data-title="Course coverage - RetroStack">
+        <div class="demo-panel">
+          <h1>Course coverage</h1>
+          <p>Each course item, the components planned to cover it, the built components that demonstrate it today, and the status. Built means the item is ticked in the project task list; Partly means a built component touches it but the item is not ticked yet.</p>
+          <table class="doc-table">
+            <caption>Course checklist</caption>
+            <thead>
+              <tr>
+                <th scope="col">Course item</th>
+                <th scope="col">Covered by (plan)</th>
+                <th scope="col">Built so far</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Semantic HTML5</th><td>All components, rs-navbar, rs-card</td><td>all 9 built components</td><td>Partly</td></tr>
+              <tr><th scope="row">Canvas</th><td>rs-chart-canvas, rs-chart-worker</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Drag&amp;Drop</th><td>rs-sortable, rs-window, rs-dropzone</td><td>rs-window</td><td>Partly</td></tr>
+              <tr><th scope="row">JS + HTML5 + CSS3 together</th><td>rs-theme-switch, rs-window, rs-modal</td><td>rs-theme-switch, rs-window</td><td>Built</td></tr>
+              <tr><th scope="row">New form elements</th><td>rs-input, rs-slider, rs-select, rs-date-picker, rs-color-picker</td><td>rs-input, rs-slider</td><td>Built</td></tr>
+              <tr><th scope="row">Editable elements</th><td>rs-editable, rs-terminal</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">History API</th><td>rs-router, rs-navbar</td><td>rs-router</td><td>Built</td></tr>
+              <tr><th scope="row">Audio and video</th><td>rs-media-player, rs-toast</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Web storage and sessions</th><td>rs-switch, rs-theme-switch, rs-tabs</td><td>rs-switch, rs-theme-switch</td><td>Partly</td></tr>
+              <tr><th scope="row">SVG basics</th><td>rs-icon-button, rs-progress-ring, rs-card</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">Advanced SVG</th><td>rs-icon, rs-progress-ring, rs-checkbox, rs-gauge</td><td>rs-icon</td><td>Partly</td></tr>
+              <tr><th scope="row">SVG inline in HTML5</th><td>rs-icon-button, rs-gauge</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">Animated SVG</th><td>rs-icon-button, rs-switch, rs-gauge, rs-spinner</td><td>rs-icon-button, rs-switch</td><td>Built</td></tr>
+              <tr><th scope="row">Geolocation</th><td>rs-location-card</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Web workers</th><td>rs-chart-worker</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Server-sent events</th><td>rs-live-feed</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">SVG animation methods (SMIL, CSS, rAF)</th><td>rs-spinner, rs-icon-button</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">createElementNS</th><td>rs-icon-button, rs-chart-svg, rs-gauge</td><td>rs-icon-button</td><td>Built</td></tr>
+              <tr><th scope="row">SVG interactivity</th><td>rs-button, rs-rating, rs-tooltip, rs-draggable-svg, rs-chart-svg</td><td>rs-button</td><td>Partly</td></tr>
+              <tr><th scope="row">Data-driven SVG</th><td>rs-gauge, rs-chart-svg</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">fetch + JSON</th><td>rs-table, rs-terminal</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Timers and Date</th><td>rs-clock, rs-taskbar, rs-live-feed</td><td>none</td><td>Not yet</td></tr>
+              <tr><th scope="row">Modern ES6</th><td>All components</td><td>all 9 built components</td><td>Partly</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-route="*" data-title="Not found - RetroStack">
+        <div class="demo-panel">
+          <h1>Not found</h1>
+          <p>There is no page at this address. Go back to the <a href="#/" data-link>home page</a>.</p>
+        </div>
+      </section>
+
+    </rs-router>
   </main>
+
+  <script>
+    // Demo controls for the rs-window examples. Plain listeners, no inline handlers.
+    const notesWindow = document.getElementById("win-notes");
+    const aboutWindow = document.getElementById("win-about");
+
+    // Close sets open to "false"; set it back to true and restore both windows
+    document.getElementById("btn-reopen-windows").addEventListener("click", () => {
+      [notesWindow, aboutWindow].forEach((win) => {
+        win.open = true;
+        win.minimized = false;
+        win.maximized = false;
+      });
+    });
+
+    // The form demo must not reload the page
+    document.getElementById("demo-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+    });
+  </script>
 </body>
 </html>

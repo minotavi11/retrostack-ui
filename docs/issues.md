@@ -255,6 +255,7 @@ Implement the `rs-icon-button` custom element: a button whose inline SVG icon mo
 | `active` | boolean | `false` | Current toggled state |
 | `label` | string | (required) | Accessible name (`aria-label`) |
 | `size` | `16` \| `24` \| `32` | `24` | Icon size in px |
+| `disabled` | boolean | `false` | Disables the button |
 
 **Events:**
 
@@ -402,6 +403,7 @@ Implement the `rs-input` custom element: a styled text input with a visible labe
 | `minlength` / `maxlength` | number | — | Length constraints |
 | `hint` | string | — | Helper text below the input |
 | `autocomplete` | string | — | Native autocomplete values |
+| `disabled` | boolean | `false` | Disables the input |
 
 **Events:**
 
@@ -520,7 +522,7 @@ The core layout components and system utilities. These define the desktop enviro
 
 ---
 
-### Issue #8: `rs-window` — draggable window with title bar, minimize and close
+### Issue #8: `rs-window` — draggable, resizable window with minimize, maximize and close
 
 **Labels:** `core`, `component`
 
@@ -542,8 +544,11 @@ Implement the `rs-window` custom element: a draggable window with a title bar, m
 | `title` | string | (required) | Window title |
 | `x` / `y` | number | — | Initial position in px |
 | `width` / `height` | number | — | Size in px |
-| `closable` / `minimizable` | boolean | `true` | Show close/minimize buttons |
-| `open` | boolean | `true` | Visibility state |
+| `closable` / `minimizable` / `maximizable` | boolean | `true` | Show close/minimize/maximize buttons (`"false"` hides them) |
+| `resizable` | boolean | `true` | Show the resize grip (`"false"` turns resizing off) |
+| `open` | boolean | `true` | Visibility state (`"false"` closes) |
+| `minimized` | boolean | absent | Collapsed to the title bar |
+| `maximized` | boolean | absent | Fills the viewport |
 
 **Events:**
 
@@ -553,9 +558,13 @@ Implement the `rs-window` custom element: a draggable window with a title bar, m
 | `rs-window-minimize` | `{ id, minimized }` |
 | `rs-window-close` | `{ id }`, cancelable |
 | `rs-window-move` | `{ id, x, y }` on drop |
+| `rs-window-maximize` | `{ id, maximized }` |
+| `rs-window-resize` | `{ id, width, height }` on release |
 
 **Behaviour details:**
 - Drag uses Pointer Events (`pointerdown`, `pointermove`, `pointerup`, `setPointerCapture`) on the title bar.
+- Minimize collapses to the title bar; maximize fills the viewport; double-click on the title bar restores or toggles maximize.
+- Resize grip in the bottom-right corner (Pointer Events); Shift+arrow keys resize by 8px.
 - Keyboard move: with the title bar focused, arrow keys move by 8px.
 - Clicking a window raises it: `z-index = var(--rs-z-window) + n`, n increments per focus.
 - Position is clamped so the title bar can never leave the viewport.
@@ -582,9 +591,12 @@ Open `docs/design/preview.html` → **Window and navbar area** section. Shows an
 - [ ] Clicking raises the window (z-index increments)
 - [ ] Position clamped so title bar never leaves viewport
 - [ ] Active: teal gradient title, raised buttons. Inactive: grey gradient, flat buttons, "(inactive)"
-- [ ] `rs-window-focus`, `rs-window-minimize`, `rs-window-close` (cancelable), `rs-window-move` events fire
+- [ ] Minimize collapses to the title bar; maximize fills the viewport and restores the previous size; resize grip and Shift+arrows resize
+- [ ] `rs-window-focus`, `rs-window-minimize`, `rs-window-maximize`, `rs-window-resize`, `rs-window-close` (cancelable), `rs-window-move` events fire
 - [ ] `--rs-frame-window` (includes 2px shadow) used for the outer frame
-- [ ] Min/close buttons use sprite icons
+- [ ] Window buttons and resize grip draw their own inline SVG glyphs (only `rs-icon` owns the sprite, tech doc §3)
+
+**Size note:** `rs-window.js` is allowed to exceed 400 lines (tech doc §5.1): drag, resize, minimize, maximize and close states plus their CSS live in one file.
 - [ ] `disconnectedCallback` removes all listeners
 - [ ] No hex colours; tokens only
 - [ ] Console clean; works from `file://` and HTTPS
@@ -676,7 +688,7 @@ Implement the `rs-theme-switch` custom element: a theme selector that sets `data
 |------|------|---------|-------------|
 | `themes` | string | `win98` | Comma-separated list of theme names |
 | `target` | string | `html` | CSS selector of the element that gets `data-theme` |
-| `style` | `select` \| `buttons` | `select` | UI style |
+| `variant` | `select` \| `buttons` | `select` | UI style |
 
 **Events:**
 

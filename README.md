@@ -56,6 +56,8 @@ retrostack/
 
 What the framework must cover. Source: the teacher's slides from the 17 November 2026 course and the official course sheet.
 
+Ticked = covered by a component whose code is written (browser check still pending).
+
 **Deadline:** 9 December 2026. The course's own final deadline is 19 January 2027.
 
 ### Project rules
@@ -72,24 +74,24 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 - [ ] Semantic HTML5 elements, no abandoned elements
 - [ ] Canvas (drawing commands)
 - [ ] Drag&Drop
-- [ ] JS + HTML5 + CSS3 working together
-- [ ] New HTML5 form elements, used well
+- [x] JS + HTML5 + CSS3 working together
+- [x] New HTML5 form elements, used well
 - [ ] Editable elements (`contenteditable`) and editing modes
-- [ ] History API (`pushState`, `popstate`)
+- [x] History API (`pushState`, `popstate`)
 - [ ] Audio and video
 - [ ] Web storage (`localStorage`, `sessionStorage`) and sessions
-- [ ] SVG basics (`viewBox`, shapes, paths, text, gradients)
+- [x] SVG basics (`viewBox`, shapes, paths, text, gradients)
 - [ ] Advanced SVG (clip paths, masks, filters, transforms, `<use>`/`<symbol>`)
-- [ ] SVG integrated in HTML5 (inline, controlled from JS and CSS)
-- [ ] **Animated SVG** (the one explicitly required item)
+- [x] SVG integrated in HTML5 (inline, controlled from JS and CSS)
+- [x] **Animated SVG** (the one explicitly required item)
 - [ ] Geolocation
 - [ ] Web workers
 - [ ] Server-sent events
 
 ### Guessed items (courses 10 to 12, "various JS/SVG", topics not confirmed)
 
-- [ ] SVG animation by several methods: SMIL, CSS, and JS with `requestAnimationFrame`
-- [ ] Creating and changing SVG from JS (`createElementNS`, setting attributes)
+- [x] SVG animation by several methods: SMIL, CSS, and JS with `requestAnimationFrame`
+- [x] Creating and changing SVG from JS (`createElementNS`, setting attributes)
 - [ ] SVG interactivity: click, hover and drag handlers, tooltips
 - [ ] Data-driven SVG: charts and gauges built from data
 - [ ] `fetch` with JSON
@@ -100,20 +102,20 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 ## 3. Components
 
-★ = core component, build these first. Together the ★ components already cover every **confirmed** item in chapter 2. Two of the guessed items need one extra component each: `rs-table` (`fetch` + JSON) and `rs-clock` (`Date`).
+★ = core component, build these first. ~~Crossed out~~ = code written (browser check still pending). Together the ★ components already cover every **confirmed** item in chapter 2. Two of the guessed items need one extra component each: `rs-table` (`fetch` + JSON) and `rs-clock` (`Date`).
 
 ### Buttons and inputs
 
 | Component          | What it does                                                      | Covers                                                                  |
 | ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| ★ `rs-button`      | Retro button with variants and a click ripple.                    | SVG animated, SVG interactivity                                         |
-| ★ `rs-icon-button` | Button whose SVG icon morphs on click (menu to X, play to pause). | SVG basics, SVG animated (SMIL, CSS, JS), inline SVG, `createElementNS` |
-| ★ `rs-switch`      | On/off toggle with an animated knob that remembers its state.     | SVG animated, `localStorage`                                            |
+| ~~★ `rs-button`~~      | Retro button with variants and a click ripple.                    | SVG animated, SVG interactivity                                         |
+| ~~★ `rs-icon-button`~~ | Button whose SVG icon morphs on click (menu to X, play to pause). | SVG basics, SVG animated (SMIL, CSS, JS), inline SVG, `createElementNS` |
+| ~~★ `rs-switch`~~      | On/off toggle with an animated knob that remembers its state.     | SVG animated, `localStorage`                                            |
 | `rs-checkbox`      | Checkbox whose checkmark draws itself.                            | SVG animated, advanced SVG                                              |
 | `rs-radio`         | Radio button with an animated dot.                                | SVG animated                                                            |
-| ★ `rs-input`       | Text input with label and validation message.                     | New form elements, forms best practices                                 |
+| ~~★ `rs-input`~~       | Text input with label and validation message.                     | New form elements, forms best practices                                 |
 | `rs-textarea`      | Multi-line input with a character counter.                        | New form elements                                                       |
-| ★ `rs-slider`      | Range input with a live value readout.                            | New form elements (`range`, `output`)                                   |
+| ~~★ `rs-slider`~~      | Range input with a live value readout.                            | New form elements (`range`, `output`)                                   |
 | `rs-select`        | Dropdown with `datalist` autocomplete.                            | New form elements (`datalist`)                                          |
 | `rs-date-picker`   | Date input in the retro style.                                    | New form elements (`date`), `Date`                                      |
 | `rs-color-picker`  | Color input with a palette preview.                               | New form elements (`color`)                                             |
@@ -123,8 +125,8 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 | Component      | What it does                                                   | Covers                     |
 | -------------- | -------------------------------------------------------------- | -------------------------- |
-| ★ `rs-window`  | Draggable window with a title bar and close/minimize buttons.  | Drag&Drop, JS+HTML5+CSS3   |
-| ★ `rs-router`  | Changes the view without reloading, and the back button works. | History API                |
+| ~~★ `rs-window`~~  | Draggable window with a title bar and close/minimize buttons.  | Drag&Drop, JS+HTML5+CSS3   |
+| ~~★ `rs-router`~~  | Changes the view without reloading, and the back button works. | History API                |
 | `rs-navbar`    | Top menu that works with the router.                           | History API, semantic HTML |
 | `rs-taskbar`   | Bottom bar listing open windows and a clock.                   | JS+HTML5+CSS3, timers      |
 | `rs-tabs`      | Tabs that remember the open tab for the session.               | `sessionStorage`, sessions |
@@ -170,8 +172,8 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 
 | Component           | What it does                                            | Covers                           |
 | ------------------- | ------------------------------------------------------- | -------------------------------- |
-| ★ `rs-theme-switch` | Switches between installed themes and saves the choice. | `localStorage`, CSS3+JS          |
-| ★ `rs-icon`         | Icon from one SVG sprite, referenced by name.           | `<use>`/`<symbol>`, advanced SVG |
+| ~~★ `rs-theme-switch`~~ | Switches between installed themes and saves the choice. | `localStorage`, CSS3+JS          |
+| ~~★ `rs-icon`~~         | Icon from one SVG sprite, referenced by name.           | `<use>`/`<symbol>`, advanced SVG |
 
 ### Coverage check
 
@@ -235,6 +237,12 @@ What the framework must cover. Source: the teacher's slides from the 17 November
 ### Change the theme
 
 Set `data-theme` on the `<html>` element. `win98` is the only theme that ships. Once you add your own theme, `<rs-theme-switch>` switches between them and remembers the choice.
+
+To apply the saved theme before the page paints (no flash), put this one line in `<head>`, before the stylesheets:
+
+```html
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("rs:theme") || "win98"; } catch (error) {}</script>
+```
 
 ### Make your own theme
 
